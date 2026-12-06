@@ -176,22 +176,141 @@ def show_product_details(product):
         offer_rows = []
 
         for offer in offers:
+            current_price = offer["current_price"]
+
+            try:
+                numeric_price = (
+                    float(current_price)
+                    if current_price is not None
+                    else None
+                )
+            except (TypeError, ValueError):
+                numeric_price = None
+
             offer_rows.append({
                 "Продавец": offer["seller"] or "Не указан",
                 "Вариант": offer["variant"] or "Не указан",
-                "Источник": offer["source_name"],
-                "Последняя цена": format_price(offer["current_price"]),
+                "Источник": offer["source_name"] or "Не указан",
+                "Цена": current_price,
+                "Числовая цена": numeric_price,
                 "Дата наблюдения": offer["price_date"] or "Нет данных",
             })
 
-        st.dataframe(
-            pd.DataFrame(offer_rows),
-            use_container_width=True,
-            hide_index=True,
+        # Фильтр по варианту товара
+        variants = sorted({
+            row["Вариант"] for row in offer_rows
+        })
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            selected_variant = st.selectbox(
+                "Вариант товара",
+                ["Все варианты"] + variants,
+                key=f"variant_{product['product_id']}",
+            )
+
+        with col2:
+            sort_option = st.selectbox(
+                "Сортировка по цене",
+                [
+                    "Без сортировки",
+                    "Сначала дешёвые",
+                    "Сначала дорогие",
+                ],
+                key=f"sort_{product['product_id']}",
+            )
+
+        # Фильтр по диапазону цен
+        prices = [
+            row["Числовая цена"]
+            for row in offer_rows
+            if row["Числовая цена"] is not None
+        ]
+
+        price_range = None
+
+        if prices and min(prices) < max(prices):
+            min_price = int(min(prices))
+            max_price = int(max(prices))
+
+            price_range = st.slider(
+                "Диапазон цены, ₽",
+                min_value=min_price,
+                max_value=max_price,
+                value=(min_price, max_price),
+                step=1,
+                key=f"price_{product['product_id']}",
+            )
+
+        # Применение фильтров
+        filtered_offers = []
+
+        for row in offer_rows:
+            if (
+                selected_variant != "Все варианты"
+                and row["Вариант"] != selected_variant
+            ):
+                continue
+
+            price = row["Числовая цена"]
+
+            if price_range is not None:
+                if price is None:
+                    continue
+
+                if not (price_range[0] <= price <= price_range[1]):
+                    continue
+
+            filtered_offers.append(row)
+
+        # Сортировка
+        if sort_option == "Сначала дешёвые":
+            filtered_offers.sort(
+                key=lambda row: (
+                    row["Числовая цена"] is None,
+                    row["Числовая цена"] or 0,
+                )
+            )
+
+        elif sort_option == "Сначала дорогие":
+            filtered_offers.sort(
+                key=lambda row: (
+                    row["Числовая цена"] is None,
+                    -(row["Числовая цена"] or 0),
+                )
+            )
+
+        st.caption(
+            f"Показано предложений: {len(filtered_offers)} "
+            f"из {len(offer_rows)}"
         )
+
+        # Отображение таблицы
+        display_rows = []
+
+        for row in filtered_offers:
+            display_rows.append({
+                "Продавец": row["Продавец"],
+                "Вариант": row["Вариант"],
+                "Источник": row["Источник"],
+                "Последняя цена": format_price(row["Цена"]),
+                "Дата наблюдения": row["Дата наблюдения"],
+            })
+
+        if display_rows:
+            st.dataframe(
+                pd.DataFrame(display_rows),
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.info("По выбранным фильтрам предложений нет.")
+
     else:
         st.info("Для этой модели пока нет предложений.")
 
+    # Загружаем историю цен
     history = get_price_history(product["product_id"])
 
     st.markdown("#### История цен")
