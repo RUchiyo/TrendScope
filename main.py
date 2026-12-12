@@ -29,145 +29,230 @@ st.markdown(
     """
     <style>
     :root {
-        --ts-bg: #0B0E17;
-        --ts-panel: #141A29;
-        --ts-line: rgba(166, 179, 211, 0.13);
-        --ts-text: #E8ECF7;
-        --ts-muted: #929DB5;
-        --ts-accent: #9B8CFF;
-        --ts-teal: #54D6C5;
+        --ts-bg: #0D121A;
+        --ts-panel: #151E2A;
+        --ts-panel-raised: #1A2634;
+        --ts-line: rgba(170, 190, 205, 0.13);
+        --ts-text: #E8EEF2;
+        --ts-muted: #9AAAB5;
+        --ts-accent: #55C8B8;
+        --ts-accent-soft: rgba(85, 200, 184, 0.12);
+        --ts-violet: #8F8CE8;
     }
+
     .stApp {
         background:
-            radial-gradient(ellipse at 12% 0%, rgba(93, 78, 184, 0.18), transparent 34%),
-            radial-gradient(ellipse at 92% 12%, rgba(32, 139, 142, 0.10), transparent 28%),
+            radial-gradient(ellipse at 10% 0%, rgba(68, 148, 143, 0.12), transparent 34%),
+            radial-gradient(ellipse at 92% 8%, rgba(82, 121, 158, 0.09), transparent 28%),
             var(--ts-bg);
         color: var(--ts-text);
     }
     [data-testid="stAppViewContainer"] { background: transparent; }
+
+    /* Верхняя системная область — цельная, без прозрачной полосы. */
     [data-testid="stHeader"] {
-        background: rgba(11, 14, 23, 0.72);
-        border-bottom: 1px solid var(--ts-line);
+        background: #0D121A !important;
+        border-bottom: 0 !important;
     }
+    [data-testid="stToolbar"] { right: 1rem; }
+
     [data-testid="stMainBlockContainer"] {
-        max-width: 1440px;
-        padding-top: 2.1rem;
-        padding-bottom: 4rem;
+        max-width: 1380px;
+        padding-top: 1.6rem;
+        padding-bottom: 3.5rem;
     }
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #111727 0%, #0D1220 100%);
+        background: linear-gradient(180deg, #121C27 0%, #0F1721 100%);
         border-right: 1px solid var(--ts-line);
     }
-    [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 1.35rem; }
+    [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 1.25rem; }
     [data-testid="stSidebar"] hr { border-color: var(--ts-line); }
     [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
         color: var(--ts-muted);
-        font-size: 0.76rem;
-        font-weight: 650;
+        font-size: 0.72rem;
+        font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
     }
-    [data-testid="stSidebar"] [role="radiogroup"] { gap: 0.45rem; }
+    [data-testid="stSidebar"] [role="radiogroup"] { gap: 0.38rem; }
     [data-testid="stSidebar"] [role="radiogroup"] label {
         border: 1px solid transparent;
-        border-radius: 11px;
-        padding: 0.58rem 0.75rem;
+        border-radius: 10px;
+        padding: 0.56rem 0.72rem;
         transition: background 120ms ease, border-color 120ms ease;
     }
     [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-        background: rgba(155, 140, 255, 0.08);
+        background: var(--ts-accent-soft);
         border-color: var(--ts-line);
     }
-    h1, h2, h3 { color: var(--ts-text); letter-spacing: -0.035em; }
+    [data-testid="stSidebar"] [role="radiogroup"] label[data-checked="true"] {
+        background: rgba(85, 200, 184, 0.13);
+        border-color: rgba(85, 200, 184, 0.22);
+    }
+
+    h1, h2, h3 { color: var(--ts-text); letter-spacing: -0.03em; }
     h1 { font-weight: 760; }
-    h2, h3 { font-weight: 690; }
-    p, li { color: #C7CEE0; }
+    h2, h3 { font-weight: 680; }
+    p, li { color: #C9D3DA; }
     [data-testid="stCaptionContainer"] { color: var(--ts-muted); }
 
-    .sidebar-brand { display:flex; align-items:center; gap:0.8rem; padding:0.25rem 0.15rem 1.15rem; }
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.2rem 0.15rem 1rem;
+    }
     .brand-symbol {
-        display:grid; place-items:center; width:42px; height:42px; border-radius:13px;
-        color:#FFFFFF; font-size:0.95rem; font-weight:850; letter-spacing:-0.06em;
-        background:linear-gradient(135deg,#8B7BFF,#4D9FE7);
-        box-shadow:0 8px 24px rgba(105,94,219,0.28);
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        color: #071B1C;
+        font-size: 0.92rem;
+        font-weight: 850;
+        letter-spacing: -0.06em;
+        background: linear-gradient(135deg, #72D8C8, #4FAEBA);
+        box-shadow: 0 7px 20px rgba(65, 180, 170, 0.18);
     }
-    .brand-name { color:var(--ts-text); font-size:1.12rem; font-weight:780; letter-spacing:-0.035em; line-height:1.2; }
-    .brand-caption { color:var(--ts-muted); font-size:0.61rem; font-weight:700; letter-spacing:0.15em; margin-top:0.18rem; }
+    .brand-name {
+        color: var(--ts-text);
+        font-size: 1.1rem;
+        font-weight: 780;
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+    }
+    .brand-caption {
+        color: var(--ts-muted);
+        font-size: 0.59rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        margin-top: 0.18rem;
+    }
 
-    .app-topbar {
-        display:flex; justify-content:space-between; align-items:center; gap:1rem;
-        padding:0 0 1.1rem; margin-bottom:1.55rem; border-bottom:1px solid var(--ts-line);
-    }
-    .topbar-kicker { color:#B1A8FF; font-size:0.66rem; font-weight:800; letter-spacing:0.16em; }
-    .topbar-subtitle { color:var(--ts-muted); font-size:0.8rem; margin-top:0.28rem; }
-    .topbar-pill {
-        display:inline-flex; align-items:center; gap:0.5rem; padding:0.42rem 0.72rem;
-        border:1px solid rgba(84,214,197,0.20); border-radius:999px;
-        background:rgba(84,214,197,0.07); color:#A1E9DF; font-size:0.65rem;
-        font-weight:750; letter-spacing:0.09em; white-space:nowrap;
-    }
-    .status-indicator {
-        width:7px; height:7px; border-radius:50%; background:var(--ts-teal);
-        box-shadow:0 0 10px rgba(84,214,197,0.75);
-    }
     .hero-panel {
-        overflow:hidden; padding:2.2rem 2.25rem; margin:0.2rem 0 1.5rem;
-        border:1px solid rgba(155,140,255,0.20); border-radius:22px;
+        overflow: hidden;
+        padding: 2rem 2.1rem;
+        margin: 0.1rem 0 1.35rem;
+        border: 1px solid rgba(85, 200, 184, 0.18);
+        border-radius: 19px;
         background:
-            radial-gradient(ellipse at 90% 5%, rgba(84,214,197,0.14), transparent 33%),
-            linear-gradient(115deg, rgba(47,43,91,0.72), rgba(20,26,41,0.96) 58%);
-        box-shadow:0 18px 55px rgba(0,0,0,0.20);
+            radial-gradient(ellipse at 88% 0%, rgba(85, 200, 184, 0.13), transparent 36%),
+            linear-gradient(120deg, #1B2A35, #17212D 65%, #17232D);
+        box-shadow: 0 16px 42px rgba(0, 0, 0, 0.16);
     }
-    .hero-label { color:#BDB5FF; font-size:0.68rem; font-weight:800; letter-spacing:0.15em; text-transform:uppercase; }
+    .hero-label {
+        color: #7BD8CB;
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
     .hero-panel h1 {
-        color:#F3F4FF; font-size:clamp(2rem,4vw,3.1rem); font-weight:820;
-        line-height:1.08; letter-spacing:-0.055em; margin:0.8rem 0 0.7rem;
+        color: #F0F5F6;
+        font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.05em;
+        margin: 0.72rem 0 0.6rem;
     }
-    .hero-panel p { color:#C2C9DD; font-size:1rem; line-height:1.65; max-width:710px; margin:0; }
-    .hero-tags { display:flex; flex-wrap:wrap; gap:0.55rem; margin-top:1.3rem; }
+    .hero-panel p {
+        color: #C5D2D8;
+        font-size: 0.98rem;
+        line-height: 1.62;
+        max-width: 720px;
+        margin: 0;
+    }
+    .hero-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.1rem;
+    }
     .hero-tags span {
-        color:#DCD8FF; border:1px solid rgba(186,177,255,0.20);
-        background:rgba(155,140,255,0.09); border-radius:999px;
-        padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:650;
+        color: #C8EAE5;
+        border: 1px solid rgba(120, 213, 201, 0.16);
+        background: rgba(85, 200, 184, 0.08);
+        border-radius: 8px;
+        padding: 0.32rem 0.62rem;
+        font-size: 0.7rem;
+        font-weight: 650;
     }
-    .page-eyebrow { color:#B1A8FF; font-size:0.67rem; font-weight:800; letter-spacing:0.16em; margin-bottom:0.45rem; }
+    .page-eyebrow {
+        color: #79D6C9;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        margin-bottom: 0.4rem;
+    }
 
     [data-testid="stMetric"] {
-        background:linear-gradient(145deg,rgba(26,34,53,0.96),rgba(18,24,39,0.96));
-        border:1px solid var(--ts-line); border-radius:16px; padding:1.05rem 1.15rem;
-        min-height:112px; box-shadow:0 10px 28px rgba(0,0,0,0.12);
+        background: linear-gradient(145deg, rgba(27, 39, 52, 0.98), rgba(20, 30, 42, 0.98));
+        border: 1px solid var(--ts-line);
+        border-radius: 14px;
+        padding: 0.95rem 1rem;
+        min-height: 105px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.10);
     }
-    [data-testid="stMetricLabel"] { color:var(--ts-muted); font-size:0.78rem; font-weight:650; }
-    [data-testid="stMetricValue"] { color:#F0F1FF; font-size:1.85rem; font-weight:780; letter-spacing:-0.04em; }
-    [data-testid="stMetricDelta"] { font-size:0.78rem; }
+    [data-testid="stMetricLabel"] {
+        color: var(--ts-muted);
+        font-size: 0.75rem;
+        font-weight: 650;
+    }
+    [data-testid="stMetricValue"] {
+        color: #EDF4F5;
+        font-size: 1.8rem;
+        font-weight: 760;
+        letter-spacing: -0.035em;
+    }
+    [data-testid="stMetricDelta"] { font-size: 0.76rem; }
+
     [data-testid="stVerticalBlockBorderWrapper"] {
-        background:rgba(20,26,41,0.78); border:1px solid var(--ts-line);
-        border-radius:17px; padding:0.35rem;
+        background: rgba(22, 33, 45, 0.78);
+        border: 1px solid var(--ts-line);
+        border-radius: 15px;
+        padding: 0.35rem;
     }
-    [data-testid="stAlert"] { border-radius:14px; border:1px solid var(--ts-line); background:rgba(23,31,49,0.88); }
-    [data-testid="stDataFrame"] { border:1px solid var(--ts-line); border-radius:14px; overflow:hidden; }
+    [data-testid="stAlert"] {
+        border-radius: 12px;
+        border: 1px solid var(--ts-line);
+        background: rgba(24, 36, 48, 0.92);
+    }
+    [data-testid="stDataFrame"] {
+        border: 1px solid var(--ts-line);
+        border-radius: 12px;
+        overflow: hidden;
+    }
     [data-testid="stPlotlyChart"] {
-        border:1px solid var(--ts-line); border-radius:16px;
-        padding:0.55rem 0.65rem 0.15rem; background:rgba(16,22,36,0.62);
+        border: 1px solid var(--ts-line);
+        border-radius: 14px;
+        padding: 0.45rem 0.55rem 0.1rem;
+        background: rgba(17, 27, 38, 0.7);
     }
     [data-testid="stTextInput"] input,
     [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
     [data-testid="stNumberInput"] input {
-        background-color:#151D2E; border-color:rgba(166,179,211,0.18); border-radius:11px;
+        background-color: #172331;
+        border-color: rgba(170, 190, 205, 0.18);
+        border-radius: 9px;
     }
     .stButton button, [data-testid="stDownloadButton"] button {
-        border-radius:11px; border:1px solid rgba(155,140,255,0.30);
-        background:linear-gradient(135deg,#6F62D9,#4A78B9); color:white; font-weight:700;
+        border-radius: 9px;
+        border: 1px solid rgba(85, 200, 184, 0.26);
+        background: linear-gradient(135deg, #267F7C, #286C78);
+        color: #F2FBFA;
+        font-weight: 700;
     }
     .stButton button:hover, [data-testid="stDownloadButton"] button:hover {
-        border-color:rgba(155,140,255,0.65); color:white; filter:brightness(1.08);
+        border-color: rgba(105, 220, 202, 0.52);
+        color: white;
+        filter: brightness(1.08);
     }
-    hr { border-color:var(--ts-line); margin:1.4rem 0; }
-    @media (max-width:700px) {
-        [data-testid="stMainBlockContainer"] { padding:1.2rem 1rem 2.5rem; }
-        .hero-panel { padding:1.45rem 1.25rem; }
-        .app-topbar { align-items:flex-start; }
-        .topbar-pill { font-size:0.58rem; }
+    hr { border-color: var(--ts-line); margin: 1.25rem 0; }
+
+    @media (max-width: 700px) {
+        [data-testid="stMainBlockContainer"] { padding: 1rem 0.9rem 2.2rem; }
+        .hero-panel { padding: 1.4rem 1.2rem; }
     }
     </style>
     """,
@@ -505,6 +590,15 @@ def show_product_details(product):
 
 # Заголовок и навигация
 
+# Состояние навигации нужно для переходов с главной страницы.
+if "page_navigation" not in st.session_state:
+    st.session_state["page_navigation"] = "Обзор"
+
+
+def navigate_to(page_name):
+    st.session_state["page_navigation"] = page_name
+
+
 st.sidebar.markdown(
     """
     <div class="sidebar-brand">
@@ -519,12 +613,19 @@ st.sidebar.markdown(
 )
 
 page = st.sidebar.radio(
-    "Навигация",
-    ["Главная", "Каталог", "Аналитика"],
+    "Разделы",
+    ["Обзор", "Каталог", "Аналитика"],
+    key="page_navigation",
+)
+
+st.sidebar.caption(
+    "Обзор — краткая сводка проекта. "
+    "Каталог — поиск моделей и сравнение предложений. "
+    "Аналитика — история цен и поисковый интерес."
 )
 
 st.sidebar.divider()
-st.sidebar.caption("Первая версия проекта")
+st.sidebar.caption("TrendScope · первая версия")
 
 
 # Загружаем данные из базы
@@ -538,93 +639,113 @@ except sqlite3.Error as error:
     st.stop()
 
 
-st.markdown(
-    """
-    <div class="app-topbar">
-        <div>
-            <div class="topbar-kicker">TRENDSCOPE / АНАЛИТИЧЕСКАЯ СРЕДА</div>
-            <div class="topbar-subtitle">Мониторинг товарных интересов и рыночных предложений</div>
-        </div>
-        <div class="topbar-pill"><span class="status-indicator"></span> СИСТЕМА ГОТОВА</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-if page == "Главная":
+if page == "Обзор":
 
     st.markdown(
         """
         <section class="hero-panel">
-            <div class="hero-label">Consumer trends · Market overview</div>
-            <h1>Понимайте, что<br>становится популярным</h1>
+            <div class="hero-label">TrendScope · обзор проекта</div>
+            <h1>Понимайте интерес к товарам<br>и сравнивайте предложения</h1>
             <p>
-                TrendScope объединяет динамику поискового интереса и анализ
-                товарных предложений, помогая изучать потребительские тенденции
-                на основе наблюдаемых данных.
+                Находите модели в каталоге, изучайте цены продавцов
+                и смотрите, как меняется поисковый интерес к товарным темам.
+                Все показатели сопровождаются указанием источника и ограничений.
             </p>
             <div class="hero-tags">
-                <span>Поисковый интерес</span>
                 <span>Каталог товаров</span>
-                <span>Анализ цен</span>
+                <span>Поисковый интерес</span>
+                <span>История цен</span>
             </div>
         </section>
         """,
         unsafe_allow_html=True,
     )
 
-    st.warning(
-        "Цены и предложения в текущем каталоге — демонстрационные данные. "
-        "Они не являются актуальными рыночными предложениями. "
-        "Поисковый интерес ниже загружен из выгрузки Google Trends."
-    )
+    st.subheader("С чего начать?")
 
-    col1, col2, col3, col4 = st.columns(4)
+    action_col1, action_col2 = st.columns(2)
 
-    col1.metric("Моделей товаров", counts["products"])
-    col2.metric("Демо-предложений", counts["offers"])
-    col3.metric("Демо-наблюдений цен", counts["price_observations"])
-    col4.metric("Наблюдений поискового интереса", counts["popularity_observations"])
+    with action_col1:
+        with st.container(border=True):
+            st.markdown("#### 1. Найти товар")
+            st.write(
+                "Откройте каталог, выберите модель или серию, "
+                "посмотрите варианты и предложения продавцов."
+            )
+            st.button(
+                "Перейти в каталог",
+                key="home_go_catalog",
+                on_click=navigate_to,
+                args=("Каталог",),
+                use_container_width=True,
+            )
+
+    with action_col2:
+        with st.container(border=True):
+            st.markdown("#### 2. Изучить показатели")
+            st.write(
+                "Посмотрите историю цен и сравните динамику поискового "
+                "интереса Labubu, Pop It и Spinner."
+            )
+            st.button(
+                "Открыть аналитику",
+                key="home_go_analytics",
+                on_click=navigate_to,
+                args=("Аналитика",),
+                use_container_width=True,
+            )
 
     st.divider()
+    st.subheader("Данные в системе")
 
-    st.subheader("Каталог товаров")
+    metric1, metric2, metric3, metric4 = st.columns(4)
+    metric1.metric("Моделей товаров", counts["products"])
+    metric2.metric("Предложений · демо", counts["offers"])
+    metric3.metric("Наблюдений цен · демо", counts["price_observations"])
+    metric4.metric("Наблюдений Google Trends", counts["popularity_observations"])
+
+    st.caption(
+        "Поисковый интерес импортирован из выгрузки Google Trends. "
+        "Предложения продавцов и история цен пока демонстрационные."
+    )
+
+    st.divider()
+    st.subheader("Модели в каталоге")
+    st.caption(
+        "Предварительный список товаров. Цены в таблице демонстрационные; "
+        "для просмотра вариантов используйте раздел «Каталог»."
+    )
 
     if products:
+        display_rows = []
         for product in products:
-            with st.container(border=True):
-                st.markdown(
-                    f"### {product['item_name']} — {product['product_name']}"
-                )
+            display_rows.append({
+                "Товарная тема": product["item_name"],
+                "Модель": product["product_name"],
+                "Серия": product["series"] or "Не указана",
+                "Предложений · демо": product["offers_count"],
+                "Диапазон цены · демо": (
+                    f'{format_price(product["min_price"])} — '
+                    f'{format_price(product["max_price"])}'
+                    if product["min_price"] is not None
+                    else "Нет данных"
+                ),
+            })
 
-                st.write(f"Серия: {product['series'] or 'Не указана'}")
-
-                col1, col2, col3 = st.columns(3)
-
-                col1.metric(
-                    "Предложений",
-                    product["offers_count"],
-                )
-
-                col2.metric(
-                    "Минимальная цена",
-                    format_price(product["min_price"]),
-                )
-
-                col3.metric(
-                    "Максимальная цена",
-                    format_price(product["max_price"]),
-                )
+        st.dataframe(
+            pd.DataFrame(display_rows),
+            use_container_width=True,
+            hide_index=True,
+        )
     else:
         st.info("Каталог пока пуст.")
 
 
 elif page == "Каталог":
 
-    st.markdown('<div class="page-eyebrow">КАТАЛОГ / КОЛЛЕКЦИОННЫЕ ТОВАРЫ</div>', unsafe_allow_html=True)
+    st.markdown('<div class="page-eyebrow">ПОИСК / МОДЕЛИ / ПРЕДЛОЖЕНИЯ</div>', unsafe_allow_html=True)
     st.title("Каталог товаров")
-    st.caption("Находите модели, изучайте варианты и сравнивайте предложения.")
+    st.caption("Найдите товар по названию, отберите серию и откройте карточку модели.")
 
     search = st.text_input("Поиск товара или серии")
 
@@ -701,9 +822,9 @@ elif page == "Каталог":
 
 elif page == "Аналитика":
 
-    st.markdown('<div class="page-eyebrow">ОБЗОР / ДАННЫЕ И ПОКАЗАТЕЛИ</div>', unsafe_allow_html=True)
+    st.markdown('<div class="page-eyebrow">ПОКАЗАТЕЛИ / ДИНАМИКА / СРАВНЕНИЕ</div>', unsafe_allow_html=True)
     st.title("Аналитика")
-    st.caption("Изучайте историю цен и динамику поискового интереса отдельно друг от друга.")
+    st.caption("Цены и поисковый интерес показаны отдельно: у этих показателей разные источники и смысл.")
 
     if products:
         selected_id = st.selectbox(
