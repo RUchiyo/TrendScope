@@ -1,4 +1,8 @@
-"""Получение и анализ наблюдений поискового интереса."""
+"""Получение и анализ фактических и демонстрационных рядов интереса.
+
+Фактические данные Google Trends и иллюстративные данные имеют разные
+metric/unit и всегда выбираются как отдельные наборы.
+"""
 
 from math import isfinite
 from statistics import fmean, median
@@ -8,32 +12,41 @@ from database.db import get_connection
 
 METRIC = "interest_index"
 UNIT = "relative_index_0_100"
+DEMO_METRIC = "illustrative_interest_index"
+DEMO_UNIT = "synthetic_relative_index_0_100"
+SUPPORTED_METRICS = (METRIC, DEMO_METRIC)
 DEFAULT_RECENT_PERIODS = 13
 
 
 def get_popularity_sources():
-    """Возвращает наборы данных и период наблюдений для каждого источника."""
+    """Возвращает наборы данных с периодом, метрикой и типом данных."""
     connection = get_connection()
 
     try:
+        placeholders = ",".join("?" for _ in SUPPORTED_METRICS)
         rows = connection.execute(
-            """
+            f"""
             SELECT
                 s.id,
                 s.name,
                 s.url,
                 s.description,
+                po.metric,
+                po.unit,
                 COUNT(po.id) AS observations_count,
                 MIN(po.observed_at) AS first_date,
                 MAX(po.observed_at) AS last_date
             FROM popularity_observations po
             JOIN sources s ON s.id = po.source_id
-            WHERE po.metric = ? AND po.unit = ?
+            WHERE po.metric IN ({placeholders})
                 AND po.tracked_item_id IS NOT NULL
-            GROUP BY s.id, s.name, s.url, s.description
-            ORDER BY s.name
+            GROUP BY
+                s.id, s.name, s.url, s.description, po.metric, po.unit
+            ORDER BY
+                CASE WHEN po.metric = ? THEN 0 ELSE 1 END,
+                s.name
             """,
-            (METRIC, UNIT),
+            (*SUPPORTED_METRICS, METRIC),
         ).fetchall()
 
         return [dict(row) for row in rows]
@@ -41,11 +54,33 @@ def get_popularity_sources():
         connection.close()
 
 
-def get_popularity_items(source_id):
-    """Возвращает товары, присутствующие в выбранном наборе данных."""
+def _get_source_metric_unit(connection, source_id):
+    """Определяет метрику и единицу измерения набора источника."""
+    row = connection.execute(
+        """
+        SELECT DISTINCT metric, unit
+        FROM popularity_observations
+        WHERE source_id = ?
+        ORDER BY metric, unit
+        LIMIT 1
+        """,
+        (source_id,),
+    ).fetchone()
+
+    if row is None:
+        return METRIC, UNIT
+
+    return row["metric"], row["unit"]
+
+
+def get_popularity_items(source_id, metric=None, unit=None):
+    """Возвращает товарные темы, присутствующие в выбранном наборе."""
     connection = get_connection()
 
     try:
+        if metric is None or unit is None:
+            metric, unit = _get_source_metric_unit(connection, source_id)
+
         rows = connection.execute(
             """
             SELECT
@@ -61,7 +96,7 @@ def get_popularity_items(source_id):
             GROUP BY ti.id, ti.name, ti.category
             ORDER BY ti.name
             """,
-            (source_id, METRIC, UNIT),
+            (source_id, metric, unit),
         ).fetchall()
 
         return [dict(row) for row in rows]
@@ -69,45 +104,52 @@ def get_popularity_items(source_id):
         connection.close()
 
 
-def get_popularity_history(source_id, tracked_item_id=None):
-    """Возвращает временной ряд из одного выбранного источника."""
-    query = """
-        SELECT
-            ti.id AS tracked_item_id,
-            ti.name AS item_name,
-            po.value,
-            po.unit,
-            po.observed_at
-        FROM popularity_observations po
-        JOIN tracked_items ti ON ti.id = po.tracked_item_id
-        WHERE po.source_id = ?
-            AND po.metric = ?
-            AND po.unit = ?
-    """
-    params = [source_id, METRIC, UNIT]
-
-    if tracked_item_id is not None:
-        query += " AND po.tracked_item_id = ?"
-        params.append(tracked_item_id)
-
-    query += " ORDER BY po.observed_at, ti.name"
-
+def get_popularity_history(source_id, tracked_item_id=None, metric=None, unit=None):
+    """Возвращает временной ряд из одного выбранного набора данных."""
     connection = get_connection()
 
     try:
+        if metric is None or unit is None:
+            metric, unit = _get_source_metric_unit(connection, source_id)
+
+        query = """
+            SELECT
+                ti.id AS tracked_item_id,
+                ti.name AS item_name,
+                po.value,
+                po.unit,
+                po.metric,
+                po.observed_at
+            FROM popularity_observations po
+            JOIN tracked_items ti ON ti.id = po.tracked_item_id
+            WHERE po.source_id = ?
+                AND po.metric = ?
+                AND po.unit = ?
+        """
+        params = [source_id, metric, unit]
+
+        if tracked_item_id is not None:
+            query += " AND po.tracked_item_id = ?"
+            params.append(tracked_item_id)
+
+        query += " ORDER BY po.observed_at, ti.name"
         rows = connection.execute(query, params).fetchall()
+
         return [dict(row) for row in rows]
     finally:
         connection.close()
 
 
-def calculate_popularity_summary(observations, recent_periods=DEFAULT_RECENT_PERIODS):
+def calculate_popularity_summary(
+    observations,
+    recent_periods=DEFAULT_RECENT_PERIODS,
+):
     """Рассчитывает сводные показатели для одного товара.
 
-    Сравниваются последние N наблюдений с непосредственно предшествующими
-    N наблюдениями. Для недельной выгрузки Google Trends N=13 означает
-    примерно три месяца. Результат описывает индекс поискового интереса,
-    а не продажи или количество покупок.
+    Сравниваются последние N наблюдений с предшествующими N наблюдениями.
+    Для недельной выгрузки N=13 означает примерно три месяца. Функция
+    одинаково рассчитывает статистику для выбранного ряда, но не определяет
+    источник или достоверность данных: это указывает интерфейс.
     """
     if recent_periods <= 0:
         raise ValueError("recent_periods должен быть положительным числом.")
