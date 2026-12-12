@@ -1,4 +1,3 @@
-import base64
 import sqlite3
 from math import ceil
 from pathlib import Path
@@ -276,20 +275,10 @@ st.markdown(
         font-size: 0.82rem;
         line-height: 1.55;
     }
-    .product-image-frame {
-        width: 100%;
-        aspect-ratio: 1.4 / 1;
-        overflow: hidden;
+    [data-testid="stImage"] img {
         border: 1px solid var(--ts-line);
         border-radius: 12px;
         background: #121D28;
-        margin-bottom: 0.65rem;
-    }
-    .product-image-frame img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
     }
     [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
         min-height: 2.8rem;
@@ -422,16 +411,11 @@ def render_product_image(item_name):
         st.caption("Иллюстрация пока не добавлена")
         return
 
-    encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
-    st.markdown(
-        f"""
-        <div class="product-image-frame">
-            <img src="data:image/svg+xml;base64,{encoded}"
-                 alt="Иллюстрация товара"
-                 loading="lazy">
-        </div>
-        """,
-        unsafe_allow_html=True,
+    svg_content = image_path.read_text(encoding="utf-8")
+    st.image(
+        svg_content,
+        width="stretch",
+        alt="Иллюстративное изображение товара",
     )
 
 
