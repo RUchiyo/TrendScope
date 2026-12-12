@@ -6,6 +6,14 @@ import streamlit as st
 
 from database.db import get_connection
 
+from analytics import calculate_price_statistics
+from popularity import (
+    calculate_popularity_summary,
+    get_popularity_history,
+    get_popularity_items,
+    get_popularity_sources,
+)
+
 
 st.set_page_config(
     page_title="TrendScope",
@@ -371,16 +379,18 @@ if page == "Главная":
     st.title("TrendScope")
     st.subheader("Мониторинг интереса к коллекционным товарам")
 
-    st.info(
-        "Сейчас используются демонстрационные данные. "
-        "Они не являются реальными рыночными наблюдениями."
+    st.warning(
+        "Цены и предложения в текущем каталоге — демонстрационные данные. "
+        "Они не являются актуальными рыночными предложениями. "
+        "Поисковый интерес ниже загружен из выгрузки Google Trends."
     )
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
 
     col1.metric("Моделей товаров", counts["products"])
-    col2.metric("Предложений продавцов", counts["offers"])
-    col3.metric("Наблюдений цен", counts["price_observations"])
+    col2.metric("Демо-предложений", counts["offers"])
+    col3.metric("Демо-наблюдений цен", counts["price_observations"])
+    col4.metric("Наблюдений поискового интереса", counts["popularity_observations"])
 
     st.divider()
 
@@ -495,102 +505,216 @@ elif page == "Каталог":
 
 elif page == "Аналитика":
 
-    st.title("Аналитика цен")
+    st.title("Аналитика")
 
-    if not products:
-        st.info("Для аналитики пока нет товаров.")
-        st.stop()
+    if products:
+        selected_id = st.selectbox(
+            "Выберите модель для анализа цен",
+            options=[p["product_id"] for p in products],
+            format_func=lambda product_id: next(
+                p["product_name"]
+                for p in products
+                if p["product_id"] == product_id
+            ),
+        )
 
-    selected_id = st.selectbox(
-        "Выберите модель",
-        options=[p["product_id"] for p in products],
-        format_func=lambda product_id: next(
-            p["product_name"]
-            for p in products
-            if p["product_id"] == product_id
-        ),
-    )
-
-    selected_product = next(
-        p for p in products
-        if p["product_id"] == selected_id
-    )
-
-    offers = get_offers(selected_id)
-
-    current_prices = [
-        offer["current_price"]
-        for offer in offers
-        if offer["current_price"] is not None
-    ]
-
-    if current_prices:
-
-        prices = pd.Series(current_prices)
+        offers = get_offers(selected_id)
+        current_prices = [
+            offer["current_price"]
+            for offer in offers
+            if offer["current_price"] is not None
+        ]
 
         st.subheader("Статистика последних наблюдений цен")
+        price_stats = calculate_price_statistics(current_prices)
 
-        col1, col2, col3 = st.columns(3)
+        if price_stats:
+            col1, col2, col3 = st.columns(3)
+            col1.metric("Средняя цена", format_price(price_stats["mean"]))
+            col2.metric("Медианная цена", format_price(price_stats["median"]))
+            col3.metric("Минимальная цена", format_price(price_stats["min"]))
 
-        col1.metric("Средняя цена", format_price(prices.mean()))
-        col2.metric("Медианная цена", format_price(prices.median()))
-        col3.metric("Минимальная цена", format_price(prices.min()))
+            col4, col5, col6 = st.columns(3)
+            col4.metric("Максимальная цена", format_price(price_stats["max"]))
+            col5.metric("Дисперсия", f'{price_stats["variance"]:,.2f}')
+            col6.metric("Стандартное отклонение", format_price(price_stats["std_dev"]))
 
-        col4, col5, col6 = st.columns(3)
+            st.caption(
+                f'Статистика рассчитана по {price_stats["count"]} последним '
+                "ценам активных предложений. В текущей сборке это демонстрационные данные."
+            )
+        else:
+            st.info("Недостаточно данных для расчёта ценовой статистики.")
 
-        col4.metric("Максимальная цена", format_price(prices.max()))
-        col5.metric("Дисперсия", f"{prices.var(ddof=0):,.2f}")
-        col6.metric("Стандартное отклонение", format_price(prices.std(ddof=0)))
+        st.divider()
+        history = get_price_history(selected_id)
+        st.subheader("История цен")
+
+        if history:
+            price_df = pd.DataFrame(history)
+            price_fig = px.line(
+                price_df,
+                x="observed_at",
+                y="price",
+                color="seller",
+                line_group="offer_id",
+                markers=True,
+                hover_data=["variant", "seller"],
+                labels={
+                    "observed_at": "Дата наблюдения",
+                    "price": "Цена, ₽",
+                    "seller": "Продавец",
+                    "variant": "Вариант",
+                },
+                title="Изменение наблюдаемых цен",
+            )
+            st.plotly_chart(price_fig, use_container_width=True)
+        else:
+            st.info("История цен пока отсутствует.")
+    else:
+        st.info("В каталоге пока нет моделей для анализа цен.")
+
+    st.divider()
+    st.subheader("Анализ поискового интереса")
+
+    popularity_sources = get_popularity_sources()
+
+    if not popularity_sources:
+        st.info("Наблюдения поискового интереса пока отсутствуют.")
+    else:
+        source_ids = [source["id"] for source in popularity_sources]
+        selected_source_id = st.selectbox(
+            "Набор данных",
+            options=source_ids,
+            format_func=lambda source_id: next(
+                source["name"]
+                for source in popularity_sources
+                if source["id"] == source_id
+            ),
+            key="popularity_source",
+        )
+
+        selected_source = next(
+            source for source in popularity_sources
+            if source["id"] == selected_source_id
+        )
+        popularity_items = get_popularity_items(selected_source_id)
+        popularity_history = get_popularity_history(selected_source_id)
 
         st.caption(
-            "Показатели рассчитаны по последним сохранённым ценам "
-            "активных предложений выбранной модели."
+            f'Период: {selected_source["first_date"]} — '
+            f'{selected_source["last_date"]}. '
+            f'Наблюдений в наборе: {selected_source["observations_count"]}.'
         )
 
-    else:
-        st.info("Недостаточно данных для расчёта ценовой статистики.")
+        if popularity_items and popularity_history:
+            popularity_df = pd.DataFrame(popularity_history)
+            popularity_df["observed_at"] = pd.to_datetime(
+                popularity_df["observed_at"]
+            )
 
-    st.divider()
+            st.markdown("#### Сравнение поискового интереса")
+            comparison_fig = px.line(
+                popularity_df,
+                x="observed_at",
+                y="value",
+                color="item_name",
+                labels={
+                    "observed_at": "Дата",
+                    "value": "Относительный индекс",
+                    "item_name": "Товар",
+                },
+                title="Изменение поискового интереса по товарам",
+            )
+            comparison_fig.update_yaxes(
+                range=[0, 100],
+                title="Индекс Google Trends (0–100)",
+            )
+            comparison_fig.update_layout(
+                hovermode="x unified",
+                legend_title_text="Товар",
+            )
+            st.plotly_chart(comparison_fig, use_container_width=True)
 
-    history = get_price_history(selected_id)
+            st.markdown("#### Детальный анализ товара")
+            selected_item_id = st.selectbox(
+                "Выберите товар",
+                options=[item["id"] for item in popularity_items],
+                format_func=lambda item_id: next(
+                    item["name"]
+                    for item in popularity_items
+                    if item["id"] == item_id
+                ),
+                key="popularity_item",
+            )
 
-    st.subheader("История цен")
+            selected_item = next(
+                item for item in popularity_items
+                if item["id"] == selected_item_id
+            )
+            item_df = popularity_df[
+                popularity_df["tracked_item_id"] == selected_item_id
+            ].sort_values("observed_at")
 
-    if history:
-        df = pd.DataFrame(history)
+            summary = calculate_popularity_summary(
+                item_df[["value", "observed_at"]].to_dict("records"),
+                recent_periods=13,
+            )
 
-        fig = px.line(
-            df,
-            x="observed_at",
-            y="price",
-            color="seller",
-            line_group="offer_id",
-            markers=True,
-            hover_data=["variant", "seller"],
-            labels={
-                "observed_at": "Дата наблюдения",
-                "price": "Цена, ₽",
-                "seller": "Продавец",
-                "variant": "Вариант",
-            },
-        )
+            if summary:
+                col1, col2, col3, col4 = st.columns(4)
+                col1.metric("Средний индекс за весь период", f'{summary["average"]:.2f}')
+                col2.metric("Максимальный индекс", f'{summary["maximum"]:.0f}')
+                col3.metric("Средний индекс за последние 13 недель", f'{summary["recent_average"]:.2f}')
 
-        st.plotly_chart(fig, use_container_width=True)
-    else:
-        st.info("История цен пока отсутствует.")
+                if summary["comparison_available"]:
+                    delta = summary["difference"]
+                    delta_label = (
+                        f'{delta:+.2f} пункта'
+                        if summary["percentage_change"] is None
+                        else f'{delta:+.2f} пункта ({summary["percentage_change"]:+.1f}%)'
+                    )
+                    col4.metric(
+                        "Среднее за последние 13 недель",
+                        f'{summary["recent_average"]:.2f}',
+                        delta=delta_label,
+                        delta_color="normal",
+                    )
+                else:
+                    col4.metric(
+                        "Сравнение с предыдущими 13 неделями",
+                        "Недостаточно данных",
+                    )
 
-    st.divider()
+                st.caption(
+                    f'Максимум зафиксирован {summary["peak_date"]}. '
+                    f'Последнее наблюдение: {summary["last_date"]}. '
+                    "Сравниваются последние 13 недель с предыдущими 13 неделями."
+                )
 
-    st.subheader("Анализ популярности")
+                item_fig = px.line(
+                    item_df,
+                    x="observed_at",
+                    y="value",
+                    markers=True,
+                    labels={
+                        "observed_at": "Дата",
+                        "value": "Относительный индекс",
+                    },
+                    title=f'История поискового интереса: {selected_item["name"]}',
+                )
+                item_fig.update_yaxes(
+                    range=[0, 100],
+                    title="Индекс Google Trends (0–100)",
+                )
+                st.plotly_chart(item_fig, use_container_width=True)
 
-    if counts["popularity_observations"] == 0:
-        st.info(
-            "Показателей популярности пока нет. "
-            "Поэтому динамика интереса и экспериментальный прогноз "
-            "пока не рассчитываются."
-        )
-    else:
-        st.write(
-            "В базе есть наблюдения популярности. "
-            "Их анализ будет добавлен отдельно."
-        )
+            st.info(
+                "Индекс Google Trends показывает относительный интерес "
+                "к поисковому запросу в пределах выбранной выгрузки. "
+                "Он не является количеством запросов, продаж или покупок. "
+                "Сравнение разных выгрузок допустимо только при совпадающих "
+                "настройках региона, периода и набора запросов."
+            )
+        else:
+            st.info("В выбранном наборе нет доступных наблюдений для анализа.")
