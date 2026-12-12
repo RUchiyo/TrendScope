@@ -10,7 +10,7 @@ from math import cos, exp, pi, sin
 from database.db import initialize_database, get_connection
 
 
-DEMO_SOURCE = "Демонстрационный набор предложений и цен"
+DEMO_SOURCE = "Демонстрационный набор"
 DEMO_TREND_SOURCE = "Демо-графики поискового интереса — условные модели"
 
 DEMO_PRODUCTS = [
