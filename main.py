@@ -21,6 +21,160 @@ st.set_page_config(
     layout="wide",
 )
 
+# Единая тёмная тема графиков Plotly.
+px.defaults.template = "plotly_dark"
+
+# Визуальное оформление TrendScope.
+st.markdown(
+    """
+    <style>
+    :root {
+        --ts-bg: #0B0E17;
+        --ts-panel: #141A29;
+        --ts-line: rgba(166, 179, 211, 0.13);
+        --ts-text: #E8ECF7;
+        --ts-muted: #929DB5;
+        --ts-accent: #9B8CFF;
+        --ts-teal: #54D6C5;
+    }
+    .stApp {
+        background:
+            radial-gradient(ellipse at 12% 0%, rgba(93, 78, 184, 0.18), transparent 34%),
+            radial-gradient(ellipse at 92% 12%, rgba(32, 139, 142, 0.10), transparent 28%),
+            var(--ts-bg);
+        color: var(--ts-text);
+    }
+    [data-testid="stAppViewContainer"] { background: transparent; }
+    [data-testid="stHeader"] {
+        background: rgba(11, 14, 23, 0.72);
+        border-bottom: 1px solid var(--ts-line);
+    }
+    [data-testid="stMainBlockContainer"] {
+        max-width: 1440px;
+        padding-top: 2.1rem;
+        padding-bottom: 4rem;
+    }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #111727 0%, #0D1220 100%);
+        border-right: 1px solid var(--ts-line);
+    }
+    [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 1.35rem; }
+    [data-testid="stSidebar"] hr { border-color: var(--ts-line); }
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+        color: var(--ts-muted);
+        font-size: 0.76rem;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] { gap: 0.45rem; }
+    [data-testid="stSidebar"] [role="radiogroup"] label {
+        border: 1px solid transparent;
+        border-radius: 11px;
+        padding: 0.58rem 0.75rem;
+        transition: background 120ms ease, border-color 120ms ease;
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+        background: rgba(155, 140, 255, 0.08);
+        border-color: var(--ts-line);
+    }
+    h1, h2, h3 { color: var(--ts-text); letter-spacing: -0.035em; }
+    h1 { font-weight: 760; }
+    h2, h3 { font-weight: 690; }
+    p, li { color: #C7CEE0; }
+    [data-testid="stCaptionContainer"] { color: var(--ts-muted); }
+
+    .sidebar-brand { display:flex; align-items:center; gap:0.8rem; padding:0.25rem 0.15rem 1.15rem; }
+    .brand-symbol {
+        display:grid; place-items:center; width:42px; height:42px; border-radius:13px;
+        color:#FFFFFF; font-size:0.95rem; font-weight:850; letter-spacing:-0.06em;
+        background:linear-gradient(135deg,#8B7BFF,#4D9FE7);
+        box-shadow:0 8px 24px rgba(105,94,219,0.28);
+    }
+    .brand-name { color:var(--ts-text); font-size:1.12rem; font-weight:780; letter-spacing:-0.035em; line-height:1.2; }
+    .brand-caption { color:var(--ts-muted); font-size:0.61rem; font-weight:700; letter-spacing:0.15em; margin-top:0.18rem; }
+
+    .app-topbar {
+        display:flex; justify-content:space-between; align-items:center; gap:1rem;
+        padding:0 0 1.1rem; margin-bottom:1.55rem; border-bottom:1px solid var(--ts-line);
+    }
+    .topbar-kicker { color:#B1A8FF; font-size:0.66rem; font-weight:800; letter-spacing:0.16em; }
+    .topbar-subtitle { color:var(--ts-muted); font-size:0.8rem; margin-top:0.28rem; }
+    .topbar-pill {
+        display:inline-flex; align-items:center; gap:0.5rem; padding:0.42rem 0.72rem;
+        border:1px solid rgba(84,214,197,0.20); border-radius:999px;
+        background:rgba(84,214,197,0.07); color:#A1E9DF; font-size:0.65rem;
+        font-weight:750; letter-spacing:0.09em; white-space:nowrap;
+    }
+    .status-indicator {
+        width:7px; height:7px; border-radius:50%; background:var(--ts-teal);
+        box-shadow:0 0 10px rgba(84,214,197,0.75);
+    }
+    .hero-panel {
+        overflow:hidden; padding:2.2rem 2.25rem; margin:0.2rem 0 1.5rem;
+        border:1px solid rgba(155,140,255,0.20); border-radius:22px;
+        background:
+            radial-gradient(ellipse at 90% 5%, rgba(84,214,197,0.14), transparent 33%),
+            linear-gradient(115deg, rgba(47,43,91,0.72), rgba(20,26,41,0.96) 58%);
+        box-shadow:0 18px 55px rgba(0,0,0,0.20);
+    }
+    .hero-label { color:#BDB5FF; font-size:0.68rem; font-weight:800; letter-spacing:0.15em; text-transform:uppercase; }
+    .hero-panel h1 {
+        color:#F3F4FF; font-size:clamp(2rem,4vw,3.1rem); font-weight:820;
+        line-height:1.08; letter-spacing:-0.055em; margin:0.8rem 0 0.7rem;
+    }
+    .hero-panel p { color:#C2C9DD; font-size:1rem; line-height:1.65; max-width:710px; margin:0; }
+    .hero-tags { display:flex; flex-wrap:wrap; gap:0.55rem; margin-top:1.3rem; }
+    .hero-tags span {
+        color:#DCD8FF; border:1px solid rgba(186,177,255,0.20);
+        background:rgba(155,140,255,0.09); border-radius:999px;
+        padding:0.35rem 0.7rem; font-size:0.72rem; font-weight:650;
+    }
+    .page-eyebrow { color:#B1A8FF; font-size:0.67rem; font-weight:800; letter-spacing:0.16em; margin-bottom:0.45rem; }
+
+    [data-testid="stMetric"] {
+        background:linear-gradient(145deg,rgba(26,34,53,0.96),rgba(18,24,39,0.96));
+        border:1px solid var(--ts-line); border-radius:16px; padding:1.05rem 1.15rem;
+        min-height:112px; box-shadow:0 10px 28px rgba(0,0,0,0.12);
+    }
+    [data-testid="stMetricLabel"] { color:var(--ts-muted); font-size:0.78rem; font-weight:650; }
+    [data-testid="stMetricValue"] { color:#F0F1FF; font-size:1.85rem; font-weight:780; letter-spacing:-0.04em; }
+    [data-testid="stMetricDelta"] { font-size:0.78rem; }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background:rgba(20,26,41,0.78); border:1px solid var(--ts-line);
+        border-radius:17px; padding:0.35rem;
+    }
+    [data-testid="stAlert"] { border-radius:14px; border:1px solid var(--ts-line); background:rgba(23,31,49,0.88); }
+    [data-testid="stDataFrame"] { border:1px solid var(--ts-line); border-radius:14px; overflow:hidden; }
+    [data-testid="stPlotlyChart"] {
+        border:1px solid var(--ts-line); border-radius:16px;
+        padding:0.55rem 0.65rem 0.15rem; background:rgba(16,22,36,0.62);
+    }
+    [data-testid="stTextInput"] input,
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    [data-testid="stNumberInput"] input {
+        background-color:#151D2E; border-color:rgba(166,179,211,0.18); border-radius:11px;
+    }
+    .stButton button, [data-testid="stDownloadButton"] button {
+        border-radius:11px; border:1px solid rgba(155,140,255,0.30);
+        background:linear-gradient(135deg,#6F62D9,#4A78B9); color:white; font-weight:700;
+    }
+    .stButton button:hover, [data-testid="stDownloadButton"] button:hover {
+        border-color:rgba(155,140,255,0.65); color:white; filter:brightness(1.08);
+    }
+    hr { border-color:var(--ts-line); margin:1.4rem 0; }
+    @media (max-width:700px) {
+        [data-testid="stMainBlockContainer"] { padding:1.2rem 1rem 2.5rem; }
+        .hero-panel { padding:1.45rem 1.25rem; }
+        .app-topbar { align-items:flex-start; }
+        .topbar-pill { font-size:0.58rem; }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 
 def fetch_all(query, params=()):
     """Получает записи из SQLite и закрывает соединение."""
@@ -351,8 +505,18 @@ def show_product_details(product):
 
 # Заголовок и навигация
 
-st.sidebar.title("📊 TrendScope")
-st.sidebar.caption("Мониторинг и анализ товаров")
+st.sidebar.markdown(
+    """
+    <div class="sidebar-brand">
+        <div class="brand-symbol">TS</div>
+        <div>
+            <div class="brand-name">TrendScope</div>
+            <div class="brand-caption">MARKET INSIGHTS</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 page = st.sidebar.radio(
     "Навигация",
@@ -374,10 +538,41 @@ except sqlite3.Error as error:
     st.stop()
 
 
+st.markdown(
+    """
+    <div class="app-topbar">
+        <div>
+            <div class="topbar-kicker">TRENDSCOPE / АНАЛИТИЧЕСКАЯ СРЕДА</div>
+            <div class="topbar-subtitle">Мониторинг товарных интересов и рыночных предложений</div>
+        </div>
+        <div class="topbar-pill"><span class="status-indicator"></span> СИСТЕМА ГОТОВА</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 if page == "Главная":
 
-    st.title("TrendScope")
-    st.subheader("Мониторинг интереса к коллекционным товарам")
+    st.markdown(
+        """
+        <section class="hero-panel">
+            <div class="hero-label">Consumer trends · Market overview</div>
+            <h1>Понимайте, что<br>становится популярным</h1>
+            <p>
+                TrendScope объединяет динамику поискового интереса и анализ
+                товарных предложений, помогая изучать потребительские тенденции
+                на основе наблюдаемых данных.
+            </p>
+            <div class="hero-tags">
+                <span>Поисковый интерес</span>
+                <span>Каталог товаров</span>
+                <span>Анализ цен</span>
+            </div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.warning(
         "Цены и предложения в текущем каталоге — демонстрационные данные. "
@@ -427,8 +622,9 @@ if page == "Главная":
 
 elif page == "Каталог":
 
+    st.markdown('<div class="page-eyebrow">КАТАЛОГ / КОЛЛЕКЦИОННЫЕ ТОВАРЫ</div>', unsafe_allow_html=True)
     st.title("Каталог товаров")
-    st.caption("Поиск по товарным категориям и конкретным моделям")
+    st.caption("Находите модели, изучайте варианты и сравнивайте предложения.")
 
     search = st.text_input("Поиск товара или серии")
 
@@ -505,7 +701,9 @@ elif page == "Каталог":
 
 elif page == "Аналитика":
 
+    st.markdown('<div class="page-eyebrow">ОБЗОР / ДАННЫЕ И ПОКАЗАТЕЛИ</div>', unsafe_allow_html=True)
     st.title("Аналитика")
+    st.caption("Изучайте историю цен и динамику поискового интереса отдельно друг от друга.")
 
     if products:
         selected_id = st.selectbox(
