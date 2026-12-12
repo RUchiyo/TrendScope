@@ -1,3 +1,4 @@
+import base64
 import sqlite3
 from math import ceil
 from pathlib import Path
@@ -275,10 +276,20 @@ st.markdown(
         font-size: 0.82rem;
         line-height: 1.55;
     }
-    [data-testid="stImage"] img {
+    .product-image-frame {
+        width: 100%;
+        aspect-ratio: 1.4 / 1;
+        overflow: hidden;
         border: 1px solid var(--ts-line);
         border-radius: 12px;
         background: #121D28;
+        margin-bottom: 0.65rem;
+    }
+    .product-image-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
     [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
         min-height: 2.8rem;
@@ -401,7 +412,27 @@ def get_product_image(item_name):
         return None
 
     image_path = Path(__file__).resolve().parent / "assets" / "products" / f"{slug}.svg"
-    return str(image_path) if image_path.exists() else None
+    return image_path if image_path.exists() else None
+
+
+def render_product_image(item_name):
+    """Показывает локальную SVG-иллюстрацию товара."""
+    image_path = get_product_image(item_name)
+    if image_path is None:
+        st.caption("Иллюстрация пока не добавлена")
+        return
+
+    encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    st.markdown(
+        f"""
+        <div class="product-image-frame">
+            <img src="data:image/svg+xml;base64,{encoded}"
+                 alt="Иллюстрация товара"
+                 loading="lazy">
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def select_catalog_product(product_id):
@@ -637,7 +668,7 @@ def show_product_details(product):
 
     with image_col:
         if image_path:
-            st.image(image_path, use_container_width=True)
+            render_product_image(product["item_name"])
             st.caption("Иллюстрация товара")
         else:
             st.caption("Изображение пока не добавлено")
@@ -1115,15 +1146,7 @@ elif page == "Каталог":
             for offset, product in enumerate(visible_products[row_start:row_start + 3]):
                 with card_columns[offset]:
                     with st.container(border=True):
-                        image_path = get_product_image(product["item_name"])
-                        if image_path:
-                            st.image(image_path, use_container_width=True)
-                        else:
-                            st.markdown(
-                                "<div style='height:140px;border-radius:12px;"
-                                "background:#172331'></div>",
-                                unsafe_allow_html=True,
-                            )
+                        render_product_image(product["item_name"])
 
                         st.markdown(f"#### {product['product_name']}")
                         st.caption(
