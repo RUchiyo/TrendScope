@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" role="img" aria-label="Иллюстрация товара space-explorer">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4C628C" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#172432"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#A5B6E9" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#A5B6E9" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect x="1" y="1" width="418" height="298" rx="26" fill="#121D28" stroke="#607383" stroke-opacity="0.22" stroke-width="2"/>
+  <circle cx="330" cy="52" r="128" fill="url(#glow)"/>
+  <circle cx="58" cy="255" r="108" fill="url(#glow)" opacity="0.58"/>
+  <path d="M24 220 C110 190 135 272 220 238 S350 190 396 221" fill="none" stroke="#A5B6E9" stroke-opacity="0.2" stroke-width="2"/>
+  <circle cx="86" cy="60" r="3" fill="#DDE9EF" opacity="0.55"/>
+  <circle cx="344" cy="222" r="4" fill="#DDE9EF" opacity="0.45"/>
+  <circle cx="286" cy="45" r="2" fill="#DDE9EF" opacity="0.6"/>
+  <ellipse cx="210" cy="240" rx="78" ry="15" fill="#000000" opacity="0.48" filter="url(#shadow)"/>
+  <rect x="40" y="24" width="340" height="252" rx="22" fill="url(#bg)" opacity="0.58"/>
+  <text x="210" y="183" text-anchor="middle" font-size="118" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🚀</text>
+  <path d="M148 221 Q210 239 272 221" fill="none" stroke="#A5B6E9" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+</svg>
