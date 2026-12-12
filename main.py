@@ -852,8 +852,31 @@ def show_product_details(product):
             title="Изменение наблюдаемых цен",
         )
 
-        fig.update_layout(legend_title_text="Продавец")
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_layout(
+            legend_title_text="Продавец",
+            dragmode="zoom",
+            height=390,
+        )
+        style_time_series_chart(fig, show_range_slider=False)
+        product_reset_key = f"product_price_reset_{product['product_id']}"
+        product_reset_count = chart_reset_button(
+            product_reset_key,
+            f"reset_product_price_{product['product_id']}",
+        )
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            key=f"product_price_chart_{product['product_id']}_{product_reset_count}",
+            config={
+                "displayModeBar": True,
+                "displaylogo": False,
+                "scrollZoom": True,
+            },
+        )
+        st.caption(
+            "Приблизить — выделите область мышью. Сбросить приближение — "
+            "двойной щелчок по графику или кнопка выше."
+        )
     else:
         st.info("История цен пока отсутствует.")
 
@@ -1274,12 +1297,28 @@ elif page == "Аналитика":
             )
             style_time_series_chart(
                 price_fig,
-                show_range_slider=len(price_df) >= 20,
+                show_range_slider=False,
             )
-            st.plotly_chart(price_fig, use_container_width=True)
+            price_fig.update_layout(dragmode="zoom", height=390)
+            price_reset_key = f"analytics_price_reset_{selected_id}"
+            price_reset_count = chart_reset_button(
+                price_reset_key,
+                f"reset_analytics_price_{selected_id}",
+            )
+            st.plotly_chart(
+                price_fig,
+                use_container_width=True,
+                key=f"analytics_price_chart_{selected_id}_{price_reset_count}",
+                config={
+                    "displayModeBar": True,
+                    "displaylogo": False,
+                    "scrollZoom": True,
+                },
+            )
             st.caption(
                 "Линия показывает цену каждого предложения во времени. "
-                "Наведите курсор на точку, чтобы увидеть дату, цену и продавца."
+                "Приблизить — выделите область мышью. Вернуть масштаб — "
+                "двойной щелчок или кнопка «Сбросить приближение»."
             )
         else:
             st.info("История цен пока отсутствует.")
