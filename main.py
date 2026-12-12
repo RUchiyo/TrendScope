@@ -675,10 +675,10 @@ elif page == "Аналитика":
                         else f'{delta:+.2f} пункта ({summary["percentage_change"]:+.1f}%)'
                     )
                     col4.metric(
-                        "Среднее за последние 13 недель",
-                        f'{summary["recent_average"]:.2f}',
+                        "Изменение к предыдущим 13 неделям",
+                        f'{summary["difference"]:+.2f}',
                         delta=delta_label,
-                        delta_color="normal",
+                        delta_color="normal" if summary["percentage_change"] is not None else "off",
                     )
                 else:
                     col4.metric(
