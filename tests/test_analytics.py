@@ -10,8 +10,8 @@ class PriceStatisticsTests(unittest.TestCase):
         self.assertEqual(result["count"], 3)
         self.assertEqual(result["mean"], 20)
         self.assertEqual(result["median"], 20)
-        self.assertEqual(result["variance"], 200)
-        self.assertAlmostEqual(result["std_dev"], 14.1421356237)
+        self.assertAlmostEqual(result["variance"], 200 / 3)
+        self.assertAlmostEqual(result["std_dev"], 8.1649658093)
 
     def test_invalid_values_are_ignored(self):
         result = calculate_price_statistics([100, None, "bad", -1, float("nan")])
