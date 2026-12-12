@@ -670,12 +670,12 @@ elif page == "Аналитика":
                 if summary["comparison_available"]:
                     delta = summary["difference"]
                     delta_label = (
-                        f'{delta:+.2f} пункта'
+                        "Процентное изменение не определено (предыдущий индекс равен 0)"
                         if summary["percentage_change"] is None
-                        else f'{delta:+.2f} пункта ({summary["percentage_change"]:+.1f}%)'
+                        else f'{summary["percentage_change"]:+.1f}%'
                     )
                     col4.metric(
-                        "Изменение к предыдущим 13 неделям",
+                        "Изменение к предыдущим 13 неделям, пункты",
                         f'{summary["difference"]:+.2f}',
                         delta=delta_label,
                         delta_color="normal" if summary["percentage_change"] is not None else "off",
