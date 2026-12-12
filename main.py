@@ -838,7 +838,7 @@ def show_product_details(product):
 
         fig.update_layout(
             legend_title_text="Продавец",
-            dragmode="zoom",
+            dragmode="pan",
             height=390,
         )
         style_time_series_chart(fig, show_range_slider=False)
@@ -854,12 +854,15 @@ def show_product_details(product):
             config={
                 "displayModeBar": True,
                 "displaylogo": False,
-                "scrollZoom": True,
+                "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
+                    "scrollZoom": True,
+                    "doubleClick": "reset",
             },
         )
         st.caption(
-            "Приблизить — выделите область мышью. Сбросить приближение — "
-            "двойной щелчок по графику или кнопка выше."
+            "Перемещение: зажмите левую кнопку мыши и перетаскивайте график. "
+            "Масштаб: колесо мыши или кнопки «+» и «−» на панели графика. "
+            "Сброс масштаба — кнопка выше."
         )
     else:
         st.info("История цен пока отсутствует.")
@@ -922,15 +925,15 @@ if page == "Обзор":
         """
         <section class="hero-panel">
             <div class="hero-label">TrendScope · обзор проекта</div>
-            <h1>Понимайте интерес к товарам<br>и сравнивайте предложения</h1>
+            <h1>Интерес к товарам<br>и состояние рыночных предложений</h1>
             <p>
-                Находите модели в каталоге, изучайте цены продавцов
-                и смотрите, как меняется поисковый интерес к товарным темам.
-                Все показатели сопровождаются указанием источника и ограничений.
+                TrendScope объединяет каталог коллекционных товаров,
+                анализ наблюдаемого поискового интереса и сравнение ценовых предложений.
+                Источники и демонстрационные данные показаны раздельно.
             </p>
             <div class="hero-tags">
                 <span>Каталог товаров</span>
-                <span>Поисковый интерес</span>
+                <span>Google Trends</span>
                 <span>История цен</span>
             </div>
         </section>
@@ -938,19 +941,209 @@ if page == "Обзор":
         unsafe_allow_html=True,
     )
 
-    st.subheader("С чего начать?")
+    # На главной показываем только фактическую выгрузку Google Trends.
+    # Синтетические графики не смешиваются с реальным поисковым интересом.
+    actual_sources = [
+        source
+        for source in get_popularity_sources()
+        if source["metric"] == "interest_index"
+    ]
+    actual_source = (
+        max(actual_sources, key=lambda source: source["observations_count"])
+        if actual_sources
+        else None
+    )
+
+    actual_items = []
+    overview_history = pd.DataFrame()
+    overview_summaries = []
+
+    if actual_source is not None:
+        actual_items = get_popularity_items(
+            actual_source["id"],
+            metric=actual_source["metric"],
+            unit=actual_source["unit"],
+        )
+        history_rows = get_popularity_history(
+            actual_source["id"],
+            metric=actual_source["metric"],
+            unit=actual_source["unit"],
+        )
+        if history_rows:
+            overview_history = pd.DataFrame(history_rows)
+            overview_history["observed_at"] = pd.to_datetime(
+                overview_history["observed_at"],
+                errors="coerce",
+            )
+            overview_history = overview_history.dropna(
+                subset=["observed_at", "value"]
+            )
+
+        for item in actual_items:
+            item_rows = [
+                row
+                for row in history_rows
+                if row["tracked_item_id"] == item["id"]
+            ]
+            summary = calculate_popularity_summary(item_rows)
+            if summary is None:
+                continue
+
+            difference = summary["difference"]
+            if difference is None:
+                trend_label = "Недостаточно истории"
+            elif difference >= 1:
+                trend_label = "Рост"
+            elif difference <= -1:
+                trend_label = "Снижение"
+            else:
+                trend_label = "Без заметных изменений"
+
+            overview_summaries.append({
+                "Товарная тема": item["name"],
+                "Последние 13 нед.": f'{summary["recent_average"]:.1f}',
+                "Предыдущие 13 нед.": (
+                    f'{summary["previous_average"]:.1f}'
+                    if summary["previous_average"] is not None
+                    else "—"
+                ),
+                "Изменение, п.п.": (
+                    f'{difference:+.1f}'
+                    if difference is not None
+                    else "—"
+                ),
+                "Динамика": trend_label,
+                "_sort_value": summary["recent_average"],
+            })
+
+    st.subheader("Сводка проекта")
+
+    metric1, metric2, metric3, metric4 = st.columns(4)
+    metric1.metric("Моделей в каталоге", counts["products"])
+    metric2.metric(
+        "Тем поискового интереса",
+        len(actual_items),
+        help="Количество товарных тем в выбранной фактической выгрузке Google Trends.",
+    )
+    metric3.metric(
+        "Наблюдений Google Trends",
+        actual_source["observations_count"] if actual_source else 0,
+        help="Недельные значения из фактической выгрузки; демонстрационные ряды сюда не включены.",
+    )
+    metric4.metric(
+        "Предложений · демо",
+        counts["offers"],
+        help="Условные предложения для демонстрации карточек и сравнения цен, не реальные предложения маркетплейсов.",
+    )
+
+    st.caption(
+        "В каталоге и аналитике также доступны демонстрационные ценовые наблюдения. "
+        "Они нужны для показа возможностей системы и не описывают реальные продажи или цены рынка."
+    )
+
+    st.divider()
+    st.subheader("Фактический поисковый интерес")
+
+    if actual_source is not None and not overview_history.empty:
+        first_date = overview_history["observed_at"].min().date()
+        last_date = overview_history["observed_at"].max().date()
+        st.caption(
+            f'Источник: {actual_source["name"]} · '
+            f'период наблюдений: {first_date:%d.%m.%Y} — {last_date:%d.%m.%Y}. '
+            "Значения Google Trends — относительный индекс 0–100."
+        )
+
+        chart_frame = overview_history.copy()
+        chart_start = chart_frame["observed_at"].max() - pd.DateOffset(months=12)
+        chart_frame = chart_frame[
+            chart_frame["observed_at"] >= chart_start
+        ]
+
+        if not chart_frame.empty:
+            overview_fig = px.line(
+                chart_frame,
+                x="observed_at",
+                y="value",
+                color="item_name",
+                markers=False,
+                labels={
+                    "observed_at": "Дата",
+                    "value": "Относительный индекс",
+                    "item_name": "Товарная тема",
+                },
+                title="Динамика поискового интереса за последние 12 месяцев",
+                hover_data={"value": ":.1f"},
+            )
+            overview_fig.update_yaxes(
+                range=[0, 100],
+                tickmode="linear",
+                dtick=25,
+                title="Индекс (0–100)",
+            )
+            overview_fig.update_layout(
+                dragmode="pan",
+                height=390,
+                legend_title_text="Товарная тема",
+            )
+            style_time_series_chart(overview_fig, show_range_slider=False)
+            st.plotly_chart(
+                overview_fig,
+                use_container_width=True,
+                key="overview_google_trends_chart",
+                config={
+                    "displayModeBar": True,
+                    "displaylogo": False,
+                    "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
+                    "scrollZoom": True,
+                    "doubleClick": "reset",
+                },
+            )
+            st.caption(
+                "Перемещение — зажмите левую кнопку мыши и перетаскивайте график. "
+                "Масштаб — колесо мыши или кнопки «+» и «−» на панели. "
+                "Сброс — двойной щелчок или кнопка автосброса на панели."
+            )
+
+        if overview_summaries:
+            st.markdown("#### Сравнение последних недель")
+            st.caption(
+                "Среднее за последние 13 недель сравнивается с предыдущими 13 неделями. "
+                "Изменение указано в пунктах индекса, а не в процентах продаж."
+            )
+            overview_summaries.sort(
+                key=lambda row: row["_sort_value"],
+                reverse=True,
+            )
+            summary_frame = pd.DataFrame(overview_summaries).drop(
+                columns=["_sort_value"]
+            )
+            st.dataframe(
+                summary_frame,
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.info("Для выбранной выгрузки пока недостаточно наблюдений для сводки.")
+    else:
+        st.info(
+            "Фактическая выгрузка Google Trends ещё не найдена в базе данных. "
+            "Импортируйте CSV через модуль импорта, чтобы здесь появилась динамика."
+        )
+
+    st.divider()
+    st.subheader("Быстрый переход")
 
     action_col1, action_col2 = st.columns(2)
 
     with action_col1:
         with st.container(border=True):
-            st.markdown("#### 1. Найти товар")
+            st.markdown("#### Каталог товаров")
             st.write(
-                "Откройте каталог, выберите модель или серию, "
-                "посмотрите варианты и предложения продавцов."
+                "Ищите модель по названию или серии, открывайте карточку "
+                "и сравнивайте варианты и предложения."
             )
             st.button(
-                "Перейти в каталог",
+                "Открыть каталог",
                 key="home_go_catalog",
                 on_click=navigate_to,
                 args=("Каталог",),
@@ -959,10 +1152,10 @@ if page == "Обзор":
 
     with action_col2:
         with st.container(border=True):
-            st.markdown("#### 2. Изучить показатели")
+            st.markdown("#### Аналитика")
             st.write(
-                "Посмотрите историю цен и сравните динамику поискового "
-                "интереса Labubu, Pop It и Spinner."
+                "Изучайте историю цен, сравнивайте товарные темы и "
+                "переключайтесь между фактической и демонстрационной динамикой."
             )
             st.button(
                 "Открыть аналитику",
@@ -973,29 +1166,15 @@ if page == "Обзор":
             )
 
     st.divider()
-    st.subheader("Данные в системе")
-
-    metric1, metric2, metric3, metric4 = st.columns(4)
-    metric1.metric("Моделей товаров", counts["products"])
-    metric2.metric("Предложений · демо", counts["offers"])
-    metric3.metric("Наблюдений цен · демо", counts["price_observations"])
-    metric4.metric("Наблюдений Google Trends", counts["popularity_observations"])
-
+    st.subheader("Примеры моделей в каталоге")
     st.caption(
-        "Поисковый интерес импортирован из выгрузки Google Trends. "
-        "Предложения продавцов и история цен пока демонстрационные."
-    )
-
-    st.divider()
-    st.subheader("Модели в каталоге")
-    st.caption(
-        "Предварительный список товаров. Цены в таблице демонстрационные; "
-        "для просмотра вариантов используйте раздел «Каталог»."
+        f'Всего в каталоге {len(products)} моделей. Ниже показаны первые 8; '
+        "полный список, поиск и фильтры доступны в разделе «Каталог»."
     )
 
     if products:
         display_rows = []
-        for product in products:
+        for product in products[:8]:
             display_rows.append({
                 "Товарная тема": product["item_name"],
                 "Модель": product["product_name"],
@@ -1016,7 +1195,6 @@ if page == "Обзор":
         )
     else:
         st.info("Каталог пока пуст.")
-
 
 elif page == "Каталог":
 
@@ -1283,7 +1461,7 @@ elif page == "Аналитика":
                 price_fig,
                 show_range_slider=False,
             )
-            price_fig.update_layout(dragmode="zoom", height=390)
+            price_fig.update_layout(dragmode="pan", height=390)
             price_reset_key = f"analytics_price_reset_{selected_id}"
             price_reset_count = chart_reset_button(
                 price_reset_key,
@@ -1296,13 +1474,15 @@ elif page == "Аналитика":
                 config={
                     "displayModeBar": True,
                     "displaylogo": False,
+                    "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
                     "scrollZoom": True,
+                    "doubleClick": "reset",
                 },
             )
             st.caption(
                 "Линия показывает цену каждого предложения во времени. "
-                "Приблизить — выделите область мышью. Вернуть масштаб — "
-                "двойной щелчок или кнопка «Сбросить приближение»."
+                "Перемещение — перетаскивание левой кнопкой мыши; масштаб — "
+                "колесо или кнопки «+» и «−» на панели. Сброс — кнопка выше."
             )
         else:
             st.info("История цен пока отсутствует.")
@@ -1421,7 +1601,7 @@ elif page == "Аналитика":
                     title="Индекс (0–100)",
                 )
                 style_time_series_chart(comparison_fig, show_range_slider=False)
-                comparison_fig.update_layout(dragmode="zoom")
+                comparison_fig.update_layout(dragmode="pan")
 
                 compare_reset_key = f"compare_chart_reset_{selected_source_id}"
                 compare_reset_count = chart_reset_button(
@@ -1439,7 +1619,9 @@ elif page == "Аналитика":
                     config={
                         "displayModeBar": True,
                         "displaylogo": False,
-                        "scrollZoom": True,
+                        "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
+                    "scrollZoom": True,
+                    "doubleClick": "reset",
                     },
                 )
             else:
@@ -1558,7 +1740,7 @@ elif page == "Аналитика":
                     )
 
                 style_time_series_chart(item_fig, show_range_slider=False)
-                item_fig.update_layout(dragmode="zoom", height=410)
+                item_fig.update_layout(dragmode="pan", height=410)
 
                 detail_reset_key = f"detail_chart_reset_{selected_source_id}_{selected_item_id}"
                 detail_reset_count = chart_reset_button(
@@ -1572,13 +1754,15 @@ elif page == "Аналитика":
                     config={
                         "displayModeBar": True,
                         "displaylogo": False,
-                        "scrollZoom": True,
+                        "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
+                    "scrollZoom": True,
+                    "doubleClick": "reset",
                     },
                 )
                 st.caption(
-                    "Приблизить: выделите участок графика мышью. "
-                    "Вернуть масштаб: двойной щелчок или кнопка выше. "
-                    "Сменить видимый интервал: настройка «Период графика»."
+                    "Перемещение — зажмите левую кнопку мыши и перетаскивайте график. "
+                    "Масштаб — колесо мыши или кнопки «+» и «−» на панели. "
+                    "Сброс — кнопка выше; общий интервал меняется настройкой «Период графика»."
                 )
 
             if selected_metric == "illustrative_interest_index":
