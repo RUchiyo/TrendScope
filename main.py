@@ -1,4 +1,6 @@
 import sqlite3
+from math import ceil
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -273,6 +275,20 @@ st.markdown(
         font-size: 0.82rem;
         line-height: 1.55;
     }
+    [data-testid="stImage"] img {
+        border: 1px solid var(--ts-line);
+        border-radius: 12px;
+        background: #121D28;
+    }
+    [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+        min-height: 2.8rem;
+        border-radius: 10px;
+        background: #172331;
+    }
+    .catalog-card-caption {
+        color: var(--ts-muted);
+        font-size: 0.76rem;
+    }
     .stButton button, [data-testid="stDownloadButton"] button {
         border-radius: 9px;
         border: 1px solid rgba(85, 200, 184, 0.26);
@@ -343,6 +359,131 @@ def style_time_series_chart(fig, show_range_slider=False):
         )
 
     return fig
+
+
+PRODUCT_IMAGE_SLUGS = {
+    "Labubu": "labubu",
+    "Pop It": "pop-it",
+    "Spinner": "spinner",
+    "Sonny Angel": "sonny-angel",
+    "Smiski": "smiski",
+    "Sylvanian Families": "sylvanian",
+    "Jellycat": "jellycat",
+    "Hot Wheels": "hot-wheels",
+    "Matchbox": "matchbox",
+    "Beyblade X": "beyblade-x",
+    "Коллекционные роботы": "robots",
+    "Фэнтезийные драконы": "dragons",
+    "Пиратские миниатюры": "pirates",
+    "Коллекционные кошки": "cats",
+    "Коллекционные собаки": "dogs",
+    "Коллекционные мишки": "teddy",
+    "Фигурки blind box": "blind-box",
+    "Фигурки супергероев": "superheroes",
+    "Gundam": "gundam",
+    "Динозавры": "dinosaurs",
+    "Инопланетные фигурки": "aliens",
+    "Фигурки-грибочки": "mushrooms",
+    "Игрушки-акулы": "sharks",
+    "Модели поездов": "trains",
+    "Игрушечные скутеры": "scooters",
+    "Конструкторы": "building-blocks",
+    "Кукольные домики": "dollhouses",
+    "Squishy-пельмени": "squishy-dumplings",
+    "Гоночные машинки": "racing-cars",
+}
+
+
+def get_product_image(item_name):
+    """Возвращает путь к иллюстрации товарной темы, если файл доступен."""
+    slug = PRODUCT_IMAGE_SLUGS.get(item_name)
+    if not slug:
+        return None
+
+    image_path = Path(__file__).resolve().parent / "assets" / "products" / f"{slug}.svg"
+    return str(image_path) if image_path.exists() else None
+
+
+def select_catalog_product(product_id):
+    """Выбирает товар из карточки каталога."""
+    st.session_state["catalog_selected_product"] = product_id
+
+
+def filter_chart_period(dataframe, key_prefix):
+    """Фильтрует временной ряд по понятным готовым периодам или датам."""
+    if dataframe.empty:
+        return dataframe
+
+    first_date = dataframe["observed_at"].min().date()
+    last_date = dataframe["observed_at"].max().date()
+
+    period = st.radio(
+        "Период графика",
+        [
+            "Весь период",
+            "Последние 12 месяцев",
+            "Последние 6 месяцев",
+            "Последние 3 месяца",
+            "Выбрать даты",
+        ],
+        horizontal=True,
+        key=f"{key_prefix}_period",
+    )
+
+    if period == "Весь период":
+        return dataframe.copy()
+
+    if period == "Выбрать даты":
+        date_range = st.date_input(
+            "Показывать с — по",
+            value=(first_date, last_date),
+            min_value=first_date,
+            max_value=last_date,
+            key=f"{key_prefix}_dates",
+        )
+        if not isinstance(date_range, tuple) or len(date_range) != 2:
+            st.caption("Выберите начальную и конечную дату.")
+            return dataframe.copy()
+
+        start_date, end_date = date_range
+    else:
+        month_count = {
+            "Последние 12 месяцев": 12,
+            "Последние 6 месяцев": 6,
+            "Последние 3 месяца": 3,
+        }[period]
+        end_date = last_date
+        start_date = (
+            pd.Timestamp(last_date) - pd.DateOffset(months=month_count)
+        ).date()
+
+    selected = dataframe[
+        (dataframe["observed_at"].dt.date >= start_date)
+        & (dataframe["observed_at"].dt.date <= end_date)
+    ].copy()
+
+    if selected.empty:
+        st.warning("За выбранный период наблюдений нет.")
+        return dataframe.copy()
+
+    st.caption(
+        f"На графике показан период {start_date:%d.%m.%Y} — "
+        f"{end_date:%d.%m.%Y}. Для возврата ко всей истории выберите "
+        "«Весь период»."
+    )
+    return selected
+
+
+def chart_reset_button(reset_state_key, button_key):
+    """Создаёт явную кнопку, которая пересоздаёт график без старого zoom."""
+    if reset_state_key not in st.session_state:
+        st.session_state[reset_state_key] = 0
+
+    if st.button("↺ Сбросить приближение", key=button_key):
+        st.session_state[reset_state_key] += 1
+        st.rerun()
+
+    return st.session_state[reset_state_key]
 
 
 def fetch_all(query, params=()):
@@ -491,13 +632,27 @@ def format_price(value):
 def show_product_details(product):
     """Показывает предложения продавцов и историю цен."""
 
-    st.subheader(product["product_name"])
-    st.caption(
-        f"{product['item_name']} · Серия: {product['series'] or 'Не указана'}"
-    )
+    image_path = get_product_image(product["item_name"])
+    image_col, info_col = st.columns([1, 3])
 
-    if product["description"]:
-        st.write(product["description"])
+    with image_col:
+        if image_path:
+            st.image(image_path, use_container_width=True)
+            st.caption("Иллюстрация товара")
+        else:
+            st.caption("Изображение пока не добавлено")
+
+    with info_col:
+        st.subheader(product["product_name"])
+        st.caption(
+            f"{product['item_name']} · Серия: {product['series'] or 'Не указана'}"
+        )
+        if product["description"]:
+            st.write(product["description"])
+        st.info(
+            "Цены и предложения в этой версии демонстрационные. "
+            "Они используются для показа функций сравнения."
+        )
 
     offers = get_offers(product["product_id"])
 
@@ -829,7 +984,10 @@ elif page == "Каталог":
 
     st.markdown('<div class="page-eyebrow">ПОИСК / МОДЕЛИ / ПРЕДЛОЖЕНИЯ</div>', unsafe_allow_html=True)
     st.title("Каталог товаров")
-    st.caption("Сначала найдите интересующий товар, затем откройте его карточку для сравнения предложений.")
+    st.caption(
+        "Введите название или выберите серию. Откройте карточку товара, "
+        "чтобы посмотреть варианты и сравнить демонстрационные предложения."
+    )
 
     series_options = sorted({
         p["series"]
@@ -838,65 +996,52 @@ elif page == "Каталог":
     })
 
     with st.container(border=True):
-        st.markdown('<div class="search-panel-title">Поиск по каталогу</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="search-panel-hint">Введите название товарной темы, модели или серии. Например: Labubu, Pop It или Have a Seat.</div>',
-            unsafe_allow_html=True,
-        )
-
-        search_col, series_col = st.columns([2.3, 1])
+        st.markdown("#### Поиск по каталогу")
+        search_col, series_col = st.columns([2.4, 1])
 
         with search_col:
             search = st.text_input(
-                "Название товара или серии",
-                placeholder="Начните вводить название…",
+                "Название товара, модели или серии",
+                placeholder="Например: Labubu, Sonny Angel, Hot Wheels…",
                 key="catalog_search",
-                help="Поиск выполняется одновременно по товарной теме, названию модели и серии.",
-                label_visibility="visible",
+                help="Поиск проверяет одновременно название темы, модели и серии.",
             )
 
         with series_col:
             selected_series = st.selectbox(
-                "Фильтр по серии",
+                "Серия",
                 ["Все серии"] + series_options,
                 key="catalog_series",
-                help="Оставляет в результатах только выбранную серию.",
             )
 
     search_query = search.strip().casefold()
 
     filtered = [
         p for p in products
-        if (
-            search_query in (
-                (p["item_name"] or "") + " " +
-                (p["product_name"] or "") + " " +
-                (p["series"] or "")
-            ).casefold()
-        )
+        if search_query in (
+            (p["item_name"] or "") + " " +
+            (p["product_name"] or "") + " " +
+            (p["series"] or "")
+        ).casefold()
         and (
             selected_series == "Все серии"
             or p["series"] == selected_series
         )
     ]
 
-    result_col, sort_col = st.columns([1.5, 1])
-    with result_col:
-        st.markdown(f"**Найдено моделей: {len(filtered)} из {len(products)}**")
-    with sort_col:
-        sort_option = st.selectbox(
-            "Сортировка результатов",
-            [
-                "По названию",
-                "Сначала больше предложений",
-                "Сначала дешевле · демо-цены",
-            ],
-            key="catalog_sort",
-        )
+    sort_option = st.selectbox(
+        "Сортировка",
+        [
+            "По названию",
+            "Больше демонстрационных предложений",
+            "Сначала ниже демонстрационная цена",
+        ],
+        key="catalog_sort",
+    )
 
-    if sort_option == "Сначала больше предложений":
+    if sort_option == "Больше демонстрационных предложений":
         filtered.sort(key=lambda product: product["offers_count"], reverse=True)
-    elif sort_option == "Сначала дешевле · демо-цены":
+    elif sort_option == "Сначала ниже демонстрационная цена":
         filtered.sort(
             key=lambda product: (
                 product["min_price"] is None,
@@ -904,37 +1049,118 @@ elif page == "Каталог":
             )
         )
     else:
-        filtered.sort(key=lambda product: (
-            product["item_name"].casefold(),
-            product["product_name"].casefold(),
-        ))
-
-    if filtered:
-        display_rows = []
-
-        for product in filtered:
-            display_rows.append({
-                "Товарная тема": product["item_name"],
-                "Модель": product["product_name"],
-                "Серия": product["series"] or "Не указана",
-                "Предложений · демо": product["offers_count"],
-                "Минимальная цена · демо": format_price(product["min_price"]),
-                "Максимальная цена · демо": format_price(product["max_price"]),
-            })
-
-        st.dataframe(
-            pd.DataFrame(display_rows),
-            use_container_width=True,
-            hide_index=True,
+        filtered.sort(
+            key=lambda product: (
+                product["item_name"].casefold(),
+                product["product_name"].casefold(),
+            )
         )
+
+    st.markdown(
+        f"**Найдено моделей: {len(filtered)}** из {len(products)} в каталоге."
+    )
+
+    page_size = 9
+    page_count = max(1, ceil(len(filtered) / page_size))
+    filter_signature = (search_query, selected_series, sort_option)
+
+    if st.session_state.get("catalog_filter_signature") != filter_signature:
+        st.session_state["catalog_filter_signature"] = filter_signature
+        st.session_state["catalog_page"] = 0
+
+    current_page = min(
+        st.session_state.get("catalog_page", 0),
+        page_count - 1,
+    )
+
+    page_col1, page_col2, page_col3 = st.columns([1, 2, 1])
+    with page_col1:
+        if st.button(
+            "← Назад",
+            disabled=current_page == 0,
+            key="catalog_previous_page",
+            use_container_width=True,
+        ):
+            st.session_state["catalog_page"] = current_page - 1
+            st.rerun()
+
+    with page_col2:
+        st.markdown(
+            f"<div style='text-align:center;padding-top:.45rem;color:#9AAAB5'>"
+            f"Страница {current_page + 1} из {page_count} · "
+            f"по {page_size} карточек</div>",
+            unsafe_allow_html=True,
+        )
+
+    with page_col3:
+        if st.button(
+            "Вперёд →",
+            disabled=current_page >= page_count - 1,
+            key="catalog_next_page",
+            use_container_width=True,
+        ):
+            st.session_state["catalog_page"] = current_page + 1
+            st.rerun()
+
+    visible_products = filtered[
+        current_page * page_size:(current_page + 1) * page_size
+    ]
+
+    if visible_products:
+        st.markdown("### Выберите товар")
+
+        for row_start in range(0, len(visible_products), 3):
+            card_columns = st.columns(3)
+
+            for offset, product in enumerate(visible_products[row_start:row_start + 3]):
+                with card_columns[offset]:
+                    with st.container(border=True):
+                        image_path = get_product_image(product["item_name"])
+                        if image_path:
+                            st.image(image_path, use_container_width=True)
+                        else:
+                            st.markdown(
+                                "<div style='height:140px;border-radius:12px;"
+                                "background:#172331'></div>",
+                                unsafe_allow_html=True,
+                            )
+
+                        st.markdown(f"#### {product['product_name']}")
+                        st.caption(
+                            f"{product['item_name']} · "
+                            f"{product['series'] or 'Серия не указана'}"
+                        )
+
+                        st.markdown(
+                            f"**Предложений · демо:** {product['offers_count']}"
+                        )
+
+                        if product["min_price"] is not None:
+                            st.caption(
+                                f"Демо-цена: {format_price(product['min_price'])} — "
+                                f"{format_price(product['max_price'])}"
+                            )
+                        else:
+                            st.caption("Пока нет ценовых наблюдений")
+
+                        st.button(
+                            "Открыть карточку",
+                            key=f"catalog_open_{product['product_id']}",
+                            on_click=select_catalog_product,
+                            args=(product["product_id"],),
+                            use_container_width=True,
+                        )
 
         st.divider()
         st.subheader("Карточка выбранной модели")
-        st.caption("Выберите модель, чтобы посмотреть варианты и предложения продавцов.")
+
+        valid_product_ids = [p["product_id"] for p in filtered]
+        if st.session_state.get("catalog_selected_product") not in valid_product_ids:
+            st.session_state["catalog_selected_product"] = valid_product_ids[0]
 
         selected_id = st.selectbox(
             "Модель",
-            options=[p["product_id"] for p in filtered],
+            options=valid_product_ids,
             format_func=lambda product_id: next(
                 f'{p["item_name"]} — {p["product_name"]}'
                 for p in filtered
@@ -947,13 +1173,12 @@ elif page == "Каталог":
             p for p in filtered
             if p["product_id"] == selected_id
         )
-
         show_product_details(selected_product)
 
     else:
         st.warning(
-            "Ничего не найдено. Проверьте написание названия "
-            "или выберите фильтр «Все серии»."
+            "По вашему запросу ничего не найдено. Измените название "
+            "или сбросьте фильтр по серии."
         )
 
 
@@ -1056,19 +1281,44 @@ elif page == "Аналитика":
                 if source["id"] == source_id
             ),
             key="popularity_source",
+            help="Выбирайте отдельно фактическую выгрузку Google Trends или учебный демонстрационный набор.",
         )
 
         selected_source = next(
             source for source in popularity_sources
             if source["id"] == selected_source_id
         )
-        popularity_items = get_popularity_items(selected_source_id)
-        popularity_history = get_popularity_history(selected_source_id)
+        selected_metric = selected_source["metric"]
+        selected_unit = selected_source["unit"]
+
+        popularity_items = get_popularity_items(
+            selected_source_id,
+            metric=selected_metric,
+            unit=selected_unit,
+        )
+        popularity_history = get_popularity_history(
+            selected_source_id,
+            metric=selected_metric,
+            unit=selected_unit,
+        )
+
+        if selected_metric == "illustrative_interest_index":
+            st.warning(
+                "Демонстрационные графики: значения сгенерированы программно "
+                "для показа интерфейса и разных форм динамики. Это не Google "
+                "Trends, не реальные замеры и не рейтинг популярности товаров."
+            )
+        else:
+            st.info(
+                "Фактическая выгрузка Google Trends. Индекс отражает "
+                "относительный поисковый интерес, а не покупки или продажи."
+            )
 
         st.caption(
-            f'Период: {selected_source["first_date"]} — '
+            f'Период набора: {selected_source["first_date"]} — '
             f'{selected_source["last_date"]}. '
-            f'Наблюдений в наборе: {selected_source["observations_count"]}.'
+            f'Наблюдений: {selected_source["observations_count"]}. '
+            f'Товарных тем: {len(popularity_items)}.'
         )
 
         if popularity_items and popularity_history:
@@ -1077,81 +1327,138 @@ elif page == "Аналитика":
                 popularity_df["observed_at"]
             )
 
-            st.markdown("#### Сравнение поискового интереса")
+            st.markdown("#### Сравнение товарных тем")
+
+            item_names = [item["name"] for item in popularity_items]
+            default_names = item_names[:min(4, len(item_names))]
+
+            selected_names = st.multiselect(
+                "Какие товары показать на одном графике? (до 5)",
+                options=item_names,
+                default=default_names,
+                max_selections=5,
+                key=f"popularity_compare_items_{selected_source_id}",
+                help="Для читаемости сравнивайте одновременно не более пяти линий. Любой товар можно открыть отдельно ниже.",
+            )
+
+            chart_df = filter_chart_period(
+                popularity_df,
+                f"popularity_{selected_source_id}",
+            )
+
             st.markdown(
-                '<div class="chart-guide"><b>Как читать график:</b> по горизонтали — дата, по вертикали — относительный индекс Google Trends от 0 до 100. Каждая линия соответствует отдельной товарной теме. Наведите курсор, чтобы сравнить значения на одной неделе; ползунок под графиком помогает приблизить нужный период.</div>',
+                '<div class="chart-guide"><b>Масштаб и управление:</b> зажмите левую кнопку мыши и выделите прямоугольную область, чтобы приблизить график. Двойной щелчок по графику или кнопка «Сбросить приближение» возвращают исходный масштаб. Период отображения выбирается над графиком.</div>',
                 unsafe_allow_html=True,
             )
 
-            comparison_fig = px.line(
-                popularity_df,
-                x="observed_at",
-                y="value",
-                color="item_name",
-                color_discrete_map={
-                    "Labubu": "#55C8B8",
-                    "Pop It": "#8F8CE8",
-                    "Spinner": "#E2B66D",
-                },
-                labels={
-                    "observed_at": "Дата",
-                    "value": "Относительный индекс",
-                    "item_name": "Товарная тема",
-                },
-                title="Поисковый интерес: сравнение товарных тем",
-            )
-            comparison_fig.update_yaxes(
-                range=[0, 100],
-                tickmode="linear",
-                dtick=25,
-                title="Относительный индекс (0–100)",
-            )
-            style_time_series_chart(comparison_fig, show_range_slider=True)
-            st.plotly_chart(comparison_fig, use_container_width=True)
+            if selected_names:
+                comparison_df = chart_df[
+                    chart_df["item_name"].isin(selected_names)
+                ]
 
-            st.markdown("#### Детальный анализ товара")
+                comparison_fig = px.line(
+                    comparison_df,
+                    x="observed_at",
+                    y="value",
+                    color="item_name",
+                    labels={
+                        "observed_at": "Дата",
+                        "value": "Относительный индекс",
+                        "item_name": "Товарная тема",
+                    },
+                    title="Динамика поискового интереса",
+                )
+                comparison_fig.update_yaxes(
+                    range=[0, 100],
+                    tickmode="linear",
+                    dtick=25,
+                    title="Индекс (0–100)",
+                )
+                style_time_series_chart(comparison_fig, show_range_slider=False)
+                comparison_fig.update_layout(dragmode="zoom")
+
+                compare_reset_key = f"compare_chart_reset_{selected_source_id}"
+                compare_reset_count = chart_reset_button(
+                    compare_reset_key,
+                    f"reset_compare_chart_{selected_source_id}",
+                )
+                comparison_fig.update_layout(
+                    legend_title_text="Товар",
+                    height=430,
+                )
+                st.plotly_chart(
+                    comparison_fig,
+                    use_container_width=True,
+                    key=f"comparison_chart_{selected_source_id}_{compare_reset_count}",
+                    config={
+                        "displayModeBar": True,
+                        "displaylogo": False,
+                        "scrollZoom": True,
+                    },
+                )
+            else:
+                st.info("Выберите одну или несколько товарных тем для сравнения.")
+
+            st.divider()
+            st.markdown("#### Динамика отдельного товара")
+
             selected_item_id = st.selectbox(
-                "Выберите товар",
+                "Выберите товарную тему",
                 options=[item["id"] for item in popularity_items],
                 format_func=lambda item_id: next(
                     item["name"]
                     for item in popularity_items
                     if item["id"] == item_id
                 ),
-                key="popularity_item",
+                key=f"popularity_item_{selected_source_id}",
             )
 
             selected_item = next(
                 item for item in popularity_items
                 if item["id"] == selected_item_id
             )
-            item_df = popularity_df[
+            full_item_df = popularity_df[
                 popularity_df["tracked_item_id"] == selected_item_id
+            ].sort_values("observed_at")
+            visible_item_df = chart_df[
+                chart_df["tracked_item_id"] == selected_item_id
             ].sort_values("observed_at")
 
             summary = calculate_popularity_summary(
-                item_df[["value", "observed_at"]].to_dict("records"),
+                full_item_df[["value", "observed_at"]].to_dict("records"),
                 recent_periods=13,
             )
 
             if summary:
                 col1, col2, col3, col4 = st.columns(4)
-                col1.metric("Средний индекс за весь период", f'{summary["average"]:.2f}')
-                col2.metric("Максимальный индекс", f'{summary["maximum"]:.0f}')
-                col3.metric("Средний индекс за последние 13 недель", f'{summary["recent_average"]:.2f}')
+                col1.metric(
+                    "Средний индекс за весь период",
+                    f'{summary["average"]:.2f}',
+                )
+                col2.metric(
+                    "Максимальный индекс",
+                    f'{summary["maximum"]:.0f}',
+                )
+                col3.metric(
+                    "Средний индекс за последние 13 недель",
+                    f'{summary["recent_average"]:.2f}',
+                )
 
                 if summary["comparison_available"]:
-                    delta = summary["difference"]
                     delta_label = (
-                        "Процентное изменение не определено (предыдущий индекс равен 0)"
+                        "Процент не рассчитывается: предыдущее среднее равно 0"
                         if summary["percentage_change"] is None
-                        else f'{summary["percentage_change"]:+.1f}%'
+                        else f'{summary["percentage_change"]:+.1f}% к предыдущему периоду'
                     )
                     col4.metric(
-                        "Изменение к предыдущим 13 неделям, пункты",
-                        f'{summary["difference"]:+.2f}',
+                        "Изменение среднего индекса",
+                        f'{summary["difference"]:+.2f} пункта',
                         delta=delta_label,
-                        delta_color="normal" if summary["percentage_change"] is not None else "off",
+                        delta_color=(
+                            "normal"
+                            if summary["percentage_change"] is not None
+                            else "off"
+                        ),
                     )
                 else:
                     col4.metric(
@@ -1162,11 +1469,12 @@ elif page == "Аналитика":
                 st.caption(
                     f'Максимум зафиксирован {summary["peak_date"]}. '
                     f'Последнее наблюдение: {summary["last_date"]}. '
-                    "Сравниваются последние 13 недель с предыдущими 13 неделями."
+                    "Сводные показатели рассчитаны по всей истории и не "
+                    "меняются при приближении графика."
                 )
 
                 item_fig = px.line(
-                    item_df,
+                    visible_item_df,
                     x="observed_at",
                     y="value",
                     markers=True,
@@ -1174,22 +1482,23 @@ elif page == "Аналитика":
                         "observed_at": "Дата",
                         "value": "Относительный индекс",
                     },
-                    title=f'История поискового интереса: {selected_item["name"]}',
+                    title=f'История: {selected_item["name"]}',
                 )
                 item_fig.update_yaxes(
                     range=[0, 100],
                     tickmode="linear",
                     dtick=25,
-                    title="Относительный индекс (0–100)",
+                    title="Индекс (0–100)",
                 )
 
-                peak_point = item_df[
-                    item_df["observed_at"] == pd.to_datetime(summary["peak_date"])
+                visible_peak = visible_item_df[
+                    visible_item_df["observed_at"]
+                    == pd.to_datetime(summary["peak_date"])
                 ]
-                if not peak_point.empty:
+                if not visible_peak.empty:
                     item_fig.add_scatter(
-                        x=peak_point["observed_at"],
-                        y=peak_point["value"],
+                        x=visible_peak["observed_at"],
+                        y=visible_peak["value"],
                         mode="markers+text",
                         text=["Пик"],
                         textposition="top center",
@@ -1202,19 +1511,44 @@ elif page == "Аналитика":
                         name="Максимум",
                     )
 
-                style_time_series_chart(item_fig, show_range_slider=True)
-                st.plotly_chart(item_fig, use_container_width=True)
+                style_time_series_chart(item_fig, show_range_slider=False)
+                item_fig.update_layout(dragmode="zoom", height=410)
+
+                detail_reset_key = f"detail_chart_reset_{selected_source_id}_{selected_item_id}"
+                detail_reset_count = chart_reset_button(
+                    detail_reset_key,
+                    f"reset_detail_chart_{selected_source_id}_{selected_item_id}",
+                )
+                st.plotly_chart(
+                    item_fig,
+                    use_container_width=True,
+                    key=f"detail_chart_{selected_source_id}_{selected_item_id}_{detail_reset_count}",
+                    config={
+                        "displayModeBar": True,
+                        "displaylogo": False,
+                        "scrollZoom": True,
+                    },
+                )
                 st.caption(
-                    "Средние показатели и сравнение недель выше рассчитаны "
-                    "по всей загруженной истории, а не только по видимой части графика."
+                    "Приблизить: выделите участок графика мышью. "
+                    "Вернуть масштаб: двойной щелчок или кнопка выше. "
+                    "Сменить видимый интервал: настройка «Период графика»."
                 )
 
-            st.info(
-                "Индекс Google Trends показывает относительный интерес "
-                "к поисковому запросу в пределах выбранной выгрузки. "
-                "Он не является количеством запросов, продаж или покупок. "
-                "Сравнение разных выгрузок допустимо только при совпадающих "
-                "настройках региона, периода и набора запросов."
-            )
+            if selected_metric == "illustrative_interest_index":
+                st.info(
+                    "Эти графики созданы только для демонстрации того, "
+                    "как TrendScope может показывать рост, спад, сезонность "
+                    "и резкие всплески. Для выводов о реальной популярности "
+                    "используйте подтверждённые наблюдения из внешнего источника."
+                )
+            else:
+                st.info(
+                    "Google Trends показывает относительный интерес к поисковому "
+                    "запросу внутри выбранной выгрузки. Он не означает количество "
+                    "запросов, продаж или покупок. Сравнивайте выгрузки только "
+                    "при совпадающих параметрах региона, периода, категории "
+                    "и набора поисковых запросов."
+                )
         else:
-            st.info("В выбранном наборе нет доступных наблюдений для анализа.")
+            st.info("В выбранном наборе пока нет данных для построения графиков.")
