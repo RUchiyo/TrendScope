@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -15,7 +16,7 @@ class SeedDatabaseIntegrationTests(unittest.TestCase):
             with patch("database.db.DB_PATH", temporary_db):
                 seed_database()
 
-                with get_connection() as connection:
+                with closing(get_connection()) as connection:
                     counts = {
                         table: connection.execute(
                             f"SELECT COUNT(*) FROM {table}"
@@ -40,7 +41,7 @@ class SeedDatabaseIntegrationTests(unittest.TestCase):
                 # Повторный запуск не должен создавать дубликаты.
                 seed_database()
 
-                with get_connection() as connection:
+                with closing(get_connection()) as connection:
                     repeated_counts = {
                         table: connection.execute(
                             f"SELECT COUNT(*) FROM {table}"

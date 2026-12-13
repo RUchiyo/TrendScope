@@ -174,15 +174,6 @@ TREND_PROFILES = {
 }
 
 
-def _safe_slug(text):
-    return (
-        text.lower()
-        .replace(" ", "-")
-        .replace("ё", "e")
-        .replace("—", "-")
-    )
-
-
 def _synthetic_interest_value(week, profile, center, amplitude, baseline, phase):
     """Формирует условную кривую для демонстрации интерфейса."""
     if profile == "viral":

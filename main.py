@@ -10,6 +10,7 @@ from database.db import get_connection
 
 from analytics import calculate_price_statistics
 from popularity import (
+    DEFAULT_RECENT_PERIODS,
     calculate_popularity_summary,
     get_popularity_history,
     get_popularity_items,
@@ -25,6 +26,15 @@ st.set_page_config(
 
 # Единая тёмная тема графиков Plotly.
 px.defaults.template = "plotly_dark"
+
+# Единая настройка панели инструментов для всех графиков.
+PLOTLY_CONFIG = {
+    "displayModeBar": True,
+    "displaylogo": False,
+    "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
+    "scrollZoom": True,
+    "doubleClick": "reset",
+}
 
 # Визуальное оформление TrendScope.
 st.markdown(
@@ -501,6 +511,50 @@ def chart_reset_button(reset_state_key, button_key):
     return st.session_state[reset_state_key]
 
 
+def render_price_history(history, chart_key_prefix):
+    """Строит единый график истории цен с управлением масштабом."""
+    price_df = pd.DataFrame(history)
+
+    price_fig = px.line(
+        price_df,
+        x="observed_at",
+        y="price",
+        color="seller",
+        line_group="offer_id",
+        markers=True,
+        hover_data=["variant", "seller"],
+        labels={
+            "observed_at": "Дата наблюдения",
+            "price": "Цена, ₽",
+            "seller": "Продавец",
+            "variant": "Вариант",
+        },
+        title="Изменение наблюдаемых цен",
+    )
+    style_time_series_chart(price_fig)
+    price_fig.update_layout(
+        legend_title_text="Продавец",
+        dragmode="pan",
+        height=390,
+    )
+
+    reset_count = chart_reset_button(
+        f"{chart_key_prefix}_reset",
+        f"{chart_key_prefix}_reset_button",
+    )
+    st.plotly_chart(
+        price_fig,
+        width="stretch",
+        key=f"{chart_key_prefix}_{reset_count}",
+        config=PLOTLY_CONFIG,
+    )
+    st.caption(
+        "Линия показывает цену каждого предложения во времени. "
+        "Перемещение — перетаскивание левой кнопкой мыши; масштаб — "
+        "колесо или кнопки «+» и «−» на панели. Сброс — кнопка выше."
+    )
+
+
 def fetch_all(query, params=()):
     """Получает записи из SQLite и закрывает соединение."""
     connection = get_connection()
@@ -546,11 +600,9 @@ def get_products():
             p.description,
 
             COUNT(DISTINCT o.id) AS offers_count,
-            COUNT(DISTINCT lp.offer_id) AS priced_offers,
 
             MIN(lp.price) AS min_price,
-            MAX(lp.price) AS max_price,
-            AVG(lp.price) AS avg_price
+            MAX(lp.price) AS max_price
 
         FROM products p
 
@@ -802,7 +854,7 @@ def show_product_details(product):
         if display_rows:
             st.dataframe(
                 pd.DataFrame(display_rows),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
         else:
@@ -817,52 +869,9 @@ def show_product_details(product):
     st.markdown("#### История цен")
 
     if history:
-        df = pd.DataFrame(history)
-
-        fig = px.line(
-            df,
-            x="observed_at",
-            y="price",
-            color="seller",
-            line_group="offer_id",
-            markers=True,
-            hover_data=["variant", "seller"],
-            labels={
-                "observed_at": "Дата наблюдения",
-                "price": "Цена, ₽",
-                "seller": "Продавец",
-                "variant": "Вариант",
-            },
-            title="Изменение наблюдаемых цен",
-        )
-
-        fig.update_layout(
-            legend_title_text="Продавец",
-            dragmode="pan",
-            height=390,
-        )
-        style_time_series_chart(fig, show_range_slider=False)
-        product_reset_key = f"product_price_reset_{product['product_id']}"
-        product_reset_count = chart_reset_button(
-            product_reset_key,
-            f"reset_product_price_{product['product_id']}",
-        )
-        st.plotly_chart(
-            fig,
-            use_container_width=True,
-            key=f"product_price_chart_{product['product_id']}_{product_reset_count}",
-            config={
-                "displayModeBar": True,
-                "displaylogo": False,
-                "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
-                    "scrollZoom": True,
-                    "doubleClick": "reset",
-            },
-        )
-        st.caption(
-            "Перемещение: зажмите левую кнопку мыши и перетаскивайте график. "
-            "Масштаб: колесо мыши или кнопки «+» и «−» на панели графика. "
-            "Сброс масштаба — кнопка выше."
+        render_price_history(
+            history,
+            f"product_price_chart_{product['product_id']}",
         )
     else:
         st.info("История цен пока отсутствует.")
@@ -916,6 +925,10 @@ try:
 
 except sqlite3.Error as error:
     st.error(f"Ошибка при работе с базой данных: {error}")
+    st.info(
+        "Создайте таблицы и демонстрационные данные командой "
+        "`python -m database.seed`, затем обновите страницу."
+    )
     st.stop()
 
 
@@ -1001,8 +1014,10 @@ if page == "Обзор":
 
             overview_summaries.append({
                 "Товарная тема": item["name"],
-                "Последние 13 нед.": f'{summary["recent_average"]:.1f}',
-                "Предыдущие 13 нед.": (
+                f"Последние {DEFAULT_RECENT_PERIODS} нед.": (
+                    f'{summary["recent_average"]:.1f}'
+                ),
+                f"Предыдущие {DEFAULT_RECENT_PERIODS} нед.": (
                     f'{summary["previous_average"]:.1f}'
                     if summary["previous_average"] is not None
                     else "—"
@@ -1088,15 +1103,9 @@ if page == "Обзор":
             style_time_series_chart(overview_fig, show_range_slider=False)
             st.plotly_chart(
                 overview_fig,
-                use_container_width=True,
+                width="stretch",
                 key="overview_google_trends_chart",
-                config={
-                    "displayModeBar": True,
-                    "displaylogo": False,
-                    "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
-                    "scrollZoom": True,
-                    "doubleClick": "reset",
-                },
+                config=PLOTLY_CONFIG,
             )
             st.caption(
                 "Перемещение — зажмите левую кнопку мыши и перетаскивайте график. "
@@ -1107,7 +1116,8 @@ if page == "Обзор":
         if overview_summaries:
             st.markdown("#### Сравнение последних недель")
             st.caption(
-                "Среднее за последние 13 недель сравнивается с предыдущими 13 неделями. "
+                f"Среднее за последние {DEFAULT_RECENT_PERIODS} недель "
+                f"сравнивается с предыдущими {DEFAULT_RECENT_PERIODS} неделями. "
                 "Изменение указано в пунктах индекса, а не в процентах продаж."
             )
             overview_summaries.sort(
@@ -1119,7 +1129,7 @@ if page == "Обзор":
             )
             st.dataframe(
                 summary_frame,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
         else:
@@ -1147,7 +1157,7 @@ if page == "Обзор":
                 key="home_go_catalog",
                 on_click=navigate_to,
                 args=("Каталог",),
-                use_container_width=True,
+                width="stretch",
             )
 
     with action_col2:
@@ -1162,7 +1172,7 @@ if page == "Обзор":
                 key="home_go_analytics",
                 on_click=navigate_to,
                 args=("Аналитика",),
-                use_container_width=True,
+                width="stretch",
             )
 
     st.divider()
@@ -1190,7 +1200,7 @@ if page == "Обзор":
 
         st.dataframe(
             pd.DataFrame(display_rows),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -1295,7 +1305,7 @@ elif page == "Каталог":
             "← Назад",
             disabled=current_page == 0,
             key="catalog_previous_page",
-            use_container_width=True,
+            width="stretch",
         ):
             st.session_state["catalog_page"] = current_page - 1
             st.rerun()
@@ -1313,7 +1323,7 @@ elif page == "Каталог":
             "Вперёд →",
             disabled=current_page >= page_count - 1,
             key="catalog_next_page",
-            use_container_width=True,
+            width="stretch",
         ):
             st.session_state["catalog_page"] = current_page + 1
             st.rerun()
@@ -1356,7 +1366,7 @@ elif page == "Каталог":
                             key=f"catalog_open_{product['product_id']}",
                             on_click=select_catalog_product,
                             args=(product["product_id"],),
-                            use_container_width=True,
+                            width="stretch",
                         )
 
         st.divider()
@@ -1425,7 +1435,10 @@ elif page == "Аналитика":
 
             col4, col5, col6 = st.columns(3)
             col4.metric("Максимальная цена", format_price(price_stats["max"]))
-            col5.metric("Дисперсия", f'{price_stats["variance"]:,.2f}')
+            col5.metric(
+                "Дисперсия",
+                f'{price_stats["variance"]:,.2f}'.replace(",", " "),
+            )
             col6.metric("Стандартное отклонение", format_price(price_stats["std_dev"]))
 
             st.caption(
@@ -1440,50 +1453,7 @@ elif page == "Аналитика":
         st.subheader("История цен")
 
         if history:
-            price_df = pd.DataFrame(history)
-            price_fig = px.line(
-                price_df,
-                x="observed_at",
-                y="price",
-                color="seller",
-                line_group="offer_id",
-                markers=True,
-                hover_data=["variant", "seller"],
-                labels={
-                    "observed_at": "Дата наблюдения",
-                    "price": "Цена, ₽",
-                    "seller": "Продавец",
-                    "variant": "Вариант",
-                },
-                title="Изменение наблюдаемых цен",
-            )
-            style_time_series_chart(
-                price_fig,
-                show_range_slider=False,
-            )
-            price_fig.update_layout(dragmode="pan", height=390)
-            price_reset_key = f"analytics_price_reset_{selected_id}"
-            price_reset_count = chart_reset_button(
-                price_reset_key,
-                f"reset_analytics_price_{selected_id}",
-            )
-            st.plotly_chart(
-                price_fig,
-                use_container_width=True,
-                key=f"analytics_price_chart_{selected_id}_{price_reset_count}",
-                config={
-                    "displayModeBar": True,
-                    "displaylogo": False,
-                    "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
-                    "scrollZoom": True,
-                    "doubleClick": "reset",
-                },
-            )
-            st.caption(
-                "Линия показывает цену каждого предложения во времени. "
-                "Перемещение — перетаскивание левой кнопкой мыши; масштаб — "
-                "колесо или кнопки «+» и «−» на панели. Сброс — кнопка выше."
-            )
+            render_price_history(history, f"analytics_price_chart_{selected_id}")
         else:
             st.info("История цен пока отсутствует.")
     else:
@@ -1614,15 +1584,9 @@ elif page == "Аналитика":
                 )
                 st.plotly_chart(
                     comparison_fig,
-                    use_container_width=True,
+                    width="stretch",
                     key=f"comparison_chart_{selected_source_id}_{compare_reset_count}",
-                    config={
-                        "displayModeBar": True,
-                        "displaylogo": False,
-                        "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
-                    "scrollZoom": True,
-                    "doubleClick": "reset",
-                    },
+                    config=PLOTLY_CONFIG,
                 )
             else:
                 st.info("Выберите одну или несколько товарных тем для сравнения.")
@@ -1654,7 +1618,7 @@ elif page == "Аналитика":
 
             summary = calculate_popularity_summary(
                 full_item_df[["value", "observed_at"]].to_dict("records"),
-                recent_periods=13,
+                recent_periods=DEFAULT_RECENT_PERIODS,
             )
 
             if summary:
@@ -1668,7 +1632,7 @@ elif page == "Аналитика":
                     f'{summary["maximum"]:.0f}',
                 )
                 col3.metric(
-                    "Средний индекс за последние 13 недель",
+                    f"Средний индекс за последние {DEFAULT_RECENT_PERIODS} недель",
                     f'{summary["recent_average"]:.2f}',
                 )
 
@@ -1690,7 +1654,7 @@ elif page == "Аналитика":
                     )
                 else:
                     col4.metric(
-                        "Сравнение с предыдущими 13 неделями",
+                        f"Сравнение с предыдущими {DEFAULT_RECENT_PERIODS} неделями",
                         "Недостаточно данных",
                     )
 
@@ -1749,15 +1713,9 @@ elif page == "Аналитика":
                 )
                 st.plotly_chart(
                     item_fig,
-                    use_container_width=True,
+                    width="stretch",
                     key=f"detail_chart_{selected_source_id}_{selected_item_id}_{detail_reset_count}",
-                    config={
-                        "displayModeBar": True,
-                        "displaylogo": False,
-                        "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
-                    "scrollZoom": True,
-                    "doubleClick": "reset",
-                    },
+                    config=PLOTLY_CONFIG,
                 )
                 st.caption(
                     "Перемещение — зажмите левую кнопку мыши и перетаскивайте график. "

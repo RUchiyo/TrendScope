@@ -30,7 +30,7 @@ TrendScope — учебное веб-приложение на Python и Streaml
 
 ### Фактические наблюдения Google Trends
 
-Для трёх тем — Labubu, Pop It и Spinner — загружена ручная CSV-выгрузка Google Trends. В наборе 262 недельных точки на каждую тему, всего 786 наблюдений. Индекс Google Trends — относительная нормированная величина 0–100 в рамках выбранной выгрузки. Он не показывает абсолютное число поисковых запросов, покупок или продаж.
+Для трёх тем — Labubu, Pop It и Spinner — в демонстрационной версии использована ручная CSV-выгрузка Google Trends: 262 недельных точки на каждую тему, всего 786 наблюдений. Файл выгрузки и SQLite-база не входят в репозиторий, поэтому после установки их нужно импортировать самостоятельно (см. раздел «Импорт Google Trends»). Индекс Google Trends — относительная нормированная величина 0–100 в рамках выбранной выгрузки. Он не показывает абсолютное число поисковых запросов, покупок или продаж.
 
 ### Демонстрационные данные
 
@@ -53,7 +53,7 @@ TrendScope — учебное веб-приложение на Python и Streaml
 - SQLite
 - Pandas
 - Plotly
-- unittest для базовых автоматических тестов
+- unittest для автоматической проверки расчётов, импорта и запуска интерфейса
 
 ## Установка и запуск
 
@@ -62,9 +62,10 @@ TrendScope — учебное веб-приложение на Python и Streaml
 ~~~bash
 git clone https://github.com/RUchiyo/TrendScope.git
 cd TrendScope
+git checkout deadline/v1-finish  # ветка первой версии
 
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # Создание таблиц, демонстрационного каталога и условных графиков
@@ -100,17 +101,21 @@ python -m collectors.google_trends path/to/export.csv
 
 ## Проверка
 
-Запуск автоматических тестов:
+Автоматические тесты проверяют расчёты статистики, импорт CSV, идемпотентность заполнения базы и запуск всех страниц интерфейса. Для проверки интерфейса требуется установленный Streamlit, поэтому сначала выполните `pip install -r requirements.txt`.
 
 ~~~bash
 python -m unittest discover -s tests -v
 ~~~
+
+Smoke-тест интерфейса использует временную базу данных и не изменяет `data/trendscope.db`.
 
 Проверка синтаксиса:
 
 ~~~bash
 python -m compileall -q .
 ~~~
+
+Те же команды выполняются в GitHub Actions при push в ветки `develop` и `deadline/v1-finish` и при pull request в `develop`.
 
 ## Структура проекта
 
@@ -126,7 +131,7 @@ TrendScope/
 │   └── seed.py                # каталог и демонстрационные данные
 ├── assets/
 │   └── products/              # иллюстрации для карточек каталога
-├── tests/                     # автоматические тесты
+├── tests/                     # unittest: расчёты, импорт, запуск интерфейса
 ├── data/                      # локальная база и импорты (не Git)
 ├── requirements.txt
 ├── SOURCES.md

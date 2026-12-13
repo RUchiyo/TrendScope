@@ -1,4 +1,3 @@
-
 import sqlite3
 from pathlib import Path
 
@@ -26,7 +25,9 @@ def get_connection():
 def initialize_database():
     """Создаёт таблицы базы данных, если их ещё нет."""
 
-    with get_connection() as connection:
+    connection = get_connection()
+
+    try:
         connection.executescript("""
 
             CREATE TABLE IF NOT EXISTS tracked_items (
@@ -143,7 +144,12 @@ def initialize_database():
             CREATE INDEX IF NOT EXISTS idx_price_offer
                 ON price_observations(offer_id, observed_at);
 
+            CREATE INDEX IF NOT EXISTS idx_offers_product
+                ON offers(product_id);
+
         """)
+    finally:
+        connection.close()
 
 
 if __name__ == "__main__":
