@@ -42,8 +42,10 @@ def initialize_database():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 tracked_item_id INTEGER NOT NULL,
                 name TEXT NOT NULL,
+                brand TEXT,
                 series TEXT,
                 description TEXT,
+                official_url TEXT,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
                 FOREIGN KEY (tracked_item_id)
@@ -148,6 +150,19 @@ def initialize_database():
                 ON offers(product_id);
 
         """)
+
+        # Мягкая миграция для баз, созданных до появления сведений
+        # о бренде и официальной странице товара.
+        product_columns = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(products)")
+        }
+        if "brand" not in product_columns:
+            connection.execute("ALTER TABLE products ADD COLUMN brand TEXT")
+        if "official_url" not in product_columns:
+            connection.execute("ALTER TABLE products ADD COLUMN official_url TEXT")
+
+        connection.commit()
     finally:
         connection.close()
 

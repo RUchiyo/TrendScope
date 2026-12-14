@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from database.db import get_connection
-from database.seed import seed_database
+from database.seed import CATALOG_PRODUCTS, seed_database
 
 
 class SeedDatabaseIntegrationTests(unittest.TestCase):
@@ -31,12 +31,21 @@ class SeedDatabaseIntegrationTests(unittest.TestCase):
                         )
                     }
 
+                    products_with_official_page = connection.execute(
+                        """
+                        SELECT COUNT(*) FROM products
+                        WHERE official_url IS NOT NULL
+                            AND brand IS NOT NULL
+                        """
+                    ).fetchone()[0]
+
                 self.assertEqual(counts["tracked_items"], 30)
-                self.assertEqual(counts["products"], 30)
-                self.assertEqual(counts["offers"], 60)
-                self.assertEqual(counts["price_observations"], 180)
+                self.assertEqual(counts["products"], len(CATALOG_PRODUCTS))
+                self.assertEqual(counts["offers"], 0)
+                self.assertEqual(counts["price_observations"], 0)
                 self.assertEqual(counts["popularity_observations"], 30 * 262)
-                self.assertEqual(counts["sources"], 2)
+                self.assertEqual(counts["sources"], 1)
+                self.assertEqual(products_with_official_page, 30)
 
                 # Повторный запуск не должен создавать дубликаты.
                 seed_database()

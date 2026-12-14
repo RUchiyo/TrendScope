@@ -401,6 +401,7 @@ PRODUCT_IMAGE_SLUGS = {
     "Кукольные домики": "dollhouses",
     "Squishy-пельмени": "squishy-dumplings",
     "Гоночные машинки": "racing-cars",
+    "Коллекционные миниатюры": "mini-brands",
 }
 
 
@@ -596,8 +597,10 @@ def get_products():
             ti.category,
             p.id AS product_id,
             p.name AS product_name,
+            p.brand,
             p.series,
             p.description,
+            p.official_url,
 
             COUNT(DISTINCT o.id) AS offers_count,
 
@@ -712,14 +715,17 @@ def show_product_details(product):
     with info_col:
         st.subheader(product["product_name"])
         st.caption(
-            f"{product['item_name']} · Серия: {product['series'] or 'Не указана'}"
+            f"{product['item_name']} · Бренд: {product['brand'] or 'Не указан'} · "
+            f"Серия: {product['series'] or 'Не указана'}"
         )
         if product["description"]:
             st.write(product["description"])
-        st.info(
-            "Цены и предложения в этой версии демонстрационные. "
-            "Они используются для показа функций сравнения."
-        )
+
+        official_url = product.get("official_url")
+        if official_url:
+            st.markdown(f"[Официальная страница товара]({official_url})")
+        else:
+            st.caption("Ссылка на официальную страницу пока не добавлена.")
 
     offers = get_offers(product["product_id"])
 
@@ -861,7 +867,11 @@ def show_product_details(product):
             st.info("По выбранным фильтрам предложений нет.")
 
     else:
-        st.info("Для этой модели пока нет предложений.")
+        st.info(
+            "Для этой модели пока нет наблюдений цен. "
+            "Заполните data/imports/catalog_template.xlsx и выполните "
+            "`python -m collectors.catalog_prices`."
+        )
 
     # Загружаем историю цен
     history = get_price_history(product["product_id"])
@@ -926,7 +936,7 @@ try:
 except sqlite3.Error as error:
     st.error(f"Ошибка при работе с базой данных: {error}")
     st.info(
-        "Создайте таблицы и демонстрационные данные командой "
+        "Создайте таблицы и каталог командой "
         "`python -m database.seed`, затем обновите страницу."
     )
     st.stop()
@@ -1046,14 +1056,18 @@ if page == "Обзор":
         help="Недельные значения из фактической выгрузки; демонстрационные ряды сюда не включены.",
     )
     metric4.metric(
-        "Предложений · демо",
+        "Предложений продавцов",
         counts["offers"],
-        help="Условные предложения для демонстрации карточек и сравнения цен, не реальные предложения маркетплейсов.",
+        help=(
+            "Сколько ценовых предложений внесено в базу. "
+            "Для нового каталога цены добавляются вручную."
+        ),
     )
 
     st.caption(
-        "В каталоге и аналитике также доступны демонстрационные ценовые наблюдения. "
-        "Они нужны для показа возможностей системы и не описывают реальные продажи или цены рынка."
+        "Каталог содержит реальные модели и ссылки на официальные страницы. "
+        "Ценовые наблюдения в эту сборку не добавлялись: их нужно "
+        "зафиксировать вручную с датой, валютой и ссылкой на площадку."
     )
 
     st.divider()
@@ -1189,8 +1203,8 @@ if page == "Обзор":
                 "Товарная тема": product["item_name"],
                 "Модель": product["product_name"],
                 "Серия": product["series"] or "Не указана",
-                "Предложений · демо": product["offers_count"],
-                "Диапазон цены · демо": (
+                "Предложений": product["offers_count"],
+                "Диапазон цены": (
                     f'{format_price(product["min_price"])} — '
                     f'{format_price(product["max_price"])}'
                     if product["min_price"] is not None
@@ -1212,7 +1226,7 @@ elif page == "Каталог":
     st.title("Каталог товаров")
     st.caption(
         "Введите название или выберите серию. Откройте карточку товара, "
-        "чтобы посмотреть варианты и сравнить демонстрационные предложения."
+        "чтобы посмотреть официальный источник и сравнить предложения."
     )
 
     series_options = sorted({
@@ -1259,15 +1273,15 @@ elif page == "Каталог":
         "Сортировка",
         [
             "По названию",
-            "Больше демонстрационных предложений",
-            "Сначала ниже демонстрационная цена",
+            "Больше предложений",
+            "Сначала ниже цена",
         ],
         key="catalog_sort",
     )
 
-    if sort_option == "Больше демонстрационных предложений":
+    if sort_option == "Больше предложений":
         filtered.sort(key=lambda product: product["offers_count"], reverse=True)
-    elif sort_option == "Сначала ниже демонстрационная цена":
+    elif sort_option == "Сначала ниже цена":
         filtered.sort(
             key=lambda product: (
                 product["min_price"] is None,
@@ -1350,12 +1364,12 @@ elif page == "Каталог":
                         )
 
                         st.markdown(
-                            f"**Предложений · демо:** {product['offers_count']}"
+                            f"**Предложений:** {product['offers_count']}"
                         )
 
                         if product["min_price"] is not None:
                             st.caption(
-                                f"Демо-цена: {format_price(product['min_price'])} — "
+                                f"Цена: {format_price(product['min_price'])} — "
                                 f"{format_price(product['max_price'])}"
                             )
                         else:
@@ -1443,7 +1457,7 @@ elif page == "Аналитика":
 
             st.caption(
                 f'Статистика рассчитана по {price_stats["count"]} последним '
-                "ценам активных предложений. В текущей сборке это демонстрационные данные."
+                "ценам активных предложений."
             )
         else:
             st.info("Недостаточно данных для расчёта ценовой статистики.")

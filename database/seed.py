@@ -1,6 +1,11 @@
-"""Заполнение базы демонстрационным каталогом и учебными временными рядами.
+"""Заполнение базы реальным каталогом и учебными временными рядами.
 
-Все цены и иллюстративные ряды, создаваемые этим модулем, являются
+Каталог собран вручную по официальным страницам брендов и открытым
+энциклопедическим источникам. Цены и предложения продавцов в этот модуль
+намеренно не добавлены: их нужно фиксировать отдельно, с датой, валютой и
+ссылкой на конкретную площадку.
+
+Временные ряды поискового интереса, создаваемые этим модулем, являются
 синтетическими демонстрационными данными и не описывают реальный рынок.
 """
 
@@ -10,133 +15,360 @@ from math import cos, exp, pi, sin
 from database.db import initialize_database, get_connection
 
 
-DEMO_SOURCE = "Демонстрационный набор"
 DEMO_TREND_SOURCE = "Демо-графики поискового интереса — условные модели"
+LEGACY_DEMO_SOURCE = "Демонстрационный набор"
 
-DEMO_PRODUCTS = [
+# 30 товарных тем каталога. Для каждой темы указана одна реальная модель
+# или реальная продуктовая линейка, её бренд, серия, краткое описание и
+# официальная страница (либо открытая энциклопедическая статья, если у
+# линейки нет отдельной официальной страницы).
+CATALOG_PRODUCTS = [
     {
         "item": "Labubu",
-        "name": "Labubu Exciting Macaron",
+        "brand": "Pop Mart",
+        "name": "LABUBU The Monsters Plush Pendant",
         "series": "The Monsters",
-        "description": "Коллекционная фигурка серии Exciting Macaron",
-        "offers": [
-            {
-                "id": "demo-labubu-macaron-1",
-                "seller": "Демонстрационный продавец 1",
-                "variant": "Lychee Berry",
-                "prices": [2390, 2450, 2490],
-            },
-            {
-                "id": "demo-labubu-macaron-2",
-                "seller": "Демонстрационный продавец 2",
-                "variant": "Lychee Berry",
-                "prices": [2590, 2590, 2690],
-            },
-        ],
-    },
-    {
-        "item": "Labubu",
-        "name": "Labubu Have a Seat",
-        "series": "The Monsters",
-        "description": "Коллекционная фигурка серии Have a Seat",
-        "offers": [
-            {
-                "id": "demo-labubu-seat-1",
-                "seller": "Демонстрационный продавец 1",
-                "variant": "Sisi",
-                "prices": [2890, 2950, 2990],
-            },
-            {
-                "id": "demo-labubu-seat-2",
-                "seller": "Демонстрационный продавец 3",
-                "variant": "Dada",
-                "prices": [3090, 3090, 3150],
-            },
-        ],
+        "description": (
+            "Коллекционный плюшевый брелок-подвеска с персонажем Labubu "
+            "из серии The Monsters."
+        ),
+        "official_url": "https://www.popmart.com/us/collection/143/labubu-plush",
     },
     {
         "item": "Pop It",
-        "name": "Pop It Classic",
-        "series": "Classic",
-        "description": "Классическая антистресс-игрушка",
-        "offers": [
-            {
-                "id": "demo-popit-1",
-                "seller": "Демонстрационный продавец 2",
-                "variant": "Purple",
-                "prices": [390, 420, 450],
-            },
-            {
-                "id": "demo-popit-2",
-                "seller": "Демонстрационный продавец 3",
-                "variant": "Blue",
-                "prices": [490, 490, 520],
-            },
-        ],
+        "brand": "Buffalo Games",
+        "name": "Pop It! Fidget Toy",
+        "series": "Pop It!",
+        "description": (
+            "Антистресс-игрушка с пузырьками, которые можно вдавливать "
+            "и выгибать обратно."
+        ),
+        "official_url": "https://buffalogames.com/",
     },
     {
         "item": "Spinner",
-        "name": "Spinner Classic",
+        "brand": "Разные производители",
+        "name": "Fidget Spinner",
+        "series": "Fidget toy",
+        "description": (
+            "Вращающаяся антистресс-игрушка с центральным подшипником "
+            "и утяжелёнными лопастями."
+        ),
+        "official_url": "https://en.wikipedia.org/wiki/Fidget_spinner",
+    },
+    {
+        "item": "Sonny Angel",
+        "brand": "Dreams Inc.",
+        "name": "Sonny Angel Animal Series",
+        "series": "Animal Series",
+        "description": (
+            "Миниатюрная фигурка ангела в закрытой коробке; в серии "
+            "представлены персонажи в образах животных."
+        ),
+        "official_url": "https://www.sonnyangel.com/en/products/",
+    },
+    {
+        "item": "Smiski",
+        "brand": "Dreams Inc.",
+        "name": "Smiski Living Series",
+        "series": "Living Series",
+        "description": (
+            "Светящаяся в темноте фигурка в закрытой коробке, изображающая "
+            "повседневные занятия."
+        ),
+        "official_url": "https://smiski.com/e/products/living/",
+    },
+    {
+        "item": "Sylvanian Families",
+        "brand": "Epoch",
+        "name": "Sylvanian Families House",
+        "series": "Sylvanian Families",
+        "description": (
+            "Набор с домиком и фигурками животных для коллекционной "
+            "сюжетной игры."
+        ),
+        "official_url": "https://www.sylvanianfamilies.com/en-uk/",
+    },
+    {
+        "item": "Jellycat",
+        "brand": "Jellycat",
+        "name": "Bashful Bunny",
+        "series": "Bashful",
+        "description": (
+            "Мягкая плюшевая игрушка-зайка из коллекции Bashful; "
+            "выпускается в разных размерах и цветах."
+        ),
+        "official_url": "https://jellycat.com/collections/bashful-bunnies/",
+    },
+    {
+        "item": "Hot Wheels",
+        "brand": "Mattel",
+        "name": "Hot Wheels Premium Car Culture",
+        "series": "Premium",
+        "description": (
+            "Коллекционная модель автомобиля масштаба 1:64 с металлическим "
+            "кузовом и детализированным декором."
+        ),
+        "official_url": "https://shop.mattel.com/collections/hot-wheels-premium",
+    },
+    {
+        "item": "Matchbox",
+        "brand": "Mattel",
+        "name": "Matchbox Moving Parts",
+        "series": "Moving Parts",
+        "description": (
+            "Металлическая модель автомобиля масштаба 1:64 с открывающимися "
+            "или подвижными элементами."
+        ),
+        "official_url": "https://shop.mattel.com/collections/matchbox",
+    },
+    {
+        "item": "Beyblade X",
+        "brand": "Takara Tomy / Hasbro",
+        "name": "Beyblade X Starter Pack",
+        "series": "Beyblade X",
+        "description": (
+            "Набор для запуска и сражения волчков Beyblade X; включает "
+            "волчок и пусковое устройство."
+        ),
+        "official_url": "https://beyblade.com/",
+    },
+    {
+        "item": "Коллекционные роботы",
+        "brand": "Hasbro",
+        "name": "Transformers Generations",
+        "series": "Generations",
+        "description": (
+            "Коллекционная фигурка трансформера с трансформацией между "
+            "роботом и альтернативной формой."
+        ),
+        "official_url": "https://www.hasbropulse.com/collections/transformers",
+    },
+    {
+        "item": "Фэнтезийные драконы",
+        "brand": "Schleich",
+        "name": "Schleich Eldrador Creatures Dragon",
+        "series": "Eldrador Creatures",
+        "description": (
+            "Раскрашенная вручную фигурка дракона из фэнтезийной серии "
+            "Eldrador Creatures."
+        ),
+        "official_url": "https://us.schleich-s.com/collections/eldrador",
+    },
+    {
+        "item": "Пиратские миниатюры",
+        "brand": "Playmobil",
+        "name": "Playmobil Pirates",
+        "series": "Pirates",
+        "description": (
+            "Набор фигурок и аксессуаров пиратской тематики для сюжетной "
+            "игры."
+        ),
+        "official_url": "https://www.playmobil.com/en-us/web-shop/pirates/",
+    },
+    {
+        "item": "Коллекционные кошки",
+        "brand": "Schleich",
+        "name": "Schleich Farm World Cat",
+        "series": "Farm World",
+        "description": (
+            "Раскрашенная вручную фигурка кошки из серии Farm World."
+        ),
+        "official_url": "https://us.schleich-s.com/collections/farm-world",
+    },
+    {
+        "item": "Коллекционные собаки",
+        "brand": "Schleich",
+        "name": "Schleich Farm World Dog",
+        "series": "Farm World",
+        "description": (
+            "Раскрашенная вручную фигурка собаки из серии Farm World."
+        ),
+        "official_url": "https://us.schleich-s.com/collections/farm-world",
+    },
+    {
+        "item": "Коллекционные мишки",
+        "brand": "Steiff",
+        "name": "Steiff Teddy Bear",
+        "series": "Teddy bears",
+        "description": (
+            "Плюшевый медведь ручной работы из коллекционной линейки Steiff."
+        ),
+        "official_url": (
+            "https://www.steiff.com/en/exclusive-world-of-collectors/"
+            "limited-edition/teddy-bears"
+        ),
+    },
+    {
+        "item": "Фигурки blind box",
+        "brand": "Pop Mart",
+        "name": "SKULLPANDA",
+        "series": "SKULLPANDA",
+        "description": (
+            "Коллекционная фигурка в закрытой коробке (blind box) "
+            "от Pop Mart."
+        ),
+        "official_url": "https://www.popmart.com/us/collection/2/skullpanda",
+    },
+    {
+        "item": "Фигурки супергероев",
+        "brand": "Funko",
+        "name": "Funko Pop! Marvel",
+        "series": "Pop! Marvel",
+        "description": (
+            "Винтовая фигурка персонажа Marvel в стиле Pop! "
+            "с коллекционной упаковкой."
+        ),
+        "official_url": "https://funko.com/",
+    },
+    {
+        "item": "Gundam",
+        "brand": "Bandai",
+        "name": "HG 1/144 RX-78-2 Gundam",
+        "series": "High Grade",
+        "description": (
+            "Сборная пластиковая модель мобильного костюма RX-78-2 "
+            "в масштабе 1:144."
+        ),
+        "official_url": "https://gundam-official.com/",
+    },
+    {
+        "item": "Динозавры",
+        "brand": "Schleich",
+        "name": "Schleich Dinosaurs T-Rex",
+        "series": "Dinosaurs",
+        "description": (
+            "Раскрашенная вручную фигурка тираннозавра из серии Dinosaurs."
+        ),
+        "official_url": "https://us.schleich-s.com/collections/dinosaurs",
+    },
+    {
+        "item": "Инопланетные фигурки",
+        "brand": "Funko",
+        "name": "Funko Pop! Alien",
+        "series": "Pop! Movies",
+        "description": (
+            "Винтовая фигурка ксеноморфа из кинофраншизы «Чужой» "
+            "в стиле Pop!."
+        ),
+        "official_url": "https://funko.com/",
+    },
+    {
+        "item": "Фигурки-грибочки",
+        "brand": "Jazwares",
+        "name": "Enid the Neon Yellow Mushroom",
+        "series": "Nature Squad",
+        "description": (
+            "Мягкая коллекционная игрушка-гриб Enid из серии Squishmallows "
+            "размером 12 дюймов."
+        ),
+        "official_url": (
+            "https://shop.jazwares.com/products/"
+            "squishmallows-enid-neon-yellow-mushroom"
+        ),
+    },
+    {
+        "item": "Игрушки-акулы",
+        "brand": "Jazwares",
+        "name": "Mav the Blue Shark Holding Ice Cream",
+        "series": "Original Squishmallows",
+        "description": (
+            "Мягкая коллекционная игрушка-акула Mav с мороженым "
+            "из серии Squishmallows размером 20 дюймов."
+        ),
+        "official_url": (
+            "https://shop.jazwares.com/products/"
+            "squishmallows-mav-the-blue-shark-holding-ice-cream"
+        ),
+    },
+    {
+        "item": "Модели поездов",
+        "brand": "BRIO",
+        "name": "BRIO World Railway Starter Set",
+        "series": "BRIO World",
+        "description": (
+            "Деревянный набор железной дороги с поездом, вагонами "
+            "и элементами пути."
+        ),
+        "official_url": "https://en.wikipedia.org/wiki/Brio_(company)",
+    },
+    {
+        "item": "Игрушечные скутеры",
+        "brand": "Micro",
+        "name": "Micro Mini Deluxe Scooter",
+        "series": "Mini",
+        "description": (
+            "Трёхколёсный самокат для детей с регулируемой ручкой "
+            "и наклонным управлением."
+        ),
+        "official_url": "https://microkickboard.com/",
+    },
+    {
+        "item": "Конструкторы",
+        "brand": "LEGO",
+        "name": "LEGO Classic",
         "series": "Classic",
-        "description": "Классическая вращающаяся игрушка",
-        "offers": [
-            {
-                "id": "demo-spinner-1",
-                "seller": "Демонстрационный продавец 1",
-                "variant": "Black",
-                "prices": [350, 370, 390],
-            },
-            {
-                "id": "demo-spinner-2",
-                "seller": "Демонстрационный продавец 2",
-                "variant": "Rainbow",
-                "prices": [420, 420, 430],
-            },
-        ],
+        "description": (
+            "Наборы конструктора с базовыми деталями разных цветов "
+            "для свободной сборки."
+        ),
+        "official_url": "https://en.wikipedia.org/wiki/Lego",
+    },
+    {
+        "item": "Кукольные домики",
+        "brand": "Playmobil",
+        "name": "Playmobil Large Dollhouse",
+        "series": "Dollhouse",
+        "description": (
+            "Большой игровой домик с фигурками и аксессуарами "
+            "для сюжетной игры."
+        ),
+        "official_url": (
+            "https://www.playmobil.com/en-us/large-dollhouse/70205.html"
+        ),
+    },
+    {
+        "item": "Squishy-пельмени",
+        "brand": "Jazwares",
+        "name": "Dash the Winking White Dumpling",
+        "series": "Original Squishmallows",
+        "description": (
+            "Мягкая коллекционная игрушка-пельмень Dash "
+            "из серии Squishmallows размером 8 дюймов."
+        ),
+        "official_url": (
+            "https://shop.jazwares.com/products/"
+            "squishmallows-8-inch-dash-winking-white-dumpling"
+        ),
+    },
+    {
+        "item": "Гоночные машинки",
+        "brand": "Mattel",
+        "name": "Hot Wheels Racing Car",
+        "series": "Hot Wheels",
+        "description": (
+            "Коллекционная модель гоночного автомобиля масштаба 1:64."
+        ),
+        "official_url": "https://shop.mattel.com/collections/hot-wheels",
+    },
+    {
+        "item": "Коллекционные миниатюры",
+        "brand": "ZURU",
+        "name": "Mini Brands",
+        "series": "Mini Brands",
+        "description": (
+            "Коллекционные миниатюрные копии товаров в закрытых "
+            "капсулах-сюрпризах."
+        ),
+        "official_url": "https://zurutoys.com/en-US/brands/mini-brands",
     },
 ]
 
-EXTRA_DEMO_PRODUCTS = [
-    ("Sonny Angel", "sonny-angel", "Sonny Angel Animal Series", "Animal Series", "Миниатюрная коллекционная фигурка ангела из тематической серии.", 1290, "Rabbit", "Duck"),
-    ("Smiski", "smiski", "Smiski Living Series", "Living Series", "Светящаяся в темноте миниатюрная фигурка-персонаж.", 1490, "Reading", "Stretching"),
-    ("Sylvanian Families", "sylvanian", "Sylvanian Families Starter Set", "Families", "Коллекционный набор миниатюрных фигурок лесных животных.", 2490, "Rabbit family", "Squirrel family"),
-    ("Jellycat", "jellycat", "Jellycat Bashful Bunny", "Bashful", "Мягкая плюшевая игрушка в коллекционном формате.", 3490, "Cream", "Blush"),
-    ("Hot Wheels", "hot-wheels", "Hot Wheels Premium Car", "Premium", "Коллекционная масштабная модель спортивного автомобиля.", 790, "Blue edition", "Red edition"),
-    ("Matchbox", "matchbox", "Matchbox Moving Parts", "Moving Parts", "Металлическая модель автомобиля с подвижными элементами.", 690, "City vehicle", "Classic vehicle"),
-    ("Beyblade X", "beyblade-x", "Beyblade X Starter", "Starter Series", "Игровой волчок для настольных баталий.", 1390, "Attack type", "Defense type"),
-    ("Коллекционные роботы", "robots", "Mecha Robot Figure", "Mecha Series", "Демонстрационная модель коллекционного робота.", 2190, "Silver", "Blue"),
-    ("Фэнтезийные драконы", "dragons", "Fantasy Dragon Figure", "Dragon Series", "Декоративная миниатюрная фигурка фантастического дракона.", 1790, "Fire dragon", "Ice dragon"),
-    ("Пиратские миниатюры", "pirates", "Pirate Captain Figure", "Pirate Series", "Коллекционная фигурка персонажа пиратской тематики.", 1190, "Captain", "Sailor"),
-    ("Коллекционные кошки", "cats", "Mini Cat Figure Set", "Cats Collection", "Набор небольших декоративных фигурок кошек.", 990, "Orange cat", "Gray cat"),
-    ("Коллекционные собаки", "dogs", "Mini Dog Figure Set", "Dogs Collection", "Набор небольших декоративных фигурок собак.", 990, "Corgi", "Shiba"),
-    ("Коллекционные мишки", "teddy", "Classic Teddy Figure", "Bear Collection", "Коллекционная миниатюра плюшевого медведя.", 1590, "Honey", "Mocha"),
-    ("Фигурки blind box", "blind-box", "Mystery Blind Box Figure", "Mystery Series", "Фигурка-сюрприз в закрытой коллекционной упаковке.", 1090, "Series A", "Series B"),
-    ("Фигурки супергероев", "superheroes", "Superhero Action Figure", "Hero Collection", "Демонстрационная фигурка героя с подвижными элементами.", 1690, "Red suit", "Blue suit"),
-    ("Gundam", "gundam", "Gundam High Grade Model", "High Grade", "Пластиковая сборная модель робота для коллекционирования.", 2790, "Mobile suit A", "Mobile suit B"),
-    ("Динозавры", "dinosaurs", "Dinosaur Figure Set", "Prehistoric Series", "Коллекционные фигурки динозавров.", 1290, "T-Rex", "Triceratops"),
-    ("Инопланетные фигурки", "aliens", "Space Alien Figure", "Space Series", "Фантазийная миниатюра инопланетного персонажа.", 1490, "Green alien", "Blue alien"),
-    ("Фигурки-грибочки", "mushrooms", "Forest Mushroom Figure", "Forest Series", "Небольшая декоративная фигурка персонажа-грибочка.", 990, "Red cap", "Blue cap"),
-    ("Игрушки-акулы", "sharks", "Ocean Shark Figure", "Ocean Series", "Миниатюрная фигурка морского животного.", 890, "Great white", "Hammerhead"),
-    ("Модели поездов", "trains", "Miniature Railway Train", "Railway Series", "Коллекционная модель железнодорожного локомотива.", 3290, "Passenger", "Freight"),
-    ("Игрушечные скутеры", "scooters", "Mini Ride Scooter", "Mini Ride", "Миниатюрная модель городского скутера.", 1090, "Mint", "Coral"),
-    ("Конструкторы", "building-blocks", "Creative Building Blocks Set", "Creator Series", "Демонстрационный набор деталей для сборки моделей.", 1890, "Starter set", "Advanced set"),
-    ("Кукольные домики", "dollhouses", "Mini Home Dollhouse", "Mini Home", "Миниатюрный игровой набор с интерьером дома.", 3190, "Pastel house", "Wood house"),
-    ("Squishy-пельмени", "squishy-dumplings", "Squishy Dumpling Set", "Food Series", "Мягкие антистресс-игрушки в форме миниатюрных пельменей.", 590, "Classic set", "Color set"),
-    ("Гоночные машинки", "racing-cars", "Racing Die-Cast Car", "Racing Series", "Коллекционная масштабная модель гоночного автомобиля.", 890, "Track edition", "Street edition"),
-]
-
-EXTRA_TREND_ITEM = "Коллекционные миниатюры"
-
-OBSERVATION_DATES = [
-    "2026-12-04",
-    "2026-12-05",
-    "2026-12-06",
-]
+TREND_START = date(2021, 12, 5)
+TREND_WEEKS = 262
 
 TREND_METRIC = "illustrative_interest_index"
 TREND_UNIT = "synthetic_relative_index_0_100"
-TREND_START = date(2021, 12, 5)
-TREND_WEEKS = 262
 
 # Форма кривой, пик/середина, амплитуда и базовый уровень.
 # Это только демонстрационные параметры, а не реальные замеры.
@@ -206,7 +438,7 @@ def _ensure_tracked_item(connection, item_name):
         """,
         (
             item_name,
-            f"Демонстрационная товарная тема: {item_name}",
+            f"Товарная тема каталога: {item_name}",
             "Коллекционные фигурки и игрушки",
         ),
     )
@@ -217,102 +449,100 @@ def _ensure_tracked_item(connection, item_name):
     return row["id"]
 
 
-def _add_product(connection, source_id, product_data):
+def _remove_legacy_demo_catalog(connection):
+    """Удаляет синтетические товары и цены предыдущей версии каталога.
+
+    Сначала удаляются предложения демонстрационного источника (их цены
+    удаляются каскадно), затем — товары, у которых не осталось ни одного
+    предложения. Модели из текущего каталога и пользовательские данные
+    сохраняются.
+    """
+    legacy_source = connection.execute(
+        "SELECT id FROM sources WHERE name = ?",
+        (LEGACY_DEMO_SOURCE,),
+    ).fetchone()
+
+    if legacy_source is None:
+        return
+
+    legacy_source_id = legacy_source["id"]
+
+    legacy_product_ids = [
+        row["product_id"]
+        for row in connection.execute(
+            "SELECT DISTINCT product_id FROM offers WHERE source_id = ?",
+            (legacy_source_id,),
+        ).fetchall()
+    ]
+
+    connection.execute(
+        "DELETE FROM offers WHERE source_id = ?",
+        (legacy_source_id,),
+    )
+
+    catalog_names = {product["name"] for product in CATALOG_PRODUCTS}
+    for product_id in legacy_product_ids:
+        product = connection.execute(
+            "SELECT name FROM products WHERE id = ?",
+            (product_id,),
+        ).fetchone()
+
+        if product is None or product["name"] in catalog_names:
+            continue
+
+        remaining_offers = connection.execute(
+            "SELECT COUNT(*) FROM offers WHERE product_id = ?",
+            (product_id,),
+        ).fetchone()[0]
+
+        if remaining_offers == 0:
+            connection.execute(
+                "DELETE FROM products WHERE id = ?",
+                (product_id,),
+            )
+
+    connection.execute(
+        "DELETE FROM sources WHERE id = ?",
+        (legacy_source_id,),
+    )
+
+
+def _add_product(connection, product_data):
     item_id = _ensure_tracked_item(connection, product_data["item"])
 
     connection.execute(
         """
         INSERT OR IGNORE INTO products
-            (tracked_item_id, name, series, description)
-        VALUES (?, ?, ?, ?)
+            (tracked_item_id, name, brand, series, description, official_url)
+        VALUES (?, ?, ?, ?, ?, ?)
         """,
         (
             item_id,
             product_data["name"],
+            product_data.get("brand"),
             product_data.get("series"),
             product_data.get("description"),
+            product_data.get("official_url"),
         ),
     )
 
-    product_id = connection.execute(
+    # Для уже существующей записи обновляем справочные сведения,
+    # не создавая дубликат.
+    connection.execute(
         """
-        SELECT id FROM products
+        UPDATE products
+        SET brand = ?, series = ?, description = ?, official_url = ?
         WHERE tracked_item_id = ? AND name = ?
         """,
-        (item_id, product_data["name"]),
-    ).fetchone()["id"]
-
-    offers = product_data.get("offers")
-    if offers is None:
-        base = product_data["base_price"]
-        variant_a = product_data["variant_a"]
-        variant_b = product_data["variant_b"]
-        slug = product_data["slug"]
-
-        offers = [
-            {
-                "id": f"demo-extra-{slug}-1",
-                "seller": "Демонстрационный продавец A",
-                "variant": variant_a,
-                "prices": [
-                    round(base * 0.96),
-                    round(base * 0.98),
-                    base,
-                ],
-            },
-            {
-                "id": f"demo-extra-{slug}-2",
-                "seller": "Демонстрационный продавец B",
-                "variant": variant_b,
-                "prices": [
-                    round(base * 1.06),
-                    round(base * 1.03),
-                    round(base * 1.04),
-                ],
-            },
-        ]
-
-    for offer_data in offers:
-        connection.execute(
-            """
-            INSERT OR IGNORE INTO offers
-                (product_id, source_id, external_id, seller, variant)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (
-                product_id,
-                source_id,
-                offer_data["id"],
-                offer_data["seller"],
-                offer_data["variant"],
-            ),
-        )
-
-        offer_id = connection.execute(
-            """
-            SELECT id FROM offers
-            WHERE source_id = ? AND external_id = ?
-            """,
-            (source_id, offer_data["id"]),
-        ).fetchone()["id"]
-
-        for observed_at, price in zip(OBSERVATION_DATES, offer_data["prices"]):
-            exists = connection.execute(
-                """
-                SELECT 1 FROM price_observations
-                WHERE offer_id = ? AND observed_at = ?
-                """,
-                (offer_id, observed_at),
-            ).fetchone()
-
-            if exists is None:
-                connection.execute(
-                    """
-                    INSERT INTO price_observations (offer_id, price, observed_at)
-                    VALUES (?, ?, ?)
-                    """,
-                    (offer_id, price, observed_at),
-                )
+        (
+            product_data.get("brand"),
+            product_data.get("series"),
+            product_data.get("description"),
+            product_data.get("official_url"),
+            item_id,
+            product_data["name"],
+        ),
+    )
 
 
 def _seed_illustrative_interest(connection):
@@ -334,11 +564,13 @@ def _seed_illustrative_interest(connection):
         (DEMO_TREND_SOURCE,),
     ).fetchone()["id"]
 
-    item_names = [
-        product["item"] for product in DEMO_PRODUCTS
-    ] + [
-        product[0] for product in EXTRA_DEMO_PRODUCTS
-    ] + [EXTRA_TREND_ITEM]
+    # Пересоздаём только демонстрационные ряды этого источника.
+    connection.execute(
+        "DELETE FROM popularity_observations WHERE source_id = ?",
+        (source_id,),
+    )
+
+    item_names = [product["item"] for product in CATALOG_PRODUCTS]
 
     for item_index, item_name in enumerate(item_names):
         tracked_item_id = _ensure_tracked_item(connection, item_name)
@@ -347,30 +579,6 @@ def _seed_illustrative_interest(connection):
 
         for week in range(TREND_WEEKS):
             observed_at = (TREND_START + timedelta(days=7 * week)).isoformat()
-
-            exists = connection.execute(
-                """
-                SELECT 1
-                FROM popularity_observations
-                WHERE tracked_item_id = ?
-                    AND product_id IS NULL
-                    AND source_id = ?
-                    AND metric = ?
-                    AND unit = ?
-                    AND observed_at = ?
-                """,
-                (
-                    tracked_item_id,
-                    source_id,
-                    TREND_METRIC,
-                    TREND_UNIT,
-                    observed_at,
-                ),
-            ).fetchone()
-
-            if exists is not None:
-                continue
-
             value = _synthetic_interest_value(
                 week,
                 profile,
@@ -405,53 +613,19 @@ def seed_database():
 
     try:
         with connection:
-            connection.execute(
-                """
-                INSERT OR IGNORE INTO sources (name, description)
-                VALUES (?, ?)
-                """,
-                (
-                    DEMO_SOURCE,
-                    "Синтетические демонстрационные предложения и цены. "
-                    "Не являются реальными рыночными наблюдениями.",
-                ),
-            )
+            _remove_legacy_demo_catalog(connection)
 
-            source_id = connection.execute(
-                "SELECT id FROM sources WHERE name = ?",
-                (DEMO_SOURCE,),
-            ).fetchone()["id"]
-
-            for product_data in DEMO_PRODUCTS:
-                _add_product(connection, source_id, product_data)
-
-            for (
-                item, slug, name, series, description,
-                base_price, variant_a, variant_b
-            ) in EXTRA_DEMO_PRODUCTS:
-                _add_product(
-                    connection,
-                    source_id,
-                    {
-                        "item": item,
-                        "slug": slug,
-                        "name": name,
-                        "series": series,
-                        "description": description,
-                        "base_price": base_price,
-                        "variant_a": variant_a,
-                        "variant_b": variant_b,
-                    },
-                )
+            for product_data in CATALOG_PRODUCTS:
+                _add_product(connection, product_data)
 
             _seed_illustrative_interest(connection)
 
     finally:
         connection.close()
 
-    print("Демонстрационный каталог и временные ряды успешно добавлены.")
-    print("Цены и дополнительные графики являются синтетическими.")
-    print("Реальные наблюдения Google Trends хранятся отдельно.")
+    print("Реальный каталог из 30 моделей успешно добавлен.")
+    print("Цены и предложения продавцов не добавлялись: их нужно внести отдельно.")
+    print("Демонстрационные кривые интереса созданы отдельно от фактических данных.")
 
 
 if __name__ == "__main__":
