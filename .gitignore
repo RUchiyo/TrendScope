@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-wal
+data/*.db-shm
+.pytest_cache/
+
+# Локальные выгрузки исходных данных
+data/imports/*
+!data/imports/catalog_template.xlsx
+!data/imports/catalog_example.csv
+!data/imports/real_offers_2026-12-15.csv

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260">
+<defs><linearGradient id="mouse" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F1F4F6"/><stop offset="1" stop-color="#AAB8C1"/></linearGradient></defs>
+<rect width="360" height="260" rx="22" fill="#121E2A"/><ellipse cx="180" cy="137" rx="105" ry="83" fill="#20333E"/>
+<path d="M180 43c-48 0-78 35-78 86v28c0 40 30 66 78 66s78-26 78-66v-28c0-51-30-86-78-86z" fill="url(#mouse)" stroke="#DDE8EC" stroke-width="3"/>
+<path d="M180 44v70" stroke="#8596A0" stroke-width="3" opacity=".7"/><path d="M180 114c-30 0-53 11-68 31" fill="none" stroke="#D6E0E5" stroke-width="2" opacity=".8"/>
+<rect x="173" y="68" width="14" height="30" rx="7" fill="#697C87"/><circle cx="180" cy="82" r="3" fill="#55C8B8"/>
+<path d="M115 189c20 17 42 25 65 25s45-8 65-25" fill="none" stroke="#94A4AD" stroke-width="2" opacity=".65"/>
+</svg>
