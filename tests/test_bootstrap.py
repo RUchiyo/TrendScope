@@ -30,8 +30,24 @@ class DatabaseBootstrapTests(unittest.TestCase):
                             "popularity_observations",
                         )
                     }
+                    currencies = {
+                        row["currency"]
+                        for row in connection.execute(
+                            "SELECT DISTINCT currency FROM price_observations"
+                        )
+                    }
+                    sample_products = connection.execute(
+                        """
+                        SELECT COUNT(DISTINCT p.name)
+                        FROM products p
+                        JOIN offers o ON o.product_id = p.id
+                        JOIN price_observations po ON po.offer_id = o.id
+                        """
+                    ).fetchone()[0]
 
                 self.assertEqual(counts["tracked_items"], 60)
+                self.assertEqual(currencies, {"USD"})
+                self.assertEqual(sample_products, 6)
                 self.assertEqual(counts["products"], 62)
                 self.assertEqual(counts["offers"], 6)
                 self.assertEqual(counts["price_observations"], 6)
