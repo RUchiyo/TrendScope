@@ -299,12 +299,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://www.anker.com/products/a2147",
     },
     {
-        "item": "Anker Nano Power Bank",
+        "item": "Xiaomi 22.5W Power Bank",
         "brand": "Anker",
-        "name": "Anker Nano Power Bank (10K, 45W)",
+        "name": "Xiaomi 22.5W Power Bank (10K, 45W)",
         "series": "Nano Power Bank",
-        "description": "Компактный внешний аккумулятор ёмкостью 10 000 мА·ч со встроенным выдвижным USB-C кабелем.",
-        "official_url": "https://www.anker.com/eu-en/products/a1259-built-in-cable-power-bank-10000mah",
+        "description": "Компактный внешний аккумулятор Xiaomi ёмкостью 10 000 мА·ч с быстрой зарядкой мощностью до 22,5 Вт.",
+        "official_url": "https://www.mi.com/es/item/3223700668",
     },
     {
         "item": "Squishy-пельмени",
@@ -483,7 +483,7 @@ CATALOG_PRODUCTS = [
         "name": "Hello Friend Mini Collectible Keychain Figures",
         "series": "KPop Demon Hunters",
         "description": "Небольшие коллекционные фигурки-брелоки по KPop Demon Hunters из линейки Mattel.",
-        "official_url": "https://www.netflix.com/tudum/articles/kpop-demon-hunters-2026-holiday-gift-guide",
+        "official_url": "https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57",
     },
     {
         "item": "Rubik's Cube",
@@ -617,7 +617,7 @@ TREND_PROFILES = {
     "Phomemo M02": ("growth", 176, 21, 4),
     "Xiaomi Smart Band 10": ("steady", 154, 12, 9),
     "Anker Nano Charger": ("steady", 132, 7, 10),
-    "Anker Nano Power Bank": ("growth", 184, 13, 6),
+    "Xiaomi 22.5W Power Bank": ("growth", 184, 13, 6),
     "Squishy-пельмени": ("viral", 246, 74, 2),
     "Гоночные машинки": ("cyclic", 150, 21, 17),
     "Коллекционные миниатюры": ("growth", 125, 27, 8),
@@ -698,7 +698,7 @@ COMPACT_ELECTRONICS_ITEMS = {
     "Phomemo M02",
     "Xiaomi Smart Band 10",
     "Anker Nano Charger",
-    "Anker Nano Power Bank",
+    "Xiaomi 22.5W Power Bank",
     "UGREEN Nexode 30W",
 }
 
