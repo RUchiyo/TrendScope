@@ -9,7 +9,7 @@ from database.seed import CATALOG_PRODUCTS, seed_database
 
 
 class SeedDatabaseIntegrationTests(unittest.TestCase):
-    def test_seed_creates_sixty_models_and_is_idempotent(self):
+    def test_seed_creates_catalog_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "trendscope-test.db"
 
@@ -45,7 +45,7 @@ class SeedDatabaseIntegrationTests(unittest.TestCase):
                 self.assertEqual(counts["price_observations"], 0)
                 self.assertEqual(counts["popularity_observations"], 60 * 262)
                 self.assertEqual(counts["sources"], 1)
-                self.assertEqual(products_with_official_page, 60)
+                self.assertEqual(products_with_official_page, len(CATALOG_PRODUCTS))
 
                 # Повторный запуск не должен создавать дубликаты.
                 seed_database()
