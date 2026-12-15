@@ -26,13 +26,26 @@ CATALOG_PRODUCTS = [
     {
         "item": "Labubu",
         "brand": "Pop Mart",
-        "name": "LABUBU The Monsters Plush Pendant",
-        "series": "The Monsters",
-        "description": (
-            "Коллекционный плюшевый брелок-подвеска с персонажем Labubu "
-            "из серии The Monsters."
-        ),
-        "official_url": "https://www.popmart.com/us/collection/143/labubu-plush",
+        "name": "THE MONSTERS - Exciting Macaron Vinyl Face Blind Box",
+        "series": "THE MONSTERS - Exciting Macaron",
+        "description": "Коллекционная фигурка Labubu в формате vinyl face blind box из серии Exciting Macaron.",
+        "official_url": "https://www.popmart.com/us/products/675/the-monsters-exciting-macaron-vinyl-face-blind-box",
+    },
+    {
+        "item": "Labubu",
+        "brand": "Pop Mart",
+        "name": "THE MONSTERS - Have a Seat Vinyl Plush Blind Box",
+        "series": "THE MONSTERS - Have a Seat",
+        "description": "Коллекционная плюшевая фигурка Labubu в формате blind box из серии Have a Seat.",
+        "official_url": "https://www.popmart.com/us/products/1372/the-monsters-have-a-seat-vinyl-plush-blind-box",
+    },
+    {
+        "item": "Labubu",
+        "brand": "Pop Mart",
+        "name": "THE MONSTERS Big into Energy Series - Vinyl Plush Pendant Blind Box",
+        "series": "THE MONSTERS - Big into Energy",
+        "description": "Коллекционный плюшевый брелок Labubu в формате blind box из серии Big into Energy.",
+        "official_url": "https://www.popmart.com/us/products/2155/the-monsters-big-into-energy-series-vinyl-plush-pendant-blind-box",
     },
     {
         "item": "Pop It",
