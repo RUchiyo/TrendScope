@@ -162,6 +162,17 @@ def initialize_database():
         if "official_url" not in product_columns:
             connection.execute("ALTER TABLE products ADD COLUMN official_url TEXT")
 
+        # Миграция старых баз, в которых цены ещё не хранили валюту.
+        price_columns = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(price_observations)")
+        }
+        if "currency" not in price_columns:
+            connection.execute(
+                "ALTER TABLE price_observations "
+                "ADD COLUMN currency TEXT NOT NULL DEFAULT 'RUB'"
+            )
+
         connection.commit()
     finally:
         connection.close()
