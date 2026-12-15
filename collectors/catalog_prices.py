@@ -360,6 +360,27 @@ def import_catalog(path):
         "prices_skipped": 0,
     }
 
+    # Категория относится к товарной теме, а не к отдельному предложению.
+    # Не допускаем противоречивые значения для одной темы в одном файле.
+    categories_by_item = {}
+    for line_number, row in rows:
+        item_name = _cell_text(row.get("item"))
+        category = _cell_text(row.get("category"))
+        if category:
+            if category not in VALID_CATEGORIES:
+                raise ValueError(
+                    f"Строка {line_number}: неизвестная категория {category!r}. "
+                    "Используйте одну из категорий, указанных в шаблоне."
+                )
+            previous_category = categories_by_item.get(item_name)
+            if previous_category and previous_category != category:
+                raise ValueError(
+                    f"Строка {line_number}: у товарной темы {item_name!r} "
+                    f"уже указана категория {previous_category!r}; "
+                    "одна тема не может одновременно относиться к двум категориям."
+                )
+            categories_by_item[item_name] = category
+
     initialize_database()
     connection = get_connection()
 
