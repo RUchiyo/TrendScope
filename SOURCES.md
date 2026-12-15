@@ -23,80 +23,83 @@
 
 Каталог разделён на две группы: небольшие игрушки и коллекционные товары, а также компактная электроника. В нём 60 тематических позиций и 62 модельные карточки: тема Labubu включает три отдельные модели. Такое разделение не смешивает blind box, плюшевую фигурку и брелок в одну позицию.
 
-Крупные игровые наборы, самокаты, большие плюшевые игрушки, дорогие фотоаппараты и часы исключены из первой версии. Для каждой модели в `database/seed.py` указаны бренд, серия, описание и ссылка на официальный сайт производителя, страницу линейки или другой релевантный первичный источник.
+Крупные игровые наборы, самокаты, большие плюшевые игрушки, дорогие фотоаппараты и часы исключены из первой версии. Для каждой модели в `database/seed.py` указаны бренд, серия, описание и ссылка на страницу производителя, первичный источник или справочную страницу, если отдельная карточка SKU отсутствует.
 
 | Товарная тема | Модель / линейка | Бренд | Источник сведений |
 |---|---|---|---|
-| Labubu | THE MONSTERS - Exciting Macaron Vinyl Face Blind Box | Pop Mart | official_urlhttps://www.popmart.com/us/products/675/the-monsters-exciting-macaron-vinyl-face-blind-box |
-| Labubu | THE MONSTERS - Have a Seat Vinyl Plush Blind Box | Pop Mart | official_urlhttps://www.popmart.com/us/products/1372/the-monsters-have-a-seat-vinyl-plush-blind-box |
-| Labubu | THE MONSTERS Big into Energy Series - Vinyl Plush Pendant Blind Box | Pop Mart | official_urlhttps://www.popmart.com/us/products/2155/the-monsters-big-into-energy-series-vinyl-plush-pendant-blind-box |
-| Pop It | Pop It! Fidget Toy | Buffalo Games | official_urlhttps://buffalogames.com/ |
-| Spinner | Fidget Spinner | Разные производители | official_urlhttps://en.wikipedia.org/wiki/Fidget_spinner |
-| Sonny Angel | Sonny Angel Animal Series | Dreams Inc. | official_urlhttps://www.sonnyangel.com/en/products/ |
-| Smiski | Smiski Living Series | Dreams Inc. | official_urlhttps://smiski.com/e/products/living/ |
-| REDMI Buds 6 Play | REDMI Buds 6 Play Wireless Earbuds | Xiaomi | official_urlhttps://www.mi.com/global/product/redmi-buds-6-play/ |
-| Jellycat Bag Charm | Amuseables Peanut Bag Charm | Jellycat | official_urlhttps://jellycat.com/amuseables-peanut-bag-charm/ |
-| Hot Wheels | Hot Wheels Premium Car Culture | Mattel | official_urlhttps://shop.mattel.com/collections/hot-wheels-premium |
-| Matchbox | Matchbox Moving Parts | Mattel | official_urlhttps://shop.mattel.com/collections/matchbox |
-| Beyblade X | Beyblade X Starter Pack | Takara Tomy / Hasbro | official_urlhttps://beyblade.com/ |
-| Коллекционные роботы | Transformers Generations | Hasbro | official_urlhttps://www.hasbropulse.com/collections/transformers |
-| Фэнтезийные драконы | Schleich Eldrador Creatures Dragon | Schleich | official_urlhttps://us.schleich-s.com/collections/eldrador |
-| Furby Furblets Derpy Tiger | Furby Furblets KPop Demon Hunters Derpy Tiger | Hasbro | official_urlhttps://newsroom.hasbro.com/news-releases/news-release-details/hasbro-unveils-kpop-demon-hunters-toy-line |
-| Коллекционные кошки | Schleich Farm World Cat | Schleich | official_urlhttps://us.schleich-s.com/collections/farm-world |
-| Коллекционные собаки | Schleich Farm World Dog | Schleich | official_urlhttps://us.schleich-s.com/collections/farm-world |
-| Soundcore Select 4 Go | soundcore Select 4 Go Bluetooth Speaker | soundcore (Anker) | official_urlhttps://www.soundcore.com/eu/products/a31x1-select-4-go-bluetooth-speaker?variant=55770466189699 |
-| Фигурки blind box | SKULLPANDA | Pop Mart | official_urlhttps://www.popmart.com/us/collection/2/skullpanda |
-| Фигурки супергероев | Funko Pop! Marvel | Funko | official_urlhttps://funko.com/ |
-| Gundam | HG 1/144 RX-78-2 Gundam | Bandai | official_urlhttps://gundam-official.com/ |
-| Динозавры | Schleich Dinosaurs T-Rex | Schleich | official_urlhttps://us.schleich-s.com/collections/dinosaurs |
-| Инопланетные фигурки | Funko Pop! Alien | Funko | official_urlhttps://funko.com/ |
-| Фигурки-грибочки | Enid the Neon Yellow Mushroom | Jazwares | official_urlhttps://shop.jazwares.com/products/squishmallows-enid-neon-yellow-mushroom |
-| Logitech Pebble Mouse 2 | Pebble Mouse 2 M350s Wireless Mouse | Logitech | official_urlhttps://www.logitech.com/en-eu/shop/p/pebble-2-m350s-wireless-mouse.910-007015 |
-| Phomemo M02 | Phomemo M02 Inkless Mini Printer | Phomemo | official_urlhttps://phomemo.com/products/m02-portable-printer/ |
-| Xiaomi Smart Band 10 | Xiaomi Smart Band 10 | Xiaomi | official_urlhttps://www.mi.com/nl/product/xiaomi-smart-band-10/ |
-| Anker Nano Charger | Anker Nano Charger (30W) | Anker | official_urlhttps://www.anker.com/products/a2147 |
-| Xiaomi 22.5W Power Bank | Xiaomi 22.5W Power Bank 10000mAh | Anker | official_urlhttps://www.mi.com/es/item/3223700668 |
-| Squishy-пельмени | Dash the Winking White Dumpling | Jazwares | official_urlhttps://shop.jazwares.com/products/squishmallows-8-inch-dash-winking-white-dumpling |
-| Гоночные машинки | Hot Wheels Racing Car | Mattel | official_urlhttps://shop.mattel.com/collections/hot-wheels |
-| Коллекционные миниатюры | Mini Brands | ZURU | official_urlhttps://zurutoys.com/en-US/brands/mini-brands |
-| UGREEN Nexode 30W | UGREEN Nexode 30W USB-C Charger | UGREEN | official_urlhttps://eu.ugreen.com/collections/gan-chargers |
-| Dimoo | DIMOO WORLD x DIMOO Series Figures | Pop Mart | official_urlhttps://www.popmart.com/us/collection/10/dimoo |
-| Crybaby | CRYBABY x Powerpuff Girls Series Figures | Pop Mart | official_urlhttps://www.popmart.com/us/collection/12/crybaby |
-| Hirono | Hirono The Other One Series Figures | Pop Mart | official_urlhttps://www.popmart.com/us/collection/33/hirono |
-| Pucky | Pucky Roly-Poly Kitty Series Vinyl Plush Blind Box | Pop Mart | official_urlhttps://www.popmart.com/us/collection/8/pucky |
-| Disney Blind Box | Disney Mickey Family Cute Together Keychain Series Figures | Pop Mart | official_urlhttps://www.popmart.com/us/collection/16/disney |
-| Tamagotchi | Original Tamagotchi | Bandai | official_urlhttps://tamagotchi-official.com/us/series/original/ |
-| Pokémon Sitting Cuties | Pokémon Sitting Cuties Mini Plush | The Pokémon Company | official_urlhttps://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center |
-| Monopoly Deal | Monopoly Deal Card Game | Hasbro | official_urlhttps://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions |
-| UNO | UNO Card Game | Mattel | official_urlhttps://corporate.mattel.com/brand-portfolio/uno |
-| Play-Doh | Play-Doh Modeling Compound | Hasbro | official_urlhttps://playdoh.hasbro.com/en-us |
-| Pokémon TCG 30th Celebration | Pokémon TCG: 30th Celebration Booster Bundle | The Pokémon Company | official_urlhttps://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle |
-| My Little Pony | My Little Pony Figure | Hasbro | official_urlhttps://mylittlepony.hasbro.com/en-us |
-| Mini BarbieLand | Mini BarbieLand Mini Dolls | Mattel | official_urlhttps://shop.mattel.com/collections/barbie-mini-dolls |
-| Fisher-Price Little People | Little People Playset | Fisher-Price | official_urlhttps://www.fisher-price.com/en-us/shop/brands/little-people |
-| Teenie NeeDoh | Teenie NeeDoh Sensory Toy | Schylling | official_urlhttps://schylling.com/brand/needoh/ |
-| KPop Demon Hunters Cards | KPop Demon Hunters Collectible Trading Cards — Energy Edition Series 2 | KAYOU | official_urlhttps://www.kayouofficial.com/en-US/series/series-41jmupca |
-| KPop Demon Hunters Keychains | Hello Friend Mini Collectible Keychain Figures | Mattel | official_urlhttps://www.netflix.com/tudum/articles/kpop-demon-hunters-2026-holiday-gift-guide |
-| Rubik's Cube | Rubik's Cube 3x3 | Spin Master | official_urlhttps://www.rubiks.com/en-us/products/rubiks-cube-3x3 |
-| NeeDoh Nice Cube | NeeDoh Nice Cube | Schylling | official_urlhttps://schylling.com/product/needoh-nice-cube/ |
-| NeeDoh Nice Cube Swirl | NeeDoh Nice Cube Swirl | Schylling | official_urlhttps://schylling.com/product/needoh-nice-cube-swirl/ |
-| NeeDoh Nice Ice Baby | NeeDoh Nice Ice Baby | Schylling | official_urlhttps://schylling.com/product/needoh-nice-ice-baby/ |
-| Hello Kitty Keychain | Hello Kitty Plush Mascot Keychain | Sanrio | official_urlhttps://www.sanrio.com/collections/keychains |
-| Furby Furblets Saja Boy Demon | Furby Furblets KPop Demon Hunters Saja Boy Demon | Hasbro | official_urlhttps://newsroom.hasbro.com/news-releases/news-release-details/hasbro-unveils-kpop-demon-hunters-toy-line |
-| Ravensburger Puzzle | Ravensburger Jigsaw Puzzle | Ravensburger | official_urlhttps://www.ravensburger.us/en-US/products/jigsaw-puzzles |
-| Squish-a-longs | Squish-a-longs Mini-Squish Collectibles | Jazwares | official_urlhttps://shop.jazwares.com/pages/squishalongs |
-| Funko Bitty Pop! | Bitty Pop! Collectible | Funko | official_urlhttps://funko.com/bitty-pop.html |
-| Nanoblock | nanoblock Building Kit | Kawada | official_urlhttps://www.nanoblock.us/ |
-| Magic: The Gathering | Magic: The Gathering Booster Pack | Wizards of the Coast | official_urlhttps://magic.wizards.com/en/products |
-| Pokemon Trading Card Game | Pokemon TCG Product | Pokemon | official_urlhttps://www.pokemon.com/us/pokemon-tcg |
+| Labubu | THE MONSTERS - Exciting Macaron Vinyl Face Blind Box | Pop Mart | [Страница источника](https://www.popmart.com/us/products/675/the-monsters-exciting-macaron-vinyl-face-blind-box) |
+| Labubu | THE MONSTERS - Have a Seat Vinyl Plush Blind Box | Pop Mart | [Страница источника](https://www.popmart.com/us/products/1372/the-monsters-have-a-seat-vinyl-plush-blind-box) |
+| Labubu | THE MONSTERS Big into Energy Series - Vinyl Plush Pendant Blind Box | Pop Mart | [Страница источника](https://www.popmart.com/us/products/2155/the-monsters-big-into-energy-series-vinyl-plush-pendant-blind-box) |
+| Pop It | Pop It! Fidget Toy | Buffalo Games | [Страница источника](https://buffalogames.com/) |
+| Spinner | Fidget Spinner | Разные производители | [Страница источника](https://en.wikipedia.org/wiki/Fidget_spinner) |
+| Sonny Angel | Sonny Angel Animal Series | Dreams Inc. | [Страница источника](https://www.sonnyangel.com/en/products/) |
+| Smiski | Smiski Living Series | Dreams Inc. | [Страница источника](https://smiski.com/e/products/living/) |
+| REDMI Buds 6 Play | REDMI Buds 6 Play Wireless Earbuds | Xiaomi | [Страница источника](https://www.mi.com/global/product/redmi-buds-6-play/) |
+| Jellycat Bag Charm | Amuseables Peanut Bag Charm | Jellycat | [Страница источника](https://jellycat.com/amuseables-peanut-bag-charm/) |
+| Hot Wheels | Hot Wheels Premium Car Culture | Mattel | [Страница источника](https://shop.mattel.com/collections/hot-wheels-premium) |
+| Matchbox | Matchbox Moving Parts | Mattel | [Страница источника](https://shop.mattel.com/collections/matchbox) |
+| Beyblade X | Beyblade X Starter Pack | Takara Tomy / Hasbro | [Страница источника](https://beyblade.com/) |
+| Коллекционные роботы | Transformers Generations | Hasbro | [Страница источника](https://www.hasbropulse.com/collections/transformers) |
+| Фэнтезийные драконы | Schleich Eldrador Creatures Dragon | Schleich | [Страница источника](https://us.schleich-s.com/collections/eldrador) |
+| Furby Furblets Derpy Tiger | Furby Furblets KPop Demon Hunters Derpy Tiger | Hasbro | [Страница источника](https://newsroom.hasbro.com/news-releases/news-release-details/hasbro-unveils-kpop-demon-hunters-toy-line) |
+| Коллекционные кошки | Schleich Farm World Cat | Schleich | [Страница источника](https://us.schleich-s.com/collections/farm-world) |
+| Коллекционные собаки | Schleich Farm World Dog | Schleich | [Страница источника](https://us.schleich-s.com/collections/farm-world) |
+| Soundcore Select 4 Go | soundcore Select 4 Go Bluetooth Speaker | soundcore (Anker) | [Страница источника](https://www.soundcore.com/eu/products/a31x1-select-4-go-bluetooth-speaker?variant=55770466189699) |
+| Фигурки blind box | SKULLPANDA | Pop Mart | [Страница источника](https://www.popmart.com/us/collection/2/skullpanda) |
+| Фигурки супергероев | Funko Pop! Marvel | Funko | [Страница источника](https://funko.com/) |
+| Gundam | HG 1/144 RX-78-2 Gundam | Bandai | [Страница источника](https://gundam-official.com/) |
+| Динозавры | Schleich Dinosaurs T-Rex | Schleich | [Страница источника](https://us.schleich-s.com/collections/dinosaurs) |
+| Инопланетные фигурки | Funko Pop! Alien | Funko | [Страница источника](https://funko.com/) |
+| Фигурки-грибочки | Enid the Neon Yellow Mushroom | Jazwares | [Страница источника](https://shop.jazwares.com/products/squishmallows-enid-neon-yellow-mushroom) |
+| Logitech Pebble Mouse 2 | Pebble Mouse 2 M350s Wireless Mouse | Logitech | [Страница источника](https://www.logitech.com/en-eu/shop/p/pebble-2-m350s-wireless-mouse.910-007015) |
+| Phomemo D30 | Phomemo D30 Portable Bluetooth Home Label Maker | Phomemo | [Страница источника](https://eu.phomemo.com/products/d30-label-maker) |
+| Xiaomi Smart Band 10 | Xiaomi Smart Band 10 | Xiaomi | [Страница источника](https://www.mi.com/nl/product/xiaomi-smart-band-10/) |
+| Anker Nano Charger | Anker Nano Charger (30W) | Anker | [Страница источника](https://www.anker.com/products/a2147) |
+| Xiaomi 22.5W Power Bank | Xiaomi 22.5W Power Bank 10000mAh | Xiaomi | [Страница источника](https://www.mi.com/es/item/3223700668) |
+| Squishy-пельмени | Dash the Winking White Dumpling | Jazwares | [Страница источника](https://shop.jazwares.com/products/squishmallows-8-inch-dash-winking-white-dumpling) |
+| Гоночные машинки | Hot Wheels Racing Car | Mattel | [Страница источника](https://shop.mattel.com/collections/hot-wheels) |
+| Коллекционные миниатюры | Mini Brands | ZURU | [Страница источника](https://zurutoys.com/en-US/brands/mini-brands) |
+| UGREEN Nexode 30W | UGREEN Nexode 30W USB-C Charger | UGREEN | [Страница источника](https://eu.ugreen.com/collections/gan-chargers) |
+| Dimoo | DIMOO WORLD x DIMOO Series Figures | Pop Mart | [Страница источника](https://www.popmart.com/us/collection/10/dimoo) |
+| Crybaby | CRYBABY x Powerpuff Girls Series Figures | Pop Mart | [Страница источника](https://www.popmart.com/us/collection/12/crybaby) |
+| Hirono | Hirono The Other One Series Figures | Pop Mart | [Страница источника](https://www.popmart.com/us/collection/33/hirono) |
+| Pucky | Pucky Roly-Poly Kitty Series Vinyl Plush Blind Box | Pop Mart | [Страница источника](https://www.popmart.com/us/collection/8/pucky) |
+| Disney Blind Box | Disney Mickey Family Cute Together Keychain Series Figures | Pop Mart | [Страница источника](https://www.popmart.com/us/collection/16/disney) |
+| Tamagotchi | Original Tamagotchi | Bandai | [Страница источника](https://tamagotchi-official.com/us/series/original/) |
+| Pokémon Sitting Cuties | Pokémon Sitting Cuties Mini Plush | The Pokémon Company | [Страница источника](https://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center) |
+| Monopoly Deal | Monopoly Deal Card Game | Hasbro | [Страница источника](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) |
+| UNO | UNO Card Game | Mattel | [Страница источника](https://corporate.mattel.com/brand-portfolio/uno) |
+| Play-Doh | Play-Doh Modeling Compound | Hasbro | [Страница источника](https://playdoh.hasbro.com/en-us) |
+| Pokémon TCG 30th Celebration | Pokémon TCG: 30th Celebration Booster Bundle | The Pokémon Company | [Страница источника](https://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle) |
+| My Little Pony | My Little Pony Figure | Hasbro | [Страница источника](https://mylittlepony.hasbro.com/en-us) |
+| Mini BarbieLand | Mini BarbieLand Mini Dolls | Mattel | [Страница источника](https://shop.mattel.com/collections/barbie-mini-dolls) |
+| Fisher-Price Little People | Little People Community Single Figure Assortment | Fisher-Price | [Страница источника](https://m.service.mattel.com/us/Technical/productDetail?prodno=JRK10&siteid=27) |
+| Teenie NeeDoh | Teenie NeeDoh Sensory Toy | Schylling | [Страница источника](https://schylling.com/brand/needoh/) |
+| KPop Demon Hunters Cards | KPop Demon Hunters Collectible Trading Cards — Energy Edition Series 2 | KAYOU | [Страница источника](https://www.kayouofficial.com/en-US/series/series-41jmupca) |
+| KPop Demon Hunters Keychains | Hello Friend Mini Collectible Keychain Figures | Mattel | [Страница источника](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57) |
+| Rubik's Cube | Rubik's Cube 3x3 | Spin Master | [Страница источника](https://www.rubiks.com/en-us/products/rubiks-cube-3x3) |
+| NeeDoh Nice Cube | NeeDoh Nice Cube | Schylling | [Страница источника](https://schylling.com/product/needoh-nice-cube/) |
+| NeeDoh Nice Cube Swirl | NeeDoh Nice Cube Swirl | Schylling | [Страница источника](https://schylling.com/product/needoh-nice-cube-swirl/) |
+| NeeDoh Nice Ice Baby | NeeDoh Nice Ice Baby | Schylling | [Страница источника](https://schylling.com/product/needoh-nice-ice-baby/) |
+| Hello Kitty Keychain | Hello Kitty Plush Mascot Keychain | Sanrio | [Страница источника](https://www.sanrio.com/collections/keychains) |
+| Furby Furblets Saja Boy Demon | Furby Furblets KPop Demon Hunters Saja Boy Demon | Hasbro | [Страница источника](https://newsroom.hasbro.com/news-releases/news-release-details/hasbro-unveils-kpop-demon-hunters-toy-line) |
+| Clickeez | Clickeez Series 3 Bubble Pops Collectible Fidget Keycap | Goliath | [Страница источника](https://clickeez.net/) |
+| Squish-a-longs | Squish-a-longs Mini-Squish Collectibles | Jazwares | [Страница источника](https://shop.jazwares.com/pages/squishalongs) |
+| Funko Bitty Pop! | Bitty Pop! Collectible | Funko | [Страница источника](https://funko.com/bitty-pop.html) |
+| Nanoblock | nanoblock Building Kit | Kawada | [Страница источника](https://www.nanoblock.us/) |
+| Magic: The Gathering | Magic: The Gathering Booster Pack | Wizards of the Coast | [Страница источника](https://magic.wizards.com/en/products) |
+| Pokemon Trading Card Game | Pokemon TCG Product | Pokemon | [Страница источника](https://www.pokemon.com/us/pokemon-tcg) |
 
 ### Дополнительные первичные источники для новых и трендовых позиций
 
 - **NeeDoh / Schylling:** официальные страницы [Nice Cube](https://schylling.com/product/needoh-nice-cube/), [Nice Cube Swirl](https://schylling.com/product/needoh-nice-cube-swirl/), [Nice Ice Baby](https://schylling.com/product/needoh-nice-ice-baby/) и [линейка NeeDoh](https://schylling.com/brand/needoh/). На страницах производителя указаны свойства и форматы этих небольших сенсорных игрушек.
 - **Furby Furblets KPop Demon Hunters:** [пресс-релиз Hasbro от 27 января 2026 года](https://newsroom.hasbro.com/news-releases/news-release-details/hasbro-unveils-kpop-demon-hunters-toy-line) описывает миниатюрные Furblets Derpy Tiger и Saja Boy Demon, их звуковые эффекты и клипсы для переноски.
-- **KPop Demon Hunters collectible:** [страница KAYOU Energy Edition Series 2](https://www.kayouofficial.com/en-US/series/series-41jmupca) используется для карточек; [страница Mattel Hello Friend Mini Collectible Keychain Figures](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57) — для мини-брелоков. Контекст актуального выпуска также приведён в [материале Netflix Tudum от ноября 2026 года](https://www.netflix.com/tudum/articles/kpop-demon-hunters-2026-holiday-gift-guide).
+- **KPop Demon Hunters collectible:** [страница KAYOU Energy Edition Series 2](https://www.kayouofficial.com/en-US/series/series-41jmupca) используется для карточек; [страница Mattel Hello Friend Mini Collectible Keychain Figures](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57) — для мини-брелоков. Контекст актуального выпуска также приведён в [материале Netflix Tudum от ноября 2026 года](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57).
 - **Pokémon TCG 30th Celebration:** [официальная карточка набора](https://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle) и [официальное объявление Pokémon](https://www.pokemon.com/us/pokemon-news/celebrate-30-years-of-pokemon-with-pokemon-tcg-30th-celebration) используются для описания юбилейного выпуска.
 - **Миниатюрные Squishmallows:** [официальная страница Squish-a-longs от Jazwares](https://shop.jazwares.com/pages/squishalongs) описывает коллекционные фигурки Mini-Squish размером около одного дюйма.
+- **Clickeez / Goliath:** [официальный сайт Clickeez](https://clickeez.net/) описывает карманные коллекционные кейкапы на механических переключателях, которые соединяются друг с другом и носятся как брелоки; третья серия Bubble Pops включает более 70 персонажей.
+- **Fisher-Price Little People:** [карточка Community Single Figure Assortment (JRK10)](https://m.service.mattel.com/us/Technical/productDetail?prodno=JRK10&siteid=27) — отдельные небольшие фигурки вместо крупных игровых наборов.
+- **Phomemo D30:** [страница производителя](https://eu.phomemo.com/products/d30-label-maker) указывает компактный корпус 131,5 × 75 × 29 мм и вес около 153 г.
 - **Компактные коллекционные аксессуары:** [Jellycat Peanut Bag Charm](https://jellycat.com/amuseables-peanut-bag-charm/), [Sanrio Keychains](https://www.sanrio.com/collections/keychains), [Mini BarbieLand](https://shop.mattel.com/collections/barbie-mini-dolls), [Monopoly Deal](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) и [Pokémon Sitting Cuties](https://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center).
 
 ### Компактная электроника
@@ -104,7 +107,7 @@
 - [REDMI Buds 6 Play](https://www.mi.com/global/product/redmi-buds-6-play/) — TWS-наушники.
 - [soundcore Select 4 Go](https://www.soundcore.com/eu/products/a31x1-select-4-go-bluetooth-speaker?variant=55770466189699) — компактная Bluetooth-колонка.
 - [Logitech Pebble Mouse 2 M350s](https://www.logitech.com/en-eu/shop/p/pebble-2-m350s-wireless-mouse.910-007015) — небольшая беспроводная мышь.
-- [Phomemo M02](https://phomemo.com/products/m02-portable-printer/) — карманный термопринтер.
+- [Phomemo D30](https://eu.phomemo.com/products/d30-label-maker) — карманный термопринтер.
 - [Xiaomi Smart Band 10](https://www.mi.com/nl/product/xiaomi-smart-band-10/) — фитнес-браслет.
 - [Anker Nano Charger 30W](https://www.anker.com/products/a2147) — компактное зарядное устройство.
 - [Xiaomi 22.5W Power Bank 10K](https://www.mi.com/es/item/3223700668) — внешний аккумулятор со встроенным кабелем.
