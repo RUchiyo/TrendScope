@@ -10,6 +10,40 @@ from database.db import get_connection, initialize_database
 
 
 class DatabaseMigrationTests(unittest.TestCase):
+    def test_existing_tracked_items_receive_hidden_by_default_user_flag(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_db = Path(temporary_directory) / "legacy-tracked-items.db"
+
+            with patch("database.db.DB_PATH", temporary_db):
+                initialize_database()
+
+                with closing(get_connection()) as connection:
+                    # Имитируем базу до появления признака ручного импорта.
+                    connection.execute(
+                        "ALTER TABLE tracked_items DROP COLUMN is_user_added"
+                    )
+                    connection.execute(
+                        "INSERT INTO tracked_items (name, category) VALUES (?, ?)",
+                        ("Старая тема вне каталога", "Небольшие игрушки и коллекционные товары"),
+                    )
+                    connection.commit()
+
+                initialize_database()
+
+                with closing(get_connection()) as connection:
+                    columns = {
+                        row["name"]
+                        for row in connection.execute("PRAGMA table_info(tracked_items)")
+                    }
+                    row = connection.execute(
+                        "SELECT is_user_added FROM tracked_items WHERE name = ?",
+                        ("Старая тема вне каталога",),
+                    ).fetchone()
+
+                self.assertIn("is_user_added", columns)
+                self.assertEqual(row["is_user_added"], 0)
+
+
     def test_existing_price_rows_receive_default_rub_currency(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "legacy.db"
