@@ -219,14 +219,23 @@ def _ensure_item(connection, item_name, category=None):
 
     connection.execute(
         """
-        INSERT OR IGNORE INTO tracked_items (name, description, category)
-        VALUES (?, ?, ?)
+        INSERT OR IGNORE INTO tracked_items
+            (name, description, category, is_user_added)
+        VALUES (?, ?, ?, 1)
         """,
         (
             item_name,
             f"Товарная тема каталога: {item_name}",
             selected_category,
         ),
+    )
+
+    # Любая тема, пришедшая через ручной импорт, должна отображаться
+    # в каталоге. У уже существующих основных тем этот флаг не мешает
+    # отображению, а старые несвязанные записи остаются скрытыми.
+    connection.execute(
+        "UPDATE tracked_items SET is_user_added = 1 WHERE name = ?",
+        (item_name,),
     )
 
     # При явном указании категории обновляем тему; без неё сохраняем
