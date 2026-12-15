@@ -676,8 +676,35 @@ def get_counts():
     }
 
 
-def get_products():
-    """Получает каталог и актуальные цены, не смешивая валюты."""
+def get_price_currencies():
+    """Возвращает валюты последних наблюдений активных предложений каталога."""
+    placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
+    query = f"""
+        SELECT DISTINCT UPPER(po.currency) AS currency
+        FROM offers o
+        JOIN products p ON p.id = o.product_id
+        JOIN tracked_items ti ON ti.id = p.tracked_item_id
+        JOIN price_observations po
+            ON po.id = (
+                SELECT latest.id
+                FROM price_observations latest
+                WHERE latest.offer_id = o.id
+                ORDER BY latest.observed_at DESC, latest.id DESC
+                LIMIT 1
+            )
+        WHERE ti.name IN ({placeholders})
+            AND o.is_active = 1
+            AND po.currency IS NOT NULL
+        ORDER BY currency
+    """
+    return [
+        row["currency"]
+        for row in fetch_all(query, tuple(CATALOG_ITEM_NAMES))
+    ]
+
+
+def get_products(currency=None):
+    """Получает каталог; цены при необходимости ограничиваются одной валютой."""
     placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
     query = f"""
         SELECT
@@ -722,6 +749,7 @@ def get_products():
                 ORDER BY po.observed_at DESC, po.id DESC
                 LIMIT 1
             )
+            AND (? IS NULL OR UPPER(lp.currency) = ?)
 
         WHERE ti.name IN ({placeholders})
 
@@ -729,7 +757,10 @@ def get_products():
         ORDER BY ti.name, p.name
     """
 
-    return fetch_all(query, tuple(CATALOG_ITEM_NAMES))
+    return fetch_all(
+        query,
+        (currency, currency, *CATALOG_ITEM_NAMES),
+    )
 
 
 def get_offers(product_id):
@@ -1334,10 +1365,11 @@ elif page == "Каталог":
 
     series_options = sorted({p["series"] for p in products if p["series"]})
     category_options = sorted({p["category"] for p in products if p["category"]})
+    available_price_currencies = get_price_currencies()
 
     with st.container(border=True):
         st.markdown("#### Поиск по каталогу")
-        search_col, series_col, category_col = st.columns([2.1, 1, 1.2])
+        search_col, series_col, category_col, currency_col = st.columns([2.1, 1, 1.2, 0.9])
 
         with search_col:
             search = st.text_input(
@@ -1361,10 +1393,23 @@ elif page == "Каталог":
                 key="catalog_category",
             )
 
+        with currency_col:
+            selected_catalog_currency = st.selectbox(
+                "Валюта цены",
+                ["Все валюты"] + available_price_currencies,
+                key="catalog_price_currency",
+                help="Цены в разных валютах не сравниваются и не конвертируются.",
+            )
+
+    catalog_products = get_products(
+        None if selected_catalog_currency == "Все валюты"
+        else selected_catalog_currency
+    )
+
     search_query = search.strip().casefold()
 
     filtered = [
-        p for p in products
+        p for p in catalog_products
         if search_query in (
             (p["item_name"] or "") + " " +
             (p["product_name"] or "") + " " +
@@ -1393,12 +1438,24 @@ elif page == "Каталог":
     if sort_option == "Больше предложений":
         filtered.sort(key=lambda product: product["offers_count"], reverse=True)
     elif sort_option == "Сначала ниже цена":
-        filtered.sort(
-            key=lambda product: (
-                product["min_price"] is None,
-                product["min_price"] or float("inf"),
+        if selected_catalog_currency == "Все валюты":
+            st.warning(
+                "Чтобы сравнивать цены корректно, выберите конкретную валюту "
+                "в фильтре «Валюта цены»."
             )
-        )
+            filtered.sort(
+                key=lambda product: (
+                    product["item_name"].casefold(),
+                    product["product_name"].casefold(),
+                )
+            )
+        else:
+            filtered.sort(
+                key=lambda product: (
+                    product["min_price"] is None,
+                    product["min_price"] if product["min_price"] is not None else float("inf"),
+                )
+            )
     else:
         filtered.sort(
             key=lambda product: (
@@ -1413,7 +1470,13 @@ elif page == "Каталог":
 
     page_size = 9
     page_count = max(1, ceil(len(filtered) / page_size))
-    filter_signature = (search_query, selected_series, selected_category, sort_option)
+    filter_signature = (
+        search_query,
+        selected_series,
+        selected_category,
+        selected_catalog_currency,
+        sort_option,
+    )
 
     if st.session_state.get("catalog_filter_signature") != filter_signature:
         st.session_state["catalog_filter_signature"] = filter_signature
