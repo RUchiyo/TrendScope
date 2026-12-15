@@ -41,6 +41,43 @@ def read_csv_file(csv_path):
     if len(headers) < 2:
         raise ValueError("В CSV нет столбцов с поисковыми запросами.")
 
+    category_row = next(
+        (
+            row for row in rows[:header_index]
+            if row
+            and row[0].strip().lower().startswith(("категория:", "category:"))
+        ),
+        None,
+    )
+    if category_row is None:
+        raise ValueError(
+            "Не найдены метаданные категории Google Trends. "
+            "Экспортируйте файл с категорией «Все категории»."
+        )
+
+    category_value = category_row[0].split(":", 1)[1].strip().casefold()
+    if category_value not in {"все категории", "all categories"}:
+        raise ValueError(
+            "Поддерживается только выгрузка Google Trends с категорией "
+            "«Все категории»."
+        )
+
+    regions = set()
+    for header in headers[1:]:
+        if ":" not in header:
+            raise ValueError(
+                f"В заголовке {header!r} не указан регион. "
+                "Ожидается формат «Название: (Россия)»."
+            )
+        region = header.split(":", 1)[1].strip().strip("()").strip().casefold()
+        regions.add(region)
+
+    if not regions or not regions.issubset({"россия", "russia"}):
+        raise ValueError(
+            "Поддерживается только регион Россия. Проверьте регион "
+            "в заголовках столбцов Google Trends."
+        )
+
     item_names = [
         header.split(":", 1)[0].strip()
         for header in headers[1:]
