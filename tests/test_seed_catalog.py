@@ -10,7 +10,7 @@ from database.seed import (
 
 
 class RealCatalogTests(unittest.TestCase):
-    def test_catalog_contains_sixty_product_models(self):
+    def test_catalog_contains_62_model_cards(self):
         self.assertEqual(len(CATALOG_PRODUCTS), 62)
 
     def test_each_model_has_topic_name_brand_and_official_page(self):
@@ -47,7 +47,7 @@ class RealCatalogTests(unittest.TestCase):
                         "REDMI Buds 6 Play",
                         "Soundcore Select 4 Go",
                         "Logitech Pebble Mouse 2",
-                        "Phomemo M02",
+                        "Phomemo D30",
                         "Xiaomi Smart Band 10",
                         "Anker Nano Charger",
                         "Xiaomi 22.5W Power Bank",
