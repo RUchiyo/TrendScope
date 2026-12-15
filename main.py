@@ -407,7 +407,6 @@ PRODUCT_IMAGE_SLUGS = {
     "Gundam": "gundam",
     "Динозавры": "dinosaurs",
     "Инопланетные фигурки": "aliens",
-    "Фигурки-грибочки": "mushrooms",
     "Гоночные машинки": "racing-cars",
     "Коллекционные миниатюры": "mini-brands",
     "REDMI Buds 6 Play": "earbuds",
