@@ -11,6 +11,7 @@ import csv
 import sqlite3
 from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from database.db import get_connection, initialize_database
 
@@ -29,7 +30,7 @@ PRICE_COLUMNS = (
 
 METADATA_COLUMNS = ("series", "description", "brand", "official_url")
 
-DEFAULT_CATEGORY = "Коллекционные фигурки и игрушки"
+DEFAULT_CATEGORY = "Небольшие игрушки и коллекционные товары"
 
 
 def _cell_text(value):
@@ -160,10 +161,20 @@ def _parse_price_row(line_number, row):
             f"получено «{values['observed_at']}»."
         ) from error
 
-    if not values["source_url"].startswith(("https://", "http://")):
+    parsed_url = urlsplit(values["source_url"])
+    if (
+        parsed_url.scheme not in ("https", "http")
+        or not parsed_url.netloc
+        or not parsed_url.hostname
+    ):
         raise ValueError(
-            f"Строка {line_number}: source_url должна начинаться "
-            "с https:// или http://."
+            f"Строка {line_number}: source_url должна быть полным "
+            "HTTP(S)-адресом с доменным именем."
+        )
+    if parsed_url.hostname.lower() in ("example.com", "www.example.com"):
+        raise ValueError(
+            f"Строка {line_number}: example.com — адрес из шаблона, "
+            "замените его реальной страницей источника."
         )
 
     return {
@@ -362,7 +373,7 @@ def import_catalog(path):
 
                 existing = connection.execute(
                     """
-                    SELECT price
+                    SELECT price, currency
                     FROM price_observations
                     WHERE offer_id = ? AND observed_at = ?
                     """,
@@ -370,10 +381,14 @@ def import_catalog(path):
                 ).fetchone()
 
                 if existing is not None:
-                    if abs(existing["price"] - price_row["price"]) > 0.005:
+                    if (
+                        abs(existing["price"] - price_row["price"]) > 0.005
+                        or existing["currency"] != price_row["currency"]
+                    ):
                         raise ValueError(
                             f"Строка {line_number}: для этого предложения "
-                            f"уже есть другая цена на {price_row['observed_at']}."
+                            f"уже есть другая цена или валюта "
+                            f"на {price_row['observed_at']}."
                         )
                     stats["prices_skipped"] += 1
                     continue
