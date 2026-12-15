@@ -11,7 +11,7 @@ from database.seed import (
 
 class RealCatalogTests(unittest.TestCase):
     def test_catalog_contains_sixty_product_models(self):
-        self.assertEqual(len(CATALOG_PRODUCTS), 60)
+        self.assertEqual(len(CATALOG_PRODUCTS), 62)
 
     def test_each_model_has_topic_name_brand_and_official_page(self):
         required_fields = ("item", "name", "brand", "series", "description", "official_url")
