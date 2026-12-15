@@ -643,30 +643,30 @@ def get_counts():
     queries = {
         "tracked_items": (
             "SELECT COUNT(*) AS total FROM tracked_items "
-            f"WHERE name IN ({placeholders})"
+            f"WHERE (name IN ({placeholders}) OR is_user_added = 1)"
         ),
         "products": (
             "SELECT COUNT(*) AS total FROM products p "
             "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
-            f"WHERE ti.name IN ({placeholders})"
+            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)"
         ),
         "offers": (
             "SELECT COUNT(*) AS total FROM offers o "
             "JOIN products p ON p.id = o.product_id "
             "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
-            f"WHERE ti.name IN ({placeholders}) AND o.is_active = 1"
+            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1) AND o.is_active = 1"
         ),
         "price_observations": (
             "SELECT COUNT(*) AS total FROM price_observations po "
             "JOIN offers o ON o.id = po.offer_id "
             "JOIN products p ON p.id = o.product_id "
             "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
-            f"WHERE ti.name IN ({placeholders})"
+            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)"
         ),
         "popularity_observations": (
             "SELECT COUNT(*) AS total FROM popularity_observations po "
             "JOIN tracked_items ti ON ti.id = po.tracked_item_id "
-            f"WHERE ti.name IN ({placeholders})"
+            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)"
         ),
     }
 
@@ -692,7 +692,7 @@ def get_price_currencies():
                 ORDER BY latest.observed_at DESC, latest.id DESC
                 LIMIT 1
             )
-        WHERE ti.name IN ({placeholders})
+        WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)
             AND o.is_active = 1
             AND po.currency IS NOT NULL
         ORDER BY currency
@@ -751,7 +751,7 @@ def get_products(currency=None):
             )
             AND (? IS NULL OR UPPER(lp.currency) = ?)
 
-        WHERE ti.name IN ({placeholders})
+        WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)
 
         GROUP BY p.id
         ORDER BY ti.name, p.name
