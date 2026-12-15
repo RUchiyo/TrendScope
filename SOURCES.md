@@ -56,7 +56,7 @@
 | Xiaomi Smart Band 10 | Xiaomi Smart Band 10 | Xiaomi | [Страница источника](https://www.mi.com/nl/product/xiaomi-smart-band-10/) |
 | Anker Nano Charger | Anker Nano Charger (30W) | Anker | [Страница источника](https://www.anker.com/products/a2147) |
 | Xiaomi 22.5W Power Bank | Xiaomi 22.5W Power Bank 10000mAh | Xiaomi | [Страница источника](https://www.mi.com/es/item/3223700668) |
-| Squishy-пельмени | Dash the Winking White Dumpling | Jazwares | [Страница источника](https://shop.jazwares.com/products/squishmallows-8-inch-dash-winking-white-dumpling) |
+| Squishmallows Clips | 3.5-Inch Pookems the Blue Yeti Clip | Jazwares | [Страница источника](https://shop.jazwares.com/products/squishmallows-pookems-the-blue-yeti-clip) |
 | Гоночные машинки | Hot Wheels Racing Car | Mattel | [Страница источника](https://shop.mattel.com/collections/hot-wheels) |
 | Коллекционные миниатюры | Mini Brands | ZURU | [Страница источника](https://zurutoys.com/en-US/brands/mini-brands) |
 | UGREEN Nexode 30W | UGREEN Nexode 30W USB-C Charger | UGREEN | [Страница источника](https://eu.ugreen.com/collections/gan-chargers) |
@@ -100,6 +100,7 @@
 - **Clickeez / Goliath:** [официальный сайт Clickeez](https://clickeez.net/) описывает карманные коллекционные кейкапы на механических переключателях, которые соединяются друг с другом и носятся как брелоки; третья серия Bubble Pops включает более 70 персонажей.
 - **Fisher-Price Little People:** [карточка Community Single Figure Assortment (JRK10)](https://m.service.mattel.com/us/Technical/productDetail?prodno=JRK10&siteid=27) — отдельные небольшие фигурки вместо крупных игровых наборов.
 - **Phomemo D30:** [страница производителя](https://eu.phomemo.com/products/d30-label-maker) указывает компактный корпус 131,5 × 75 × 29 мм и вес около 153 г.
+- **Squishmallows Clips:** [страница Pookems the Blue Yeti Clip](https://shop.jazwares.com/products/squishmallows-pookems-the-blue-yeti-clip) подтверждает формат плюшевой подвески размером 3,5 дюйма.
 - **Компактные коллекционные аксессуары:** [Jellycat Peanut Bag Charm](https://jellycat.com/amuseables-peanut-bag-charm/), [Sanrio Keychains](https://www.sanrio.com/collections/keychains), [Mini BarbieLand](https://shop.mattel.com/collections/barbie-mini-dolls), [Monopoly Deal](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) и [Pokémon Sitting Cuties](https://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center).
 
 ### Компактная электроника
