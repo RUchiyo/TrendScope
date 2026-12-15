@@ -55,6 +55,7 @@ def price_row(price, observed_at, seller="Магазин А", variant="Крас�
         "https://shop.test/offer-1",
         "Тестовый бренд",
         "https://brand.test/official",
+        "",
     ]
 
 
