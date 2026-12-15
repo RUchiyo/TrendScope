@@ -435,6 +435,14 @@ PRODUCT_IMAGE_SLUGS = {
     "KPop Demon Hunters Cards": "trading-cards",
     "KPop Demon Hunters Keychains": "blind-box",
     "Pokémon TCG 30th Celebration": "trading-cards",
+    "Jellycat Bag Charm": "jellycat",
+    "Furby Furblets Derpy Tiger": "blind-box",
+    "Pokémon Sitting Cuties": "mini-brands",
+    "Monopoly Deal": "uno",
+    "Mini BarbieLand": "mini-brands",
+    "Hello Kitty Keychain": "blind-box",
+    "Furby Furblets Saja Boy Demon": "blind-box",
+    "Squish-a-longs": "mini-brands",
 }
 
 
