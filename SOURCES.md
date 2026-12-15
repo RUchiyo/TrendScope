@@ -103,14 +103,14 @@
 - **Fisher-Price Little People:** [карточка Community Single Figure Assortment (JRK10)](https://m.service.mattel.com/us/Technical/productDetail?prodno=JRK10&siteid=27) — отдельные небольшие фигурки вместо крупных игровых наборов.
 - **Phomemo D30:** [страница производителя](https://eu.phomemo.com/products/d30-label-maker) указывает компактный корпус 131,5 × 75 × 29 мм и вес около 153 г.
 - **Squishmallows Clips:** [страница Pookems the Blue Yeti Clip](https://shop.jazwares.com/products/squishmallows-pookems-the-blue-yeti-clip) подтверждает формат плюшевой подвески размером 3,5 дюйма.
-- **Компактные коллекционные аксессуары:** [Jellycat Peanut Bag Charm](https://zurutoys.com/en-US/products/fuggler-mini-fuggmutts-5-inch-keyring-157134), [Sanrio Keychains](https://www.sanrio.com/collections/keychains), [Mini BarbieLand](https://shop.mattel.com/collections/barbie-mini-dolls), [Monopoly Deal](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) и [Pokémon Sitting Cuties](https://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center).
+- **Компактные коллекционные аксессуары:** [Fuggler Mini Fuggmutts 5-Inch Keyring](https://zurutoys.com/en-US/products/fuggler-mini-fuggmutts-5-inch-keyring-157134), [Sanrio Keychains](https://www.sanrio.com/collections/keychains), [Mini BarbieLand](https://shop.mattel.com/collections/barbie-mini-dolls), [Monopoly Deal](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) и [Pokémon Sitting Cuties](https://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center).
 
 ### Компактная электроника
 
 - [REDMI Buds 6 Play](https://www.mi.com/global/product/redmi-buds-6-play/) — TWS-наушники.
 - [soundcore Select 4 Go](https://www.soundcore.com/eu/products/a31x1-select-4-go-bluetooth-speaker?variant=55770466189699) — компактная Bluetooth-колонка.
 - [Logitech Pebble Mouse 2 M350s](https://www.logitech.com/en-eu/shop/p/pebble-2-m350s-wireless-mouse.910-007015) — небольшая беспроводная мышь.
-- [Phomemo D30](https://eu.phomemo.com/products/d30-label-maker) — карманный термопринтер.
+- [Phomemo D30](https://eu.phomemo.com/products/d30-label-maker) — компактный Bluetooth-принтер этикеток.
 - [Xiaomi Smart Band 10](https://www.mi.com/nl/product/xiaomi-smart-band-10/) — фитнес-браслет.
 - [Anker Nano Charger 30W](https://www.anker.com/products/a2147) — компактное зарядное устройство.
 - [Xiaomi 22.5W Power Bank 10K](https://www.mi.com/es/item/3223700668) — внешний аккумулятор со встроенным кабелем.
