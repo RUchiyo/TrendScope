@@ -5,6 +5,7 @@ from database.seed import (
     TREND_PROFILES,
     TREND_WEEKS,
     _synthetic_interest_value,
+    COMPACT_ELECTRONICS_ITEMS,
 )
 
 
@@ -32,6 +33,52 @@ class RealCatalogTests(unittest.TestCase):
 
         self.assertEqual(len(topic_names), 60)
         self.assertEqual(topic_names, set(TREND_PROFILES))
+
+    def test_compact_electronics_are_limited_to_eight_small_devices(self):
+        self.assertEqual(len(COMPACT_ELECTRONICS_ITEMS), 8)
+        catalogue_items = {product["item"] for product in CATALOG_PRODUCTS}
+        self.assertTrue(COMPACT_ELECTRONICS_ITEMS.issubset(catalogue_items))
+
+        for product in CATALOG_PRODUCTS:
+            if product["item"] in COMPACT_ELECTRONICS_ITEMS:
+                self.assertIn(
+                    product["item"],
+                    {
+                        "REDMI Buds 6 Play",
+                        "Soundcore Select 4 Go",
+                        "Logitech Pebble Mouse 2",
+                        "Phomemo M02",
+                        "Xiaomi Smart Band 10",
+                        "Anker Nano Charger",
+                        "Anker Nano Power Bank",
+                        "UGREEN Nexode 30W",
+                    },
+                )
+
+    def test_new_demo_profiles_have_distinct_shapes(self):
+        # Для одинакового базового уровня всплеск, рост, comeback и steady
+        # должны отличаться, а не попадать в одну ветку генератора.
+        spike = [
+            _synthetic_interest_value(w, "spike", 120, 45, 3, 0.2)
+            for w in range(TREND_WEEKS)
+        ]
+        rise = [
+            _synthetic_interest_value(w, "rise", 120, 45, 3, 0.2)
+            for w in range(TREND_WEEKS)
+        ]
+        comeback = [
+            _synthetic_interest_value(w, "comeback", 180, 45, 3, 0.2)
+            for w in range(TREND_WEEKS)
+        ]
+        steady = [
+            _synthetic_interest_value(w, "steady", 120, 45, 3, 0.2)
+            for w in range(TREND_WEEKS)
+        ]
+
+        self.assertGreater(max(spike), spike[0] + 20)
+        self.assertGreater(rise[-1], rise[0] + 20)
+        self.assertGreater(comeback[-1], comeback[0] + 15)
+        self.assertLess(max(steady) - min(steady), 15)
 
     def test_all_generated_values_stay_on_zero_to_one_hundred_scale(self):
         for index, (item_name, profile_data) in enumerate(TREND_PROFILES.items()):
