@@ -7,8 +7,13 @@ import plotly.express as px
 import streamlit as st
 
 from database.db import get_connection
+from database.bootstrap import ensure_database_ready
+from database.seed import CATALOG_PRODUCTS
 
-from analytics import calculate_price_statistics
+from analytics import (
+    calculate_price_statistics,
+    format_price as format_currency_price,
+)
 from popularity import (
     DEFAULT_RECENT_PERIODS,
     calculate_popularity_summary,
@@ -23,6 +28,19 @@ st.set_page_config(
     page_icon="📊",
     layout="wide",
 )
+
+# При первом запуске создаём SQLite, каталог и стартовые проверенные цены.
+try:
+    BOOTSTRAP_STATUS = ensure_database_ready()
+except Exception as error:
+    st.error(f"Не удалось подготовить базу данных TrendScope: {error}")
+    st.info(
+        "Проверьте доступ на запись к папке data и корректность файлов "
+        "каталога и стартового импорта цен."
+    )
+    st.stop()
+
+CATALOG_ITEM_NAMES = sorted({product["item"] for product in CATALOG_PRODUCTS})
 
 # Единая тёмная тема графиков Plotly.
 px.defaults.template = "plotly_dark"
@@ -402,6 +420,21 @@ PRODUCT_IMAGE_SLUGS = {
     "Squishy-пельмени": "squishy-dumplings",
     "Гоночные машинки": "racing-cars",
     "Коллекционные миниатюры": "mini-brands",
+    "REDMI Buds 6 Play": "earbuds",
+    "Soundcore Select 4 Go": "speaker",
+    "Logitech Pebble Mouse 2": "mouse",
+    "Phomemo M02": "mini-printer",
+    "Xiaomi Smart Band 10": "smart-band",
+    "Anker Nano Charger": "charger",
+    "Anker Nano Power Bank": "power-bank",
+    "UGREEN Nexode 30W": "charger",
+    "NeeDoh Nice Cube": "squishy-dumplings",
+    "NeeDoh Nice Cube Swirl": "squishy-dumplings",
+    "NeeDoh Nice Ice Baby": "squishy-dumplings",
+    "Teenie NeeDoh": "squishy-dumplings",
+    "KPop Demon Hunters Cards": "trading-cards",
+    "KPop Demon Hunters Keychains": "blind-box",
+    "Pokémon TCG 30th Celebration": "trading-cards",
 }
 
 
@@ -513,42 +546,60 @@ def chart_reset_button(reset_state_key, button_key):
 
 
 def render_price_history(history, chart_key_prefix):
-    """Строит единый график истории цен с управлением масштабом."""
+    """Показывает отдельный график для каждой валюты без пересчёта курсов."""
     price_df = pd.DataFrame(history)
+    if price_df.empty:
+        st.info("История цен пока отсутствует.")
+        return
 
-    price_fig = px.line(
-        price_df,
-        x="observed_at",
-        y="price",
-        color="seller",
-        line_group="offer_id",
-        markers=True,
-        hover_data=["variant", "seller"],
-        labels={
-            "observed_at": "Дата наблюдения",
-            "price": "Цена, ₽",
-            "seller": "Продавец",
-            "variant": "Вариант",
-        },
-        title="Изменение наблюдаемых цен",
-    )
-    style_time_series_chart(price_fig)
-    price_fig.update_layout(
-        legend_title_text="Продавец",
-        dragmode="pan",
-        height=390,
-    )
+    if "currency" not in price_df.columns:
+        price_df["currency"] = "RUB"
+    price_df["currency"] = price_df["currency"].fillna("RUB").astype(str).str.upper()
 
-    reset_count = chart_reset_button(
-        f"{chart_key_prefix}_reset",
-        f"{chart_key_prefix}_reset_button",
-    )
-    st.plotly_chart(
-        price_fig,
-        width="stretch",
-        key=f"{chart_key_prefix}_{reset_count}",
-        config=PLOTLY_CONFIG,
-    )
+    currencies = sorted(price_df["currency"].unique())
+    if len(currencies) > 1:
+        st.info(
+            "В истории есть несколько валют. Они показаны на отдельных "
+            "графиках и не складываются в общий ценовой ряд."
+        )
+
+    for currency in currencies:
+        currency_df = price_df[price_df["currency"] == currency].copy()
+        price_fig = px.line(
+            currency_df,
+            x="observed_at",
+            y="price",
+            color="seller",
+            line_group="offer_id",
+            markers=True,
+            hover_data=["variant", "seller"],
+            labels={
+                "observed_at": "Дата наблюдения",
+                "price": f"Цена ({currency})",
+                "seller": "Продавец",
+                "variant": "Вариант",
+            },
+            title=f"Изменение наблюдаемых цен — {currency}",
+        )
+        style_time_series_chart(price_fig)
+        price_fig.update_layout(
+            legend_title_text="Продавец",
+            dragmode="pan",
+            height=390,
+        )
+
+        safe_currency = "".join(ch for ch in currency if ch.isalnum())
+        reset_count = chart_reset_button(
+            f"{chart_key_prefix}_{safe_currency}_reset",
+            f"{chart_key_prefix}_{safe_currency}_reset_button",
+        )
+        st.plotly_chart(
+            price_fig,
+            width="stretch",
+            key=f"{chart_key_prefix}_{safe_currency}_{reset_count}",
+            config=PLOTLY_CONFIG,
+        )
+
     st.caption(
         "Линия показывает цену каждого предложения во времени. "
         "Перемещение — перетаскивание левой кнопкой мыши; масштаб — "
@@ -570,28 +621,50 @@ def fetch_all(query, params=()):
 
 
 def get_counts():
-    """Получает основные показатели базы."""
-    tables = [
-        "tracked_items",
-        "products",
-        "offers",
-        "price_observations",
-        "popularity_observations",
-    ]
+    """Получает показатели только по темам актуального каталога."""
+    placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
+    params = tuple(CATALOG_ITEM_NAMES)
 
-    result = {}
+    queries = {
+        "tracked_items": (
+            "SELECT COUNT(*) AS total FROM tracked_items "
+            f"WHERE name IN ({placeholders})"
+        ),
+        "products": (
+            "SELECT COUNT(*) AS total FROM products p "
+            "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
+            f"WHERE ti.name IN ({placeholders})"
+        ),
+        "offers": (
+            "SELECT COUNT(*) AS total FROM offers o "
+            "JOIN products p ON p.id = o.product_id "
+            "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
+            f"WHERE ti.name IN ({placeholders}) AND o.is_active = 1"
+        ),
+        "price_observations": (
+            "SELECT COUNT(*) AS total FROM price_observations po "
+            "JOIN offers o ON o.id = po.offer_id "
+            "JOIN products p ON p.id = o.product_id "
+            "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
+            f"WHERE ti.name IN ({placeholders})"
+        ),
+        "popularity_observations": (
+            "SELECT COUNT(*) AS total FROM popularity_observations po "
+            "JOIN tracked_items ti ON ti.id = po.tracked_item_id "
+            f"WHERE ti.name IN ({placeholders})"
+        ),
+    }
 
-    for table in tables:
-        rows = fetch_all(f"SELECT COUNT(*) AS total FROM {table}")
-        result[table] = rows[0]["total"]
-
-    return result
+    return {
+        name: fetch_all(query, params)[0]["total"]
+        for name, query in queries.items()
+    }
 
 
 def get_products():
-    """Получает каталог и актуальные цены предложений."""
-
-    query = """
+    """Получает каталог и актуальные цены, не смешивая валюты."""
+    placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
+    query = f"""
         SELECT
             ti.name AS item_name,
             ti.category,
@@ -603,9 +676,19 @@ def get_products():
             p.official_url,
 
             COUNT(DISTINCT o.id) AS offers_count,
-
-            MIN(lp.price) AS min_price,
-            MAX(lp.price) AS max_price
+            COUNT(DISTINCT lp.currency) AS price_currency_count,
+            CASE
+                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MIN(lp.price)
+                ELSE NULL
+            END AS min_price,
+            CASE
+                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MAX(lp.price)
+                ELSE NULL
+            END AS max_price,
+            CASE
+                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MAX(lp.currency)
+                ELSE NULL
+            END AS price_currency
 
         FROM products p
 
@@ -625,11 +708,13 @@ def get_products():
                 LIMIT 1
             )
 
+        WHERE ti.name IN ({placeholders})
+
         GROUP BY p.id
         ORDER BY ti.name, p.name
     """
 
-    return fetch_all(query)
+    return fetch_all(query, tuple(CATALOG_ITEM_NAMES))
 
 
 def get_offers(product_id):
@@ -642,6 +727,7 @@ def get_offers(product_id):
             o.variant,
             s.name AS source_name,
             lp.price AS current_price,
+            lp.currency AS currency,
             lp.observed_at AS price_date
 
         FROM offers o
@@ -675,6 +761,7 @@ def get_price_history(product_id):
             po.id,
             po.offer_id,
             po.price,
+            po.currency,
             po.observed_at,
             o.seller,
             o.variant
@@ -692,15 +779,12 @@ def get_price_history(product_id):
     return fetch_all(query, (product_id,))
 
 
-def format_price(value):
-    if value is None:
-        return "—"
-
-    return f"{value:,.0f} ₽".replace(",", " ")
+def format_price(value, currency="RUB"):
+    return format_currency_price(value, currency)
 
 
 def show_product_details(product):
-    """Показывает предложения продавцов и историю цен."""
+    """Показывает предложения, валюты и историю цен выбранной модели."""
 
     image_path = get_product_image(product["item_name"])
     image_col, info_col = st.columns([1, 3])
@@ -710,7 +794,7 @@ def show_product_details(product):
             render_product_image(product["item_name"])
             st.caption("Иллюстрация товара")
         else:
-            st.caption("Изображение пока не добавлено")
+            st.caption("Иллюстрация пока не добавлена")
 
     with info_col:
         st.subheader(product["product_name"])
@@ -728,21 +812,14 @@ def show_product_details(product):
             st.caption("Ссылка на официальную страницу пока не добавлена.")
 
     offers = get_offers(product["product_id"])
-
     st.markdown("#### Предложения продавцов")
 
     if offers:
         offer_rows = []
-
         for offer in offers:
             current_price = offer["current_price"]
-
             try:
-                numeric_price = (
-                    float(current_price)
-                    if current_price is not None
-                    else None
-                )
+                numeric_price = float(current_price) if current_price is not None else None
             except (TypeError, ValueError):
                 numeric_price = None
 
@@ -751,15 +828,42 @@ def show_product_details(product):
                 "Вариант": offer["variant"] or "Не указан",
                 "Источник": offer["source_name"] or "Не указан",
                 "Цена": current_price,
+                "Валюта": (offer["currency"] or "RUB").upper() if numeric_price is not None else None,
                 "Числовая цена": numeric_price,
                 "Дата наблюдения": offer["price_date"] or "Нет данных",
             })
 
-        # Фильтр по варианту товара
-        variants = sorted({
-            row["Вариант"] for row in offer_rows
+        currencies = sorted({
+            row["Валюта"] for row in offer_rows
+            if row["Числовая цена"] is not None
         })
+        selected_currency = None
+        if currencies:
+            if len(currencies) > 1:
+                selected_currency = st.selectbox(
+                    "Валюта цены",
+                    options=currencies,
+                    key=f"currency_{product['product_id']}",
+                    help="Цены в разных валютах не конвертируются и не сравниваются между собой.",
+                )
+                st.caption(
+                    "Для корректного сравнения выбрана одна валюта. "
+                    "Курсовая конвертация не выполняется."
+                )
+            else:
+                selected_currency = currencies[0]
+                st.caption(f"Валюта наблюдаемых цен: {selected_currency}")
 
+        visible_offers = [
+            row for row in offer_rows
+            if (
+                selected_currency is None
+                or row["Числовая цена"] is None
+                or row["Валюта"] == selected_currency
+            )
+        ]
+
+        variants = sorted({row["Вариант"] for row in visible_offers})
         col1, col2 = st.columns(2)
 
         with col1:
@@ -772,40 +876,31 @@ def show_product_details(product):
         with col2:
             sort_option = st.selectbox(
                 "Сортировка по цене",
-                [
-                    "Без сортировки",
-                    "Сначала дешёвые",
-                    "Сначала дорогие",
-                ],
+                ["Без сортировки", "Сначала дешёвые", "Сначала дорогие"],
                 key=f"sort_{product['product_id']}",
             )
 
-        # Фильтр по диапазону цен
         prices = [
-            row["Числовая цена"]
-            for row in offer_rows
+            row["Числовая цена"] for row in visible_offers
             if row["Числовая цена"] is not None
         ]
-
         price_range = None
 
         if prices and min(prices) < max(prices):
-            min_price = int(min(prices))
-            max_price = int(max(prices))
-
+            min_price = float(min(prices))
+            max_price = float(max(prices))
+            has_fraction = any(abs(value - round(value)) > 0.000001 for value in prices)
             price_range = st.slider(
-                "Диапазон цены, ₽",
+                f"Диапазон цены ({selected_currency})" if selected_currency else "Диапазон цены",
                 min_value=min_price,
                 max_value=max_price,
                 value=(min_price, max_price),
-                step=1,
-                key=f"price_{product['product_id']}",
+                step=0.01 if has_fraction else 1.0,
+                key=f"price_{product['product_id']}_{selected_currency or 'all'}",
             )
 
-        # Применение фильтров
         filtered_offers = []
-
-        for row in offer_rows:
+        for row in visible_offers:
             if (
                 selected_variant != "Все варианты"
                 and row["Вариант"] != selected_variant
@@ -813,30 +908,24 @@ def show_product_details(product):
                 continue
 
             price = row["Числовая цена"]
-
             if price_range is not None:
-                if price is None:
-                    continue
-
-                if not (price_range[0] <= price <= price_range[1]):
+                if price is None or not price_range[0] <= price <= price_range[1]:
                     continue
 
             filtered_offers.append(row)
 
-        # Сортировка
         if sort_option == "Сначала дешёвые":
             filtered_offers.sort(
                 key=lambda row: (
                     row["Числовая цена"] is None,
-                    row["Числовая цена"] or 0,
+                    row["Числовая цена"] if row["Числовая цена"] is not None else 0,
                 )
             )
-
         elif sort_option == "Сначала дорогие":
             filtered_offers.sort(
                 key=lambda row: (
                     row["Числовая цена"] is None,
-                    -(row["Числовая цена"] or 0),
+                    -(row["Числовая цена"] if row["Числовая цена"] is not None else 0),
                 )
             )
 
@@ -845,17 +934,17 @@ def show_product_details(product):
             f"из {len(offer_rows)}"
         )
 
-        # Отображение таблицы
-        display_rows = []
-
-        for row in filtered_offers:
-            display_rows.append({
+        display_rows = [
+            {
                 "Продавец": row["Продавец"],
                 "Вариант": row["Вариант"],
                 "Источник": row["Источник"],
-                "Последняя цена": format_price(row["Цена"]),
+                "Последняя цена": format_price(row["Цена"], row["Валюта"] or "RUB"),
+                "Валюта": row["Валюта"] or "—",
                 "Дата наблюдения": row["Дата наблюдения"],
-            })
+            }
+            for row in filtered_offers
+        ]
 
         if display_rows:
             st.dataframe(
@@ -865,24 +954,17 @@ def show_product_details(product):
             )
         else:
             st.info("По выбранным фильтрам предложений нет.")
-
     else:
         st.info(
             "Для этой модели пока нет наблюдений цен. "
-            "Заполните data/imports/catalog_template.xlsx и выполните "
-            "`python -m collectors.catalog_prices`."
+            "Заполните каталог предложений по шаблону и выполните "
+            "python -m collectors.catalog_prices путь_к_файлу."
         )
 
-    # Загружаем историю цен
     history = get_price_history(product["product_id"])
-
     st.markdown("#### История цен")
-
     if history:
-        render_price_history(
-            history,
-            f"product_price_chart_{product['product_id']}",
-        )
+        render_price_history(history, f"product_price_chart_{product['product_id']}")
     else:
         st.info("История цен пока отсутствует.")
 
@@ -934,10 +1016,10 @@ try:
     products = get_products()
 
 except sqlite3.Error as error:
-    st.error(f"Ошибка при работе с базой данных: {error}")
+    st.error(f"Ошибка при чтении базы данных: {error}")
     st.info(
-        "Создайте таблицы и каталог командой "
-        "`python -m database.seed`, затем обновите страницу."
+        "Перезапустите приложение и проверьте наличие свободного места "
+        "и права на запись в папку data."
     )
     st.stop()
 
@@ -950,8 +1032,9 @@ if page == "Обзор":
             <div class="hero-label">TrendScope · обзор проекта</div>
             <h1>Интерес к товарам<br>и состояние рыночных предложений</h1>
             <p>
-                TrendScope объединяет каталог коллекционных товаров,
-                анализ наблюдаемого поискового интереса и сравнение ценовых предложений.
+                TrendScope объединяет небольшие игрушки, коллекционные товары,
+                компактную электронику, анализ поискового интереса
+                и сравнение зафиксированных ценовых предложений.
                 Источники и демонстрационные данные показаны раздельно.
             </p>
             <div class="hero-tags">
@@ -1065,10 +1148,10 @@ if page == "Обзор":
     )
 
     st.caption(
-        "Каталог содержит реальные модели и ссылки на официальные страницы. "
-        "Ценовые наблюдения добавляются вручную с датой, валютой и ссылкой "
-        "на площадку; в текущей сборке внесены только проверенные открытые "
-        "предложения из официальных источников."
+        "Каталог содержит реальные модели и ссылки на страницы производителей. "
+        "В стартовую базу добавлены шесть проверенных ценовых наблюдений "
+        "из официальных магазинов США в USD; это небольшой пример, а не срез рынка. "
+        "Другие цены добавляются вручную с датой, валютой и ссылкой на источник."
     )
 
     st.divider()
@@ -1206,10 +1289,14 @@ if page == "Обзор":
                 "Серия": product["series"] or "Не указана",
                 "Предложений": product["offers_count"],
                 "Диапазон цены": (
-                    f'{format_price(product["min_price"])} — '
-                    f'{format_price(product["max_price"])}'
+                    f'{format_price(product["min_price"], product["price_currency"])} — '
+                    f'{format_price(product["max_price"], product["price_currency"])}'
                     if product["min_price"] is not None
-                    else "Нет данных"
+                    else (
+                        "Несколько валют"
+                        if product["price_currency_count"] > 1
+                        else "Нет данных"
+                    )
                 ),
             })
 
@@ -1226,19 +1313,16 @@ elif page == "Каталог":
     st.markdown('<div class="page-eyebrow">ПОИСК / МОДЕЛИ / ПРЕДЛОЖЕНИЯ</div>', unsafe_allow_html=True)
     st.title("Каталог товаров")
     st.caption(
-        "Введите название или выберите серию. Откройте карточку товара, "
-        "чтобы посмотреть официальный источник и сравнить предложения."
+        "Ищите небольшие игрушки, коллекционные товары и компактную электронику. "
+        "Откройте карточку, чтобы посмотреть источник и сравнить предложения."
     )
 
-    series_options = sorted({
-        p["series"]
-        for p in products
-        if p["series"]
-    })
+    series_options = sorted({p["series"] for p in products if p["series"]})
+    category_options = sorted({p["category"] for p in products if p["category"]})
 
     with st.container(border=True):
         st.markdown("#### Поиск по каталогу")
-        search_col, series_col = st.columns([2.4, 1])
+        search_col, series_col, category_col = st.columns([2.1, 1, 1.2])
 
         with search_col:
             search = st.text_input(
@@ -1255,6 +1339,13 @@ elif page == "Каталог":
                 key="catalog_series",
             )
 
+        with category_col:
+            selected_category = st.selectbox(
+                "Категория",
+                ["Все категории"] + category_options,
+                key="catalog_category",
+            )
+
     search_query = search.strip().casefold()
 
     filtered = [
@@ -1267,6 +1358,10 @@ elif page == "Каталог":
         and (
             selected_series == "Все серии"
             or p["series"] == selected_series
+        )
+        and (
+            selected_category == "Все категории"
+            or p["category"] == selected_category
         )
     ]
 
@@ -1303,7 +1398,7 @@ elif page == "Каталог":
 
     page_size = 9
     page_count = max(1, ceil(len(filtered) / page_size))
-    filter_signature = (search_query, selected_series, sort_option)
+    filter_signature = (search_query, selected_series, selected_category, sort_option)
 
     if st.session_state.get("catalog_filter_signature") != filter_signature:
         st.session_state["catalog_filter_signature"] = filter_signature
@@ -1370,9 +1465,11 @@ elif page == "Каталог":
 
                         if product["min_price"] is not None:
                             st.caption(
-                                f"Цена: {format_price(product['min_price'])} — "
-                                f"{format_price(product['max_price'])}"
+                                f"Цена: {format_price(product['min_price'], product['price_currency'])} — "
+                                f"{format_price(product['max_price'], product['price_currency'])}"
                             )
+                        elif product["price_currency_count"] > 1:
+                            st.caption("Есть цены в нескольких валютах")
                         else:
                             st.caption("Пока нет ценовых наблюдений")
 
@@ -1433,32 +1530,62 @@ elif page == "Аналитика":
         )
 
         offers = get_offers(selected_id)
-        current_prices = [
-            offer["current_price"]
-            for offer in offers
+        priced_offers = [
+            offer for offer in offers
             if offer["current_price"] is not None
         ]
+        currencies = sorted({
+            (offer["currency"] or "RUB").upper()
+            for offer in priced_offers
+        })
 
         st.subheader("Статистика последних наблюдений цен")
-        price_stats = calculate_price_statistics(current_prices)
+        if currencies:
+            if len(currencies) > 1:
+                selected_price_currency = st.selectbox(
+                    "Валюта для расчёта",
+                    options=currencies,
+                    key=f"analytics_currency_{selected_id}",
+                    help="Статистика рассчитывается отдельно для каждой валюты. Конвертация не производится.",
+                )
+                st.caption(
+                    "В базе есть цены в нескольких валютах. "
+                    "Показатели ниже рассчитаны только для выбранной валюты."
+                )
+            else:
+                selected_price_currency = currencies[0]
+                st.caption(f"Валюта наблюдаемых цен: {selected_price_currency}")
+
+            current_prices = [
+                offer["current_price"]
+                for offer in priced_offers
+                if (offer["currency"] or "RUB").upper() == selected_price_currency
+            ]
+            price_stats = calculate_price_statistics(current_prices)
+        else:
+            selected_price_currency = "RUB"
+            price_stats = None
 
         if price_stats:
             col1, col2, col3 = st.columns(3)
-            col1.metric("Средняя цена", format_price(price_stats["mean"]))
-            col2.metric("Медианная цена", format_price(price_stats["median"]))
-            col3.metric("Минимальная цена", format_price(price_stats["min"]))
+            col1.metric("Средняя цена", format_price(price_stats["mean"], selected_price_currency))
+            col2.metric("Медианная цена", format_price(price_stats["median"], selected_price_currency))
+            col3.metric("Минимальная цена", format_price(price_stats["min"], selected_price_currency))
 
             col4, col5, col6 = st.columns(3)
-            col4.metric("Максимальная цена", format_price(price_stats["max"]))
+            col4.metric("Максимальная цена", format_price(price_stats["max"], selected_price_currency))
             col5.metric(
                 "Дисперсия",
                 f'{price_stats["variance"]:,.2f}'.replace(",", " "),
             )
-            col6.metric("Стандартное отклонение", format_price(price_stats["std_dev"]))
+            col6.metric(
+                "Стандартное отклонение",
+                format_price(price_stats["std_dev"], selected_price_currency),
+            )
 
             st.caption(
                 f'Статистика рассчитана по {price_stats["count"]} последним '
-                "ценам активных предложений."
+                f'ценам активных предложений в {selected_price_currency}.'
             )
         else:
             st.info("Недостаточно данных для расчёта ценовой статистики.")
@@ -1558,7 +1685,7 @@ elif page == "Аналитика":
             )
 
             st.markdown(
-                '<div class="chart-guide"><b>Масштаб и управление:</b> зажмите левую кнопку мыши и выделите прямоугольную область, чтобы приблизить график. Двойной щелчок по графику или кнопка «Сбросить приближение» возвращают исходный масштаб. Период отображения выбирается над графиком.</div>',
+                '<div class="chart-guide"><b>Масштаб и управление:</b> перемещение — зажмите левую кнопку мыши и перетаскивайте график. Масштаб — колесо мыши или кнопки «+» и «−» на панели. Кнопка «Сбросить приближение» возвращает исходный масштаб. Период отображения выбирается над графиком.</div>',
                 unsafe_allow_html=True,
             )
 
