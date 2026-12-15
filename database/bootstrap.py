@@ -8,7 +8,7 @@ from database.db import get_connection, initialize_database
 from database.seed import CATALOG_PRODUCTS, seed_database
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_PRICES_PATH = (
     PROJECT_ROOT / "data" / "imports" / "real_offers_2026-12-15.csv"
 )
