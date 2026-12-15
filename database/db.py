@@ -35,6 +35,7 @@ def initialize_database():
                 name TEXT NOT NULL UNIQUE,
                 description TEXT,
                 category TEXT,
+                is_user_added INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
@@ -161,6 +162,19 @@ def initialize_database():
             connection.execute("ALTER TABLE products ADD COLUMN brand TEXT")
         if "official_url" not in product_columns:
             connection.execute("ALTER TABLE products ADD COLUMN official_url TEXT")
+
+        # Мягкая миграция для старых баз: темы из ручного импорта
+        # помечаются отдельно, чтобы включать их в каталог, не показывая
+        # случайные устаревшие строки прошлых версий.
+        tracked_item_columns = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(tracked_items)")
+        }
+        if "is_user_added" not in tracked_item_columns:
+            connection.execute(
+                "ALTER TABLE tracked_items "
+                "ADD COLUMN is_user_added INTEGER NOT NULL DEFAULT 0"
+            )
 
         # Миграция старых баз, в которых цены ещё не хранили валюту.
         price_columns = {
