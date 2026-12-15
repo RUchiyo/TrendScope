@@ -1,5 +1,6 @@
 """Подготовка базы данных при первом запуске приложения."""
 
+from contextlib import closing
 from pathlib import Path
 
 from collectors.catalog_prices import import_catalog
@@ -17,26 +18,27 @@ def _missing_catalog_products():
     """Возвращает позиции каталога, которых пока нет в SQLite."""
     missing = []
 
-    with get_connection() as connection:
-        for product in CATALOG_PRODUCTS:
-            row = connection.execute(
+    with closing(get_connection()) as connection:
+        existing = {
+            (row["item_name"], row["product_name"])
+            for row in connection.execute(
                 """
-                SELECT 1
+                SELECT ti.name AS item_name, p.name AS product_name
                 FROM tracked_items ti
                 JOIN products p ON p.tracked_item_id = ti.id
-                WHERE ti.name = ? AND p.name = ?
-                LIMIT 1
-                """,
-                (product["item"], product["name"]),
-            ).fetchone()
-            if row is None:
-                missing.append(product)
+                """
+            ).fetchall()
+        }
+
+    for product in CATALOG_PRODUCTS:
+        if (product["item"], product["name"]) not in existing:
+            missing.append(product)
 
     return missing
 
 
 def _price_observations_count():
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         return connection.execute(
             "SELECT COUNT(*) FROM price_observations"
         ).fetchone()[0]
