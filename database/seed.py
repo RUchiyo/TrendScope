@@ -853,7 +853,7 @@ def _seed_illustrative_interest(connection):
         (source_id,),
     )
 
-    item_names = [product["item"] for product in CATALOG_PRODUCTS]
+    item_names = list(dict.fromkeys(product["item"] for product in CATALOG_PRODUCTS))
 
     for item_index, item_name in enumerate(item_names):
         tracked_item_id = _ensure_tracked_item(connection, item_name)
