@@ -171,6 +171,34 @@ class CatalogPriceImportTests(unittest.TestCase):
                 self.assertEqual(offers_count, 0)
                 self.assertEqual(prices_count, 0)
 
+    def test_currency_change_for_same_offer_and_date_is_a_conflict(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_path = Path(temporary_directory)
+            temporary_db = temporary_path / "trendscope-test.db"
+            csv_path = temporary_path / "currency-conflict.csv"
+
+            rub_row = price_row("2490", "2026-12-01")
+            usd_row = price_row("2490", "2026-12-01")
+            usd_row[HEADERS.index("currency")] = "USD"
+            write_csv(csv_path, [rub_row, usd_row])
+
+            with patch("database.db.DB_PATH", temporary_db):
+                seed_database()
+
+                with self.assertRaisesRegex(ValueError, "валюта"):
+                    import_catalog(csv_path)
+
+                with closing(get_connection()) as connection:
+                    offers_count = connection.execute(
+                        "SELECT COUNT(*) FROM offers"
+                    ).fetchone()[0]
+                    prices_count = connection.execute(
+                        "SELECT COUNT(*) FROM price_observations"
+                    ).fetchone()[0]
+
+                self.assertEqual(offers_count, 0)
+                self.assertEqual(prices_count, 0)
+
     def test_rejects_price_without_required_field(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_path = Path(temporary_directory)
