@@ -55,7 +55,7 @@
 | Phomemo M02 | Phomemo M02 Inkless Mini Printer | Phomemo | official_urlhttps://phomemo.com/products/m02-portable-printer/ |
 | Xiaomi Smart Band 10 | Xiaomi Smart Band 10 | Xiaomi | official_urlhttps://www.mi.com/nl/product/xiaomi-smart-band-10/ |
 | Anker Nano Charger | Anker Nano Charger (30W) | Anker | official_urlhttps://www.anker.com/products/a2147 |
-| Anker Nano Power Bank | Anker Nano Power Bank (10K, 45W) | Anker | official_urlhttps://www.anker.com/eu-en/products/a1259-built-in-cable-power-bank-10000mah |
+| Xiaomi 22.5W Power Bank | Xiaomi 22.5W Power Bank 10000mAh | Anker | official_urlhttps://www.mi.com/es/item/3223700668 |
 | Squishy-пельмени | Dash the Winking White Dumpling | Jazwares | official_urlhttps://shop.jazwares.com/products/squishmallows-8-inch-dash-winking-white-dumpling |
 | Гоночные машинки | Hot Wheels Racing Car | Mattel | official_urlhttps://shop.mattel.com/collections/hot-wheels |
 | Коллекционные миниатюры | Mini Brands | ZURU | official_urlhttps://zurutoys.com/en-US/brands/mini-brands |
@@ -107,7 +107,7 @@
 - [Phomemo M02](https://phomemo.com/products/m02-portable-printer/) — карманный термопринтер.
 - [Xiaomi Smart Band 10](https://www.mi.com/nl/product/xiaomi-smart-band-10/) — фитнес-браслет.
 - [Anker Nano Charger 30W](https://www.anker.com/products/a2147) — компактное зарядное устройство.
-- [Anker Nano Power Bank 10K](https://www.anker.com/eu-en/products/a1259-built-in-cable-power-bank-10000mah) — внешний аккумулятор со встроенным кабелем.
+- [Xiaomi 22.5W Power Bank 10K](https://www.mi.com/es/item/3223700668) — внешний аккумулятор со встроенным кабелем.
 - [UGREEN Nexode 30W](https://eu.ugreen.com/collections/gan-chargers) — компактное GaN-зарядное устройство.
 
 Ссылки на категории производителей иногда ведут на страницу линейки, а не на единственный SKU. Наличие карточки в каталоге не означает, что товар прямо сейчас доступен для покупки в России или у определённого продавца.
