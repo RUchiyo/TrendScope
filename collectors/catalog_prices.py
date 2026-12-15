@@ -32,6 +32,10 @@ PRICE_COLUMNS = (
 METADATA_COLUMNS = ("series", "description", "brand", "official_url")
 
 DEFAULT_CATEGORY = "Небольшие игрушки и коллекционные товары"
+VALID_CATEGORIES = {
+    DEFAULT_CATEGORY,
+    "Компактная электроника",
+}
 
 
 def _cell_text(value):
@@ -204,7 +208,15 @@ def _parse_price_row(line_number, row):
     }
 
 
-def _ensure_item(connection, item_name):
+def _ensure_item(connection, item_name, category=None):
+    selected_category = _cell_text(category) or DEFAULT_CATEGORY
+    if selected_category not in VALID_CATEGORIES:
+        raise ValueError(
+            "Категория должна быть одной из: "
+            + ", ".join(sorted(VALID_CATEGORIES))
+            + "."
+        )
+
     connection.execute(
         """
         INSERT OR IGNORE INTO tracked_items (name, description, category)
@@ -213,9 +225,18 @@ def _ensure_item(connection, item_name):
         (
             item_name,
             f"Товарная тема каталога: {item_name}",
-            DEFAULT_CATEGORY,
+            selected_category,
         ),
     )
+
+    # При явном указании категории обновляем тему; без неё сохраняем
+    # существующее значение или используем категорию по умолчанию.
+    if _cell_text(category):
+        connection.execute(
+            "UPDATE tracked_items SET category = ? WHERE name = ?",
+            (selected_category, item_name),
+        )
+
     return connection.execute(
         "SELECT id FROM tracked_items WHERE name = ?",
         (item_name,),
@@ -223,7 +244,7 @@ def _ensure_item(connection, item_name):
 
 
 def _ensure_product(connection, item_name, row):
-    item_id = _ensure_item(connection, item_name)
+    item_id = _ensure_item(connection, item_name, row.get("category"))
     name = _cell_text(row.get("name"))
 
     connection.execute(
