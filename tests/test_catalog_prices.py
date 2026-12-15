@@ -199,6 +199,38 @@ class CatalogPriceImportTests(unittest.TestCase):
                 self.assertEqual(offers_count, 0)
                 self.assertEqual(prices_count, 0)
 
+    def test_rejects_non_finite_prices(self):
+        for invalid_price in ("nan", "inf", "-inf"):
+            with self.subTest(price=invalid_price):
+                with tempfile.TemporaryDirectory() as temporary_directory:
+                    temporary_path = Path(temporary_directory)
+                    temporary_db = temporary_path / "trendscope-test.db"
+                    csv_path = temporary_path / "invalid-price.csv"
+
+                    write_csv(csv_path, [price_row(invalid_price, "2026-12-01")])
+
+                    with patch("database.db.DB_PATH", temporary_db):
+                        seed_database()
+
+                        with self.assertRaisesRegex(ValueError, "конечным"):
+                            import_catalog(csv_path)
+
+    def test_rejects_unsafe_official_product_url(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_path = Path(temporary_directory)
+            temporary_db = temporary_path / "trendscope-test.db"
+            csv_path = temporary_path / "unsafe-official-url.csv"
+
+            row = price_row("", "2026-12-01")
+            row[HEADERS.index("official_url")] = "javascript:alert(1)"
+            write_csv(csv_path, [row])
+
+            with patch("database.db.DB_PATH", temporary_db):
+                seed_database()
+
+                with self.assertRaisesRegex(ValueError, "official_url"):
+                    import_catalog(csv_path)
+
     def test_rejects_price_without_required_field(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_path = Path(temporary_directory)
