@@ -34,6 +34,8 @@ class GoogleTrendsCsvTests(unittest.TestCase):
 
     def test_rejects_values_outside_zero_to_one_hundred(self):
         path = self.write_csv(
+            "Категория: Все категории\n"
+            "\n"
             "Неделя,Labubu: (Россия)\n"
             "2026-01-04,101\n"
         )
@@ -43,12 +45,36 @@ class GoogleTrendsCsvTests(unittest.TestCase):
 
     def test_rejects_repeated_item_date(self):
         path = self.write_csv(
+            "Категория: Все категории\n"
+            "\n"
             "Неделя,Labubu: (Россия)\n"
             "2026-01-04,20\n"
             "2026-01-04,30\n"
         )
 
         with self.assertRaises(ValueError):
+            read_csv_file(path)
+
+    def test_rejects_non_russian_region(self):
+        path = self.write_csv(
+            "Категория: Все категории\n"
+            "\n"
+            "Неделя,Labubu: (United States)\n"
+            "2026-01-04,20\n"
+        )
+
+        with self.assertRaisesRegex(ValueError, "регион Россия"):
+            read_csv_file(path)
+
+    def test_rejects_non_all_categories_export(self):
+        path = self.write_csv(
+            "Категория: Красота и здоровье\n"
+            "\n"
+            "Неделя,Labubu: (Россия)\n"
+            "2026-01-04,20\n"
+        )
+
+        with self.assertRaisesRegex(ValueError, "Все категории"):
             read_csv_file(path)
 
     def test_import_is_idempotent_and_rejects_conflicting_values(self):
