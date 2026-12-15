@@ -39,7 +39,7 @@
 | Hot Wheels | Hot Wheels Premium Car Culture | Mattel | [Страница источника](https://shop.mattel.com/collections/hot-wheels-premium) |
 | Matchbox | Matchbox Moving Parts | Mattel | [Страница источника](https://shop.mattel.com/collections/matchbox) |
 | Beyblade X | Beyblade X Starter Pack | Takara Tomy / Hasbro | [Страница источника](https://beyblade.com/) |
-| Коллекционные роботы | Transformers Generations | Hasbro | [Страница источника](https://www.hasbropulse.com/collections/transformers) |
+| Mini Brands Really Works Vinyl | Mini Brands Really Works Vinyl Playset Series 1 | ZURU | [Страница производителя](https://zurutoys.com/en-US/products/mini-brands-really-works-vinyl-playset-series-1-77794) |
 | Фэнтезийные драконы | Schleich Eldrador Creatures Dragon | Schleich | [Страница источника](https://us.schleich-s.com/collections/eldrador) |
 | Furby Furblets Derpy Tiger | Furby Furblets KPop Demon Hunters Derpy Tiger | Hasbro | [Страница источника](https://newsroom.hasbro.com/news-releases/news-release-details/hasbro-unveils-kpop-demon-hunters-toy-line) |
 | Коллекционные кошки | Schleich Farm World Cat | Schleich | [Страница источника](https://us.schleich-s.com/collections/farm-world) |
@@ -70,7 +70,7 @@
 | Monopoly Deal | Monopoly Deal Card Game | Hasbro | [Страница источника](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) |
 | UNO | UNO Card Game | Mattel | [Страница источника](https://corporate.mattel.com/brand-portfolio/uno) |
 | Play-Doh | Play-Doh Modeling Compound | Hasbro | [Страница источника](https://playdoh.hasbro.com/en-us) |
-| Pokémon TCG 30th Celebration | Pokémon TCG: 30th Celebration Booster Bundle | The Pokémon Company | [Страница источника](https://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle) |
+| 5 Surprise A-Lot-A Axolotls | 5 Surprise A-Lot-A Axolotls Single Capsule | ZURU | [Страница производителя](https://zurutoys.com/en-GB/products/5-surprise-a-lot-a-axolotls-77623) |
 | My Little Pony | My Little Pony Figure | Hasbro | [Страница источника](https://mylittlepony.hasbro.com/en-us) |
 | Mini BarbieLand | Mini BarbieLand Mini Dolls | Mattel | [Страница источника](https://shop.mattel.com/collections/barbie-mini-dolls) |
 | Fisher-Price Little People | Little People Community Single Figure Assortment | Fisher-Price | [Страница источника](https://m.service.mattel.com/us/Technical/productDetail?prodno=JRK10&siteid=27) |
@@ -88,16 +88,20 @@
 | Funko Bitty Pop! | Bitty Pop! Collectible | Funko | [Страница источника](https://funko.com/bitty-pop.html) |
 | Nanoblock | nanoblock Building Kit | Kawada | [Страница источника](https://www.nanoblock.us/) |
 | Magic: The Gathering | Magic: The Gathering Booster Pack | Wizards of the Coast | [Страница источника](https://magic.wizards.com/en/products) |
-| Pokemon Trading Card Game | Pokemon TCG Product | Pokemon | [Страница источника](https://www.pokemon.com/us/pokemon-tcg) |
+| Pokémon TCG Booster Pack | Pokémon TCG: 30th Celebration Booster Pack | The Pokémon Company | [Объявление о выпуске](https://press.pokemon.com/en/MEDIA-ALERT-Pokemon-Trading-Card-Game-30th-Celebration-Expansion-Launc) |
 
 ### Дополнительные первичные источники для новых и трендовых позиций
 
 - **NeeDoh / Schylling:** официальные страницы [Nice Cube](https://schylling.com/product/needoh-nice-cube/), [Nice Cube Swirl](https://schylling.com/product/needoh-nice-cube-swirl/), [Nice Ice Baby](https://schylling.com/product/needoh-nice-ice-baby/) и [линейка NeeDoh](https://schylling.com/brand/needoh/). На страницах производителя указаны свойства и форматы этих небольших сенсорных игрушек.
 - **Furby Furblets KPop Demon Hunters:** [пресс-релиз Hasbro от 27 января 2026 года](https://newsroom.hasbro.com/news-releases/news-release-details/hasbro-unveils-kpop-demon-hunters-toy-line) описывает миниатюрные Furblets Derpy Tiger и Saja Boy Demon, их звуковые эффекты и клипсы для переноски.
-- **KPop Demon Hunters collectible:** [страница KAYOU Energy Edition Series 2](https://www.kayouofficial.com/en-US/series/series-41jmupca) используется для карточек; [страница Mattel Hello Friend Mini Collectible Keychain Figures](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57) — для мини-брелоков. Контекст актуального выпуска также приведён в [материале Netflix Tudum от ноября 2026 года](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57).
-- **Pokémon TCG 30th Celebration:** [официальная карточка набора](https://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle) и [официальное объявление Pokémon](https://www.pokemon.com/us/pokemon-news/celebrate-30-years-of-pokemon-with-pokemon-tcg-30th-celebration) используются для описания юбилейного выпуска.
+- **KPop Demon Hunters collectible:** [страница KAYOU Energy Edition Series 2](https://www.kayouofficial.com/en-US/series/series-41jmupca) используется для карточек; [страница Mattel Hello Friend Mini Collectible Keychain Figures](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57) — для мини-брелоков. Контекст актуального выпуска приведён в [материале Netflix Tudum о товарах по франшизе](https://www.netflix.com/tudum/articles/kpop-demon-hunters-2026-holiday-gift-guide?inapp=true).
+- **Pokémon TCG 30th Celebration:** для каталога выбрана отдельная упаковка бустера, а не дорогой крупный комплект. [Официальное объявление Pokémon](https://press.pokemon.com/en/MEDIA-ALERT-Pokemon-Trading-Card-Game-30th-Celebration-Expansion-Launc) описывает юбилейное расширение и коллекционные варианты редкой карты Пикачу.
 - **Миниатюрные Squishmallows:** [официальная страница Squish-a-longs от Jazwares](https://shop.jazwares.com/pages/squishalongs) описывает коллекционные фигурки Mini-Squish размером около одного дюйма.
 - **Furby Minis Series 2:** [официальный Lookbook Hasbro 2026, стр. 14](https://newsroom.hasbro.com/static-files/bd7a8f8c-7280-468e-b732-1e39efae6f4c#page=14) указывает формат blind bag из двух фигурок размером 1 дюйм, 24 персонажа в серии и рекомендованную цену $3.99 за пару.
+
+- **Mini Brands Really Works Vinyl:** [официальная страница ZURU](https://zurutoys.com/en-US/products/mini-brands-really-works-vinyl-playset-series-1-77794) описывает миниатюрный работающий проигрыватель; указаны габариты 13,2 × 9,2 × 14,1 см и вес 320 г.
+- **5 Surprise A-Lot-A Axolotls:** [официальная карточка ZURU](https://zurutoys.com/en-GB/products/5-surprise-a-lot-a-axolotls-77623) указывает одну коллекционную фигурку-аксолотля в капсуле размером 9,5 × 9,5 × 9,5 см и весом около 155 г.
+- **Тренды рынка 2026:** [Circana, отчёт за январь–сентябрь 2026 года](https://www.circana.com/post/led-by-collectibles-fandoms-and-adult-consumers-u-s-toy-market-sales-are-up-20-circana-reports) отмечает рост коллекционных игрушек и сенсорных squishy-товаров; [список DreamToys 2026](https://www.toyretailersassociation.co.uk/dreamtoys-2026/) включает компактные товары Clickeez, Mini Brands Really Works Vinyl, NeeDoh и Beyblade. Это ориентир для подбора категорий, а не доказательство спроса на каждую отдельную модель.
 - **Fuggler Mini Fuggmutts:** [страница ZURU](https://zurutoys.com/en-US/products/fuggler-mini-fuggmutts-5-inch-keyring-157134) описывает плюшевый брелок 5 дюймов (около 12 см) и семь коллекционных разновидностей.
 - **Clickeez / Goliath:** [официальный сайт Clickeez](https://clickeez.net/) описывает карманные коллекционные кейкапы на механических переключателях, которые соединяются друг с другом и носятся как брелоки; третья серия Bubble Pops включает более 70 персонажей.
 - **Fisher-Price Little People:** [карточка Community Single Figure Assortment (JRK10)](https://m.service.mattel.com/us/Technical/productDetail?prodno=JRK10&siteid=27) — отдельные небольшие фигурки вместо крупных игровых наборов.
