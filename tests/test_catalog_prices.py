@@ -102,7 +102,9 @@ class CatalogPriceImportTests(unittest.TestCase):
                 with closing(get_connection()) as connection:
                     product = connection.execute(
                         """
-                        SELECT p.id, p.brand, p.series, p.description, p.official_url
+                        SELECT
+                            p.id, p.brand, p.series, p.description, p.official_url,
+                            ti.is_user_added, ti.category
                         FROM products p
                         JOIN tracked_items ti ON ti.id = p.tracked_item_id
                         WHERE ti.name = ? AND p.name = ?
@@ -111,6 +113,11 @@ class CatalogPriceImportTests(unittest.TestCase):
                     ).fetchone()
                     self.assertEqual(product["brand"], "Тестовый бренд")
                     self.assertEqual(product["official_url"], "https://brand.test/official")
+                    self.assertEqual(product["is_user_added"], 1)
+                    self.assertEqual(
+                        product["category"],
+                        "Небольшие игрушки и коллекционные товары",
+                    )
 
                     prices = connection.execute(
                         """
