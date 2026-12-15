@@ -141,15 +141,16 @@ CATALOG_PRODUCTS = [
         "official_url": "https://beyblade.com/",
     },
     {
-        "item": "Коллекционные роботы",
-        "brand": "Hasbro",
-        "name": "Transformers Generations",
-        "series": "Generations",
+        "item": "Mini Brands Really Works Vinyl",
+        "brand": "ZURU",
+        "name": "Mini Brands Really Works Vinyl Playset Series 1",
+        "series": "Really Works Vinyl",
         "description": (
-            "Коллекционная фигурка трансформера с трансформацией между "
-            "роботом и альтернативной формой."
+            "Компактная миниатюра проигрывателя, который действительно "
+            "вращает пластинку; в наборе мини-винил и подставка. "
+            "Размер упаковки около 13,2 × 9,2 × 14,1 см, вес 320 г."
         ),
-        "official_url": "https://www.hasbropulse.com/collections/transformers",
+        "official_url": "https://zurutoys.com/en-US/products/mini-brands-really-works-vinyl-playset-series-1-77794",
     },
     {
         "item": "Фэнтезийные драконы",
@@ -418,12 +419,16 @@ CATALOG_PRODUCTS = [
         "official_url": "https://playdoh.hasbro.com/en-us",
     },
     {
-        "item": "Pokémon TCG 30th Celebration",
-        "brand": "The Pokémon Company",
-        "name": "Pokémon TCG: 30th Celebration Booster Bundle",
-        "series": "30th Celebration",
-        "description": "Компактный набор из шести бустеров юбилейного выпуска Pokémon TCG: 30th Celebration.",
-        "official_url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle",
+        "item": "5 Surprise A-Lot-A Axolotls",
+        "brand": "ZURU",
+        "name": "5 Surprise A-Lot-A Axolotls Single Capsule",
+        "series": "A-Lot-A Axolotls",
+        "description": (
+            "Небольшая капсула-сюрприз с одной мини-фигуркой аксолотля, "
+            "аксессуарами и кинетическим песком. Размер упаковки "
+            "9,5 × 9,5 × 9,5 см, вес около 155 г."
+        ),
+        "official_url": "https://zurutoys.com/en-GB/products/5-surprise-a-lot-a-axolotls-77623",
     },
     {
         "item": "My Little Pony",
@@ -562,12 +567,15 @@ CATALOG_PRODUCTS = [
         "official_url": "https://magic.wizards.com/en/products",
     },
     {
-        "item": "Pokemon Trading Card Game",
-        "brand": "Pokemon",
-        "name": "Pokemon TCG Product",
-        "series": "Pokemon TCG",
-        "description": "Официальный продукт Pokemon Trading Card Game из линейки Pokemon TCG.",
-        "official_url": "https://www.pokemon.com/us/pokemon-tcg",
+        "item": "Pokémon TCG Booster Pack",
+        "brand": "The Pokémon Company",
+        "name": "Pokémon TCG: 30th Celebration Booster Pack",
+        "series": "30th Celebration",
+        "description": (
+            "Отдельный бустер юбилейного выпуска Pokémon TCG: 30th Celebration. "
+            "В коллекции выпуска представлены 30 вариантов редкой карты Пикачу."
+        ),
+        "official_url": "https://press.pokemon.com/en/MEDIA-ALERT-Pokemon-Trading-Card-Game-30th-Celebration-Expansion-Launc",
     }]
 
 TREND_START = date(2021, 12, 5)
@@ -589,7 +597,7 @@ TREND_PROFILES = {
     "Hot Wheels": ("seasonal", 115, 18, 30),
     "Matchbox": ("stable", 100, 11, 16),
     "Beyblade X": ("viral", 231, 66, 3),
-    "Коллекционные роботы": ("emerging", 228, 70, 2),
+    "Mini Brands Really Works Vinyl": ("rise", 238, 22, 3),
     "Фэнтезийные драконы": ("cyclic", 95, 22, 12),
     "Furby Furblets Derpy Tiger": ("declining", 75, 22, 5),
     "Коллекционные кошки": ("seasonal", 145, 22, 18),
@@ -620,7 +628,7 @@ TREND_PROFILES = {
     "Monopoly Deal": ("seasonal", 112, 12, 0.02),
     "UNO": ("steady", 108, 8, 0.01),
     "Play-Doh": ("steady", 106, 7, 0.01),
-    "Pokémon TCG 30th Celebration": ("comeback", 220, 22, 5),
+    "5 Surprise A-Lot-A Axolotls": ("spike", 238, 24, 2),
     "My Little Pony": ("comeback", 132, 12, 0.02),
     "Mini BarbieLand": ("spike", 140, 17, 0.04),
     "Fisher-Price Little People": ("steady", 100, 6, 0.01),
@@ -638,7 +646,7 @@ TREND_PROFILES = {
     "Funko Bitty Pop!": ("spike", 144, 16, 0.04),
     "Nanoblock": ("steady", 124, 9, 0.01),
     "Magic: The Gathering": ("seasonal", 148, 12, 0.02),
-    "Pokemon Trading Card Game": ("spike", 152, 18, 0.05),
+    "Pokémon TCG Booster Pack": ("rise", 245, 21, 2),
 }
 
 
