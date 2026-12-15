@@ -772,6 +772,7 @@ def get_offers(product_id):
             o.seller,
             o.variant,
             s.name AS source_name,
+            o.url AS offer_url,
             lp.price AS current_price,
             lp.currency AS currency,
             lp.observed_at AS price_date
@@ -873,6 +874,7 @@ def show_product_details(product):
                 "Продавец": offer["seller"] or "Не указан",
                 "Вариант": offer["variant"] or "Не указан",
                 "Источник": offer["source_name"] or "Не указан",
+                "URL": offer["offer_url"] or "",
                 "Цена": current_price,
                 "Валюта": (offer["currency"] or "RUB").upper() if numeric_price is not None else None,
                 "Числовая цена": numeric_price,
@@ -985,6 +987,7 @@ def show_product_details(product):
                 "Продавец": row["Продавец"],
                 "Вариант": row["Вариант"],
                 "Источник": row["Источник"],
+                "Страница предложения": row["URL"],
                 "Последняя цена": format_price(row["Цена"], row["Валюта"] or "RUB"),
                 "Валюта": row["Валюта"] or "—",
                 "Дата наблюдения": row["Дата наблюдения"],
@@ -997,6 +1000,12 @@ def show_product_details(product):
                 pd.DataFrame(display_rows),
                 width="stretch",
                 hide_index=True,
+                column_config={
+                    "Страница предложения": st.column_config.LinkColumn(
+                        "Страница предложения",
+                        display_text="Открыть источник",
+                    )
+                },
             )
         else:
             st.info("По выбранным фильтрам предложений нет.")
