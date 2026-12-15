@@ -35,7 +35,7 @@
 | Sonny Angel | Sonny Angel Animal Series | Dreams Inc. | [Страница источника](https://www.sonnyangel.com/en/products/) |
 | Smiski | Smiski Living Series | Dreams Inc. | [Страница источника](https://smiski.com/e/products/living/) |
 | REDMI Buds 6 Play | REDMI Buds 6 Play Wireless Earbuds | Xiaomi | [Страница источника](https://www.mi.com/global/product/redmi-buds-6-play/) |
-| Jellycat Bag Charm | Amuseables Peanut Bag Charm | Jellycat | [Страница источника](https://jellycat.com/amuseables-peanut-bag-charm/) |
+| Fuggler Mini Fuggmutts | Fuggler Mini Fuggmutts 5-Inch Keyring | ZURU | [Страница источника](https://zurutoys.com/en-US/products/fuggler-mini-fuggmutts-5-inch-keyring-157134) |
 | Hot Wheels | Hot Wheels Premium Car Culture | Mattel | [Страница источника](https://shop.mattel.com/collections/hot-wheels-premium) |
 | Matchbox | Matchbox Moving Parts | Mattel | [Страница источника](https://shop.mattel.com/collections/matchbox) |
 | Beyblade X | Beyblade X Starter Pack | Takara Tomy / Hasbro | [Страница источника](https://beyblade.com/) |
@@ -50,7 +50,7 @@
 | Gundam | HG 1/144 RX-78-2 Gundam | Bandai | [Страница источника](https://gundam-official.com/) |
 | Динозавры | Schleich Dinosaurs T-Rex | Schleich | [Страница источника](https://us.schleich-s.com/collections/dinosaurs) |
 | Инопланетные фигурки | Funko Pop! Alien | Funko | [Страница источника](https://funko.com/) |
-| Фигурки-грибочки | Enid the Neon Yellow Mushroom | Jazwares | [Страница источника](https://shop.jazwares.com/products/squishmallows-enid-neon-yellow-mushroom) |
+| Furby Minis | Furby Minis Surprise 2-Pack Series 2 | Hasbro | [Страница источника](https://newsroom.hasbro.com/static-files/bd7a8f8c-7280-468e-b732-1e39efae6f4c#page=14) |
 | Logitech Pebble Mouse 2 | Pebble Mouse 2 M350s Wireless Mouse | Logitech | [Страница источника](https://www.logitech.com/en-eu/shop/p/pebble-2-m350s-wireless-mouse.910-007015) |
 | Phomemo D30 | Phomemo D30 Portable Bluetooth Home Label Maker | Phomemo | [Страница источника](https://eu.phomemo.com/products/d30-label-maker) |
 | Xiaomi Smart Band 10 | Xiaomi Smart Band 10 | Xiaomi | [Страница источника](https://www.mi.com/nl/product/xiaomi-smart-band-10/) |
@@ -97,11 +97,13 @@
 - **KPop Demon Hunters collectible:** [страница KAYOU Energy Edition Series 2](https://www.kayouofficial.com/en-US/series/series-41jmupca) используется для карточек; [страница Mattel Hello Friend Mini Collectible Keychain Figures](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57) — для мини-брелоков. Контекст актуального выпуска также приведён в [материале Netflix Tudum от ноября 2026 года](https://shop.mattel.com/products/kpop-demon-hunters-hello-friend-mini-collectible-keychain-figures-jrn57).
 - **Pokémon TCG 30th Celebration:** [официальная карточка набора](https://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle) и [официальное объявление Pokémon](https://www.pokemon.com/us/pokemon-news/celebrate-30-years-of-pokemon-with-pokemon-tcg-30th-celebration) используются для описания юбилейного выпуска.
 - **Миниатюрные Squishmallows:** [официальная страница Squish-a-longs от Jazwares](https://shop.jazwares.com/pages/squishalongs) описывает коллекционные фигурки Mini-Squish размером около одного дюйма.
+- **Furby Minis Series 2:** [официальный Lookbook Hasbro 2026, стр. 14](https://newsroom.hasbro.com/static-files/bd7a8f8c-7280-468e-b732-1e39efae6f4c#page=14) указывает формат blind bag из двух фигурок размером 1 дюйм, 24 персонажа в серии и рекомендованную цену $3.99 за пару.
+- **Fuggler Mini Fuggmutts:** [страница ZURU](https://zurutoys.com/en-US/products/fuggler-mini-fuggmutts-5-inch-keyring-157134) описывает плюшевый брелок 5 дюймов (около 12 см) и семь коллекционных разновидностей.
 - **Clickeez / Goliath:** [официальный сайт Clickeez](https://clickeez.net/) описывает карманные коллекционные кейкапы на механических переключателях, которые соединяются друг с другом и носятся как брелоки; третья серия Bubble Pops включает более 70 персонажей.
 - **Fisher-Price Little People:** [карточка Community Single Figure Assortment (JRK10)](https://m.service.mattel.com/us/Technical/productDetail?prodno=JRK10&siteid=27) — отдельные небольшие фигурки вместо крупных игровых наборов.
 - **Phomemo D30:** [страница производителя](https://eu.phomemo.com/products/d30-label-maker) указывает компактный корпус 131,5 × 75 × 29 мм и вес около 153 г.
 - **Squishmallows Clips:** [страница Pookems the Blue Yeti Clip](https://shop.jazwares.com/products/squishmallows-pookems-the-blue-yeti-clip) подтверждает формат плюшевой подвески размером 3,5 дюйма.
-- **Компактные коллекционные аксессуары:** [Jellycat Peanut Bag Charm](https://jellycat.com/amuseables-peanut-bag-charm/), [Sanrio Keychains](https://www.sanrio.com/collections/keychains), [Mini BarbieLand](https://shop.mattel.com/collections/barbie-mini-dolls), [Monopoly Deal](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) и [Pokémon Sitting Cuties](https://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center).
+- **Компактные коллекционные аксессуары:** [Jellycat Peanut Bag Charm](https://zurutoys.com/en-US/products/fuggler-mini-fuggmutts-5-inch-keyring-157134), [Sanrio Keychains](https://www.sanrio.com/collections/keychains), [Mini BarbieLand](https://shop.mattel.com/collections/barbie-mini-dolls), [Monopoly Deal](https://instructions.hasbro.com/en-us/instruction/monopoly-deal-card-game-instructions) и [Pokémon Sitting Cuties](https://www.pokemon.com/uk/pokemon-news/buddy-up-with-sitting-cuties-at-the-pokemon-center).
 
 ### Компактная электроника
 
