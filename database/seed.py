@@ -307,18 +307,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://www.mi.com/es/item/3223700668",
     },
     {
-        "item": "Squishy-пельмени",
+        "item": "Squishmallows Clips",
         "brand": "Jazwares",
-        "name": "Dash the Winking White Dumpling",
-        "series": "Original Squishmallows",
-        "description": (
-            "Мягкая коллекционная игрушка-пельмень Dash "
-            "из серии Squishmallows размером 8 дюймов."
-        ),
-        "official_url": (
-            "https://shop.jazwares.com/products/"
-            "squishmallows-8-inch-dash-winking-white-dumpling"
-        ),
+        "name": "3.5-Inch Pookems the Blue Yeti Clip",
+        "series": "Squishmallows Clips",
+        "description": "Небольшая плюшевая коллекционная подвеска размером 3,5 дюйма с креплением для рюкзака или бутылки.",
+        "official_url": "https://shop.jazwares.com/products/squishmallows-pookems-the-blue-yeti-clip",
     },
     {
         "item": "Гоночные машинки",
@@ -618,7 +612,7 @@ TREND_PROFILES = {
     "Xiaomi Smart Band 10": ("steady", 154, 12, 9),
     "Anker Nano Charger": ("steady", 132, 7, 10),
     "Xiaomi 22.5W Power Bank": ("growth", 184, 13, 6),
-    "Squishy-пельмени": ("viral", 246, 74, 2),
+    "Squishmallows Clips": ("viral", 246, 74, 2),
     "Гоночные машинки": ("cyclic", 150, 21, 17),
     "Коллекционные миниатюры": ("growth", 125, 27, 8),
     "UGREEN Nexode 30W": ("steady", 145, 8, 8),
