@@ -9,6 +9,7 @@
 import argparse
 import csv
 import sqlite3
+from math import isfinite
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -126,6 +127,32 @@ def _validate_headers(headers):
         )
 
 
+def _validate_http_url(line_number, value, column):
+    """Проверяет URL из файла импорта до вывода его в интерфейсе."""
+    try:
+        parsed_url = urlsplit(value)
+    except ValueError as error:
+        raise ValueError(
+            f"Строка {line_number}: некорректный URL в колонке {column}."
+        ) from error
+
+    if (
+        parsed_url.scheme not in ("https", "http")
+        or not parsed_url.netloc
+        or not parsed_url.hostname
+    ):
+        raise ValueError(
+            f"Строка {line_number}: {column} должна содержать полный "
+            "HTTP(S)-адрес с доменным именем."
+        )
+
+    if parsed_url.hostname.lower() in ("example.com", "www.example.com"):
+        raise ValueError(
+            f"Строка {line_number}: example.com — адрес из шаблона, "
+            f"замените его реальной страницей в колонке {column}."
+        )
+
+
 def _parse_price_row(line_number, row):
     values = {key: _cell_text(row.get(key)) for key in PRICE_COLUMNS}
 
@@ -143,8 +170,11 @@ def _parse_price_row(line_number, row):
             f"получено «{values['price']}»."
         ) from error
 
-    if price < 0:
-        raise ValueError(f"Строка {line_number}: цена не может быть отрицательной.")
+    if not isfinite(price) or price < 0:
+        raise ValueError(
+            f"Строка {line_number}: цена должна быть конечным "
+            "неотрицательным числом."
+        )
 
     currency = values["currency"].upper()
     if len(currency) != 3 or not currency.isalpha():
@@ -161,21 +191,7 @@ def _parse_price_row(line_number, row):
             f"получено «{values['observed_at']}»."
         ) from error
 
-    parsed_url = urlsplit(values["source_url"])
-    if (
-        parsed_url.scheme not in ("https", "http")
-        or not parsed_url.netloc
-        or not parsed_url.hostname
-    ):
-        raise ValueError(
-            f"Строка {line_number}: source_url должна быть полным "
-            "HTTP(S)-адресом с доменным именем."
-        )
-    if parsed_url.hostname.lower() in ("example.com", "www.example.com"):
-        raise ValueError(
-            f"Строка {line_number}: example.com — адрес из шаблона, "
-            "замените его реальной страницей источника."
-        )
+    _validate_http_url(line_number, values["source_url"], "source_url")
 
     return {
         "seller": values["seller"],
@@ -341,12 +357,13 @@ def import_catalog(path):
                         f"Строка {line_number}: заполните название модели (name)."
                     )
 
-                for column in ("official_url", "source_url"):
-                    if "example.com" in _cell_text(row.get(column)).lower():
-                        raise ValueError(
-                            f"Строка {line_number}: это пример из шаблона, "
-                            "удалите её перед импортом."
-                        )
+                official_url = _cell_text(row.get("official_url"))
+                if official_url:
+                    _validate_http_url(
+                        line_number,
+                        official_url,
+                        "official_url",
+                    )
 
                 product_id, updated = _ensure_product(connection, item_name, row)
                 if updated:
