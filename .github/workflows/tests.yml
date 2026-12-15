@@ -3,10 +3,12 @@ name: TrendScope checks
 on:
   push:
     branches:
+      - main
       - develop
       - deadline/v1-finish
   pull_request:
     branches:
+      - main
       - develop
 
 jobs:
