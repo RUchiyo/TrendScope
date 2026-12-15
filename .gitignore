@@ -3,7 +3,12 @@ __pycache__/
 .venv/
 venv/
 .env
+.streamlit/secrets.toml
 data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-wal
+data/*.db-shm
 .pytest_cache/
 
 # Локальные выгрузки исходных данных
