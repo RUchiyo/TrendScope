@@ -50,7 +50,7 @@ class RealCatalogTests(unittest.TestCase):
                         "Phomemo M02",
                         "Xiaomi Smart Band 10",
                         "Anker Nano Charger",
-                        "Anker Nano Power Bank",
+                        "Xiaomi 22.5W Power Bank",
                         "UGREEN Nexode 30W",
                     },
                 )
