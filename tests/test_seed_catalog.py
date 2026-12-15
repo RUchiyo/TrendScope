@@ -34,6 +34,35 @@ class RealCatalogTests(unittest.TestCase):
         self.assertEqual(len(topic_names), 60)
         self.assertEqual(topic_names, set(TREND_PROFILES))
 
+    def test_replacements_are_specific_and_compact(self):
+        products = {product["item"]: product for product in CATALOG_PRODUCTS}
+
+        self.assertNotIn("Коллекционные роботы", products)
+        self.assertNotIn("Pokémon TCG 30th Celebration", products)
+        self.assertNotIn("Pokemon Trading Card Game", products)
+
+        mini_brands = products["Mini Brands Really Works Vinyl"]
+        self.assertEqual(
+            mini_brands["name"],
+            "Mini Brands Really Works Vinyl Playset Series 1",
+        )
+        self.assertIn("13,2 × 9,2 × 14,1 см", mini_brands["description"])
+        self.assertIn("zurutoys.com", mini_brands["official_url"])
+
+        axolotl = products["5 Surprise A-Lot-A Axolotls"]
+        self.assertEqual(
+            axolotl["name"],
+            "5 Surprise A-Lot-A Axolotls Single Capsule",
+        )
+        self.assertIn("9,5 × 9,5 × 9,5 см", axolotl["description"])
+
+        pokemon_pack = products["Pokémon TCG Booster Pack"]
+        self.assertEqual(
+            pokemon_pack["name"],
+            "Pokémon TCG: 30th Celebration Booster Pack",
+        )
+        self.assertIn("press.pokemon.com", pokemon_pack["official_url"])
+
     def test_compact_electronics_are_limited_to_eight_small_devices(self):
         self.assertEqual(len(COMPACT_ELECTRONICS_ITEMS), 8)
         catalogue_items = {product["item"] for product in CATALOG_PRODUCTS}
