@@ -207,7 +207,7 @@ class CatalogPriceImportTests(unittest.TestCase):
             with patch("database.db.DB_PATH", temporary_db):
                 seed_database()
 
-                with self.assertRaisesRegex(ValueError, "Категория"):
+                with self.assertRaisesRegex(ValueError, "категория"):
                     import_catalog(csv_path)
 
     def test_conflicting_price_for_same_date_rolls_back_import(self):
