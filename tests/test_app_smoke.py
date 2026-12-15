@@ -2,10 +2,12 @@
 
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
 from database.bootstrap import ensure_database_ready
+from database.db import get_connection
 
 try:
     from streamlit.testing.v1 import AppTest
@@ -25,6 +27,31 @@ class StreamlitAppSmokeTests(unittest.TestCase):
             with patch("database.db.DB_PATH", temporary_db):
                 ensure_database_ready()
 
+                # Добавляем ручную тему после базового seed: она не входит
+                # в статический список CATALOG_PRODUCTS, но должна быть видна.
+                with closing(get_connection()) as connection:
+                    item_id = connection.execute(
+                        """
+                        INSERT INTO tracked_items
+                            (name, category, is_user_added)
+                        VALUES (?, ?, 1)
+                        """,
+                        ("Imported compact gadget", "Компактная электроника"),
+                    ).lastrowid
+                    connection.execute(
+                        """
+                        INSERT INTO products (tracked_item_id, name, brand, series)
+                        VALUES (?, ?, ?, ?)
+                        """,
+                        (
+                            item_id,
+                            "Imported Mini Bluetooth Device",
+                            "Test brand",
+                            "Mini devices",
+                        ),
+                    )
+                    connection.commit()
+
                 app = AppTest.from_file(str(APP_PATH), default_timeout=60)
                 app.run()
 
@@ -33,6 +60,27 @@ class StreamlitAppSmokeTests(unittest.TestCase):
 
                 app.radio[0].set_value("Каталог").run()
                 self.assertEqual(list(app.exception), [], "Каталог")
+
+                search_input = next(
+                    widget
+                    for widget in app.text_input
+                    if widget.label == "Название товара, модели или серии"
+                )
+                search_input.set_value("Imported Mini Bluetooth Device").run()
+                self.assertEqual(
+                    list(app.exception),
+                    [],
+                    "Каталог с вручную добавленной моделью",
+                )
+                self.assertTrue(
+                    any(
+                        "Imported Mini Bluetooth Device" in element.value
+                        for element in app.markdown
+                    ),
+                    "Ручной товар должен отображаться в каталоге.",
+                )
+                search_input.set_value("").run()
+                self.assertEqual(list(app.exception), [], "Сброс поиска")
 
                 currency_filter = next(
                     selectbox
