@@ -443,6 +443,7 @@ PRODUCT_IMAGE_SLUGS = {
     "Hello Kitty Keychain": "blind-box",
     "Furby Furblets Saja Boy Demon": "blind-box",
     "Squish-a-longs": "mini-brands",
+    "Squishmallows Clips": "squish-clip",
     "Pokemon Trading Card Game": "trading-cards",
     "Magic: The Gathering": "trading-cards",
     "Nanoblock": "building-blocks",
