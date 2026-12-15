@@ -89,6 +89,13 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 )
                 currency_filter.set_value("USD").run()
                 self.assertEqual(list(app.exception), [], "Каталог с фильтром USD")
+                self.assertTrue(
+                    any(
+                        "Найдено моделей: 6" in element.value
+                        for element in app.markdown
+                    ),
+                    "Фильтр USD должен оставлять только шесть моделей с ценами USD.",
+                )
 
                 price_sort = next(
                     selectbox
