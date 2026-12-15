@@ -142,6 +142,35 @@ class CatalogPriceImportTests(unittest.TestCase):
                 self.assertEqual(repeated["prices_inserted"], 0)
                 self.assertEqual(repeated["prices_skipped"], 3)
 
+    def test_import_rejects_mixed_categories_for_same_topic(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_path = Path(temporary_directory)
+            temporary_db = temporary_path / "trendscope-test.db"
+            csv_path = temporary_path / "mixed-categories.csv"
+
+            toy_row = price_row("2490", "2026-12-01")
+            toy_row[HEADERS.index("category")] = "Небольшие игрушки и коллекционные товары"
+            electronics_row = price_row("29.99", "2026-12-02")
+            electronics_row[HEADERS.index("category")] = "Компактная электроника"
+            write_csv(csv_path, [toy_row, electronics_row])
+
+            with patch("database.db.DB_PATH", temporary_db):
+                seed_database()
+
+                with self.assertRaisesRegex(ValueError, "одна тема не может"):
+                    import_catalog(csv_path)
+
+                with closing(get_connection()) as connection:
+                    offer_count = connection.execute(
+                        "SELECT COUNT(*) FROM offers"
+                    ).fetchone()[0]
+                    price_count = connection.execute(
+                        "SELECT COUNT(*) FROM price_observations"
+                    ).fetchone()[0]
+
+                self.assertEqual(offer_count, 0)
+                self.assertEqual(price_count, 0)
+
     def test_import_can_assign_compact_electronics_category(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_path = Path(temporary_directory)
