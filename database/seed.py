@@ -79,15 +79,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://smiski.com/e/products/living/",
     },
     {
-        "item": "Sylvanian Families",
-        "brand": "Epoch",
-        "name": "Sylvanian Families House",
-        "series": "Sylvanian Families",
-        "description": (
-            "Набор с домиком и фигурками животных для коллекционной "
-            "сюжетной игры."
-        ),
-        "official_url": "https://www.sylvanianfamilies.com/en-uk/",
+        "item": "REDMI Buds 6 Play",
+        "brand": "Xiaomi",
+        "name": "REDMI Buds 6 Play Wireless Earbuds",
+        "series": "REDMI Buds",
+        "description": "Компактные беспроводные TWS-наушники с зарядным кейсом, Bluetooth 5.4 и защитой IPX4.",
+        "official_url": "https://www.mi.com/global/product/redmi-buds-6-play/",
     },
     {
         "item": "Jellycat",
@@ -187,17 +184,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://us.schleich-s.com/collections/farm-world",
     },
     {
-        "item": "Коллекционные мишки",
-        "brand": "Steiff",
-        "name": "Steiff Teddy Bear",
-        "series": "Teddy bears",
-        "description": (
-            "Плюшевый медведь ручной работы из коллекционной линейки Steiff."
-        ),
-        "official_url": (
-            "https://www.steiff.com/en/exclusive-world-of-collectors/"
-            "limited-edition/teddy-bears"
-        ),
+        "item": "Soundcore Select 4 Go",
+        "brand": "soundcore (Anker)",
+        "name": "soundcore Select 4 Go Bluetooth Speaker",
+        "series": "Select",
+        "description": "Компактная портативная Bluetooth-колонка с ремешком и защитой от воды для повседневного использования.",
+        "official_url": "https://www.soundcore.com/eu/products/a31x1-select-4-go-bluetooth-speaker?variant=55770466189699",
     },
     {
         "item": "Фигурки blind box",
@@ -268,64 +260,44 @@ CATALOG_PRODUCTS = [
         ),
     },
     {
-        "item": "Игрушки-акулы",
-        "brand": "Jazwares",
-        "name": "Mav the Blue Shark Holding Ice Cream",
-        "series": "Original Squishmallows",
-        "description": (
-            "Мягкая коллекционная игрушка-акула Mav с мороженым "
-            "из серии Squishmallows размером 20 дюймов."
-        ),
-        "official_url": (
-            "https://shop.jazwares.com/products/"
-            "squishmallows-mav-the-blue-shark-holding-ice-cream"
-        ),
+        "item": "Logitech Pebble Mouse 2",
+        "brand": "Logitech",
+        "name": "Pebble Mouse 2 M350s Wireless Mouse",
+        "series": "Pebble",
+        "description": "Небольшая беспроводная Bluetooth-мышь с тонким корпусом и тихими нажатиями.",
+        "official_url": "https://www.logitech.com/en-eu/shop/p/pebble-2-m350s-wireless-mouse.910-007015",
     },
     {
-        "item": "Модели поездов",
-        "brand": "BRIO",
-        "name": "BRIO World Railway Starter Set",
-        "series": "BRIO World",
-        "description": (
-            "Деревянный набор железной дороги с поездом, вагонами "
-            "и элементами пути."
-        ),
-        "official_url": "https://en.wikipedia.org/wiki/Brio_(company)",
+        "item": "Phomemo M02",
+        "brand": "Phomemo",
+        "name": "Phomemo M02 Inkless Mini Printer",
+        "series": "M02",
+        "description": "Карманный термопринтер для печати заметок, наклеек и небольших изображений без картриджей.",
+        "official_url": "https://phomemo.com/products/m02-portable-printer/",
     },
     {
-        "item": "Игрушечные скутеры",
-        "brand": "Micro",
-        "name": "Micro Mini Deluxe Scooter",
-        "series": "Mini",
-        "description": (
-            "Трёхколёсный самокат для детей с регулируемой ручкой "
-            "и наклонным управлением."
-        ),
-        "official_url": "https://microkickboard.com/",
+        "item": "Xiaomi Smart Band 10",
+        "brand": "Xiaomi",
+        "name": "Xiaomi Smart Band 10",
+        "series": "Smart Band",
+        "description": "Компактный носимый фитнес-браслет с AMOLED-экраном и набором повседневных функций.",
+        "official_url": "https://www.mi.com/nl/product/xiaomi-smart-band-10/",
     },
     {
-        "item": "Конструкторы",
-        "brand": "LEGO",
-        "name": "LEGO Classic",
-        "series": "Classic",
-        "description": (
-            "Наборы конструктора с базовыми деталями разных цветов "
-            "для свободной сборки."
-        ),
-        "official_url": "https://en.wikipedia.org/wiki/Lego",
+        "item": "Anker Nano Charger",
+        "brand": "Anker",
+        "name": "Anker Nano Charger (30W)",
+        "series": "Nano",
+        "description": "Компактное USB-C зарядное устройство мощностью до 30 Вт для смартфонов и небольших устройств.",
+        "official_url": "https://www.anker.com/products/a2147",
     },
     {
-        "item": "Кукольные домики",
-        "brand": "Playmobil",
-        "name": "Playmobil Large Dollhouse",
-        "series": "Dollhouse",
-        "description": (
-            "Большой игровой домик с фигурками и аксессуарами "
-            "для сюжетной игры."
-        ),
-        "official_url": (
-            "https://www.playmobil.com/en-us/large-dollhouse/70205.html"
-        ),
+        "item": "Anker Nano Power Bank",
+        "brand": "Anker",
+        "name": "Anker Nano Power Bank (10K, 45W)",
+        "series": "Nano Power Bank",
+        "description": "Компактный внешний аккумулятор ёмкостью 10 000 мА·ч со встроенным выдвижным USB-C кабелем.",
+        "official_url": "https://www.anker.com/eu-en/products/a1259-built-in-cable-power-bank-10000mah",
     },
     {
         "item": "Squishy-пельмени",
@@ -363,12 +335,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://zurutoys.com/en-US/brands/mini-brands",
     },
     {
-        "item": "Molly",
-        "brand": "Pop Mart",
-        "name": "MEGA SPACE MOLLY 400% Stitch",
-        "series": "Molly",
-        "description": "Коллекционная фигурка MEGA SPACE MOLLY 400% Stitch из официальной линейки Pop Mart Molly.",
-        "official_url": "https://www.popmart.com/us/collection/6/molly",
+        "item": "UGREEN Nexode 30W",
+        "brand": "UGREEN",
+        "name": "UGREEN Nexode 30W USB-C Charger",
+        "series": "Nexode",
+        "description": "Компактное GaN-зарядное устройство USB-C мощностью до 30 Вт.",
+        "official_url": "https://eu.ugreen.com/collections/gan-chargers",
     },
     {
         "item": "Dimoo",
@@ -451,12 +423,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://playdoh.hasbro.com/en-us",
     },
     {
-        "item": "Nerf",
-        "brand": "Hasbro",
-        "name": "Nerf N Series Blaster",
-        "series": "Nerf N Series",
-        "description": "Бластер Nerf из линейки N Series на официальном сайте Hasbro.",
-        "official_url": "https://nerf.hasbro.com/en-us",
+        "item": "Pokémon TCG 30th Celebration",
+        "brand": "The Pokémon Company",
+        "name": "Pokémon TCG: 30th Celebration Booster Bundle",
+        "series": "30th Celebration",
+        "description": "Компактный набор из шести бустеров юбилейного выпуска Pokémon TCG: 30th Celebration.",
+        "official_url": "https://www.pokemon.com/us/pokemon-tcg/product-gallery/30th-celebration-booster-bundle",
     },
     {
         "item": "My Little Pony",
@@ -483,28 +455,28 @@ CATALOG_PRODUCTS = [
         "official_url": "https://www.fisher-price.com/en-us/shop/brands/little-people",
     },
     {
-        "item": "LEGO City",
-        "brand": "LEGO",
-        "name": "LEGO City Set",
-        "series": "LEGO City",
-        "description": "Набор LEGO City из официальной линейки городских конструкторов LEGO.",
-        "official_url": "https://www.lego.com/en-us/themes/city",
+        "item": "Teenie NeeDoh",
+        "brand": "Schylling",
+        "name": "Teenie NeeDoh Sensory Toy",
+        "series": "Teenie NeeDoh",
+        "description": "Миниатюрная мягкая игрушка-антистресс из линейки NeeDoh.",
+        "official_url": "https://schylling.com/brand/needoh/",
     },
     {
-        "item": "LEGO Star Wars",
-        "brand": "LEGO",
-        "name": "LEGO Star Wars Set",
-        "series": "LEGO Star Wars",
-        "description": "Набор LEGO Star Wars из официальной линейки конструктора LEGO.",
-        "official_url": "https://www.lego.com/en-us/themes/star-wars",
+        "item": "KPop Demon Hunters Cards",
+        "brand": "KAYOU",
+        "name": "KPop Demon Hunters Collectible Trading Cards — Energy Edition Series 2",
+        "series": "Energy Edition Series 2",
+        "description": "Коллекционные карточки по KPop Demon Hunters; серия 2 выпущена в ноябре 2026 года.",
+        "official_url": "https://www.kayouofficial.com/en-US/series/series-41jmupca",
     },
     {
-        "item": "LEGO Technic",
-        "brand": "LEGO",
-        "name": "LEGO Technic Set",
-        "series": "LEGO Technic",
-        "description": "Набор LEGO Technic из официальной линейки технических конструкторов LEGO.",
-        "official_url": "https://www.lego.com/en-us/themes/technic",
+        "item": "KPop Demon Hunters Keychains",
+        "brand": "Mattel",
+        "name": "Hello Friend Mini Collectible Keychain Figures",
+        "series": "KPop Demon Hunters",
+        "description": "Небольшие коллекционные фигурки-брелоки по KPop Demon Hunters из линейки Mattel.",
+        "official_url": "https://www.netflix.com/tudum/articles/kpop-demon-hunters-2026-holiday-gift-guide",
     },
     {
         "item": "Rubik's Cube",
@@ -515,28 +487,28 @@ CATALOG_PRODUCTS = [
         "official_url": "https://www.rubiks.com/en-us/products/rubiks-cube-3x3",
     },
     {
-        "item": "Instax Mini 12",
-        "brand": "Fujifilm",
-        "name": "instax mini 12 Instant Camera",
-        "series": "instax mini",
-        "description": "Моментальная камера Fujifilm instax mini 12 из официальной линейки instax.",
-        "official_url": "https://instax.com/mini12/en/",
+        "item": "NeeDoh Nice Cube",
+        "brand": "Schylling",
+        "name": "NeeDoh Nice Cube",
+        "series": "NeeDoh",
+        "description": "Компактная сенсорная игрушка-антистресс в форме кубика; небольшой предмет для коллекции и ежедневного использования.",
+        "official_url": "https://schylling.com/product/needoh-nice-cube/",
     },
     {
-        "item": "Polaroid Now",
-        "brand": "Polaroid",
-        "name": "Polaroid Now Generation 2 Instant Camera",
-        "series": "Polaroid Now",
-        "description": "Моментальная камера Polaroid Now Generation 2 из официальной линейки Polaroid.",
-        "official_url": "https://us.polaroid.com/collections/instant-cameras",
+        "item": "NeeDoh Nice Cube Swirl",
+        "brand": "Schylling",
+        "name": "NeeDoh Nice Cube Swirl",
+        "series": "NeeDoh",
+        "description": "Мраморная версия небольшой сенсорной игрушки Nice Cube с уникальным цветовым рисунком.",
+        "official_url": "https://schylling.com/product/needoh-nice-cube-swirl/",
     },
     {
-        "item": "Casio G-SHOCK DW-5600",
-        "brand": "Casio",
-        "name": "G-SHOCK DW-5600UE-1V",
-        "series": "G-SHOCK 5600",
-        "description": "Классические часы Casio G-SHOCK DW-5600UE-1V из официальной линейки 5600.",
-        "official_url": "https://www.casio.com/us/watches/gshock/product.DW-5600UE-1V/",
+        "item": "NeeDoh Nice Ice Baby",
+        "brand": "Schylling",
+        "name": "NeeDoh Nice Ice Baby",
+        "series": "NeeDoh",
+        "description": "Карманная мини-версия сенсорного кубика NeeDoh размером около одного дюйма.",
+        "official_url": "https://schylling.com/product/needoh-nice-ice-baby/",
     },
     {
         "item": "Hello Kitty",
@@ -617,7 +589,7 @@ TREND_PROFILES = {
     "Spinner": ("seasonal", 130, 17, 7),
     "Sonny Angel": ("growth", 165, 59, 4),
     "Smiski": ("growth", 195, 43, 4),
-    "Sylvanian Families": ("stable", 100, 12, 18),
+    "REDMI Buds 6 Play": ("steady", 118, 9, 8),
     "Jellycat": ("growth", 205, 51, 5),
     "Hot Wheels": ("seasonal", 115, 18, 30),
     "Matchbox": ("stable", 100, 11, 16),
@@ -627,23 +599,22 @@ TREND_PROFILES = {
     "Пиратские миниатюры": ("declining", 75, 22, 5),
     "Коллекционные кошки": ("seasonal", 145, 22, 18),
     "Коллекционные собаки": ("stable", 110, 13, 17),
-    "Коллекционные мишки": ("stable", 130, 9, 15),
+    "Soundcore Select 4 Go": ("growth", 170, 15, 5),
     "Фигурки blind box": ("viral", 215, 58, 4),
     "Фигурки супергероев": ("cyclic", 170, 23, 16),
     "Gundam": ("stable", 155, 16, 20),
     "Динозавры": ("seasonal", 92, 24, 16),
     "Инопланетные фигурки": ("emerging", 235, 54, 2),
     "Фигурки-грибочки": ("cyclic", 125, 28, 8),
-    "Игрушки-акулы": ("seasonal", 180, 19, 13),
-    "Модели поездов": ("stable", 90, 10, 14),
-    "Игрушечные скутеры": ("viral", 165, 42, 4),
-    "Конструкторы": ("stable", 135, 14, 22),
-    "Кукольные домики": ("growth", 185, 35, 7),
+    "Logitech Pebble Mouse 2": ("steady", 138, 8, 12),
+    "Phomemo M02": ("growth", 176, 21, 4),
+    "Xiaomi Smart Band 10": ("steady", 154, 12, 9),
+    "Anker Nano Charger": ("steady", 132, 7, 10),
+    "Anker Nano Power Bank": ("growth", 184, 13, 6),
     "Squishy-пельмени": ("viral", 246, 74, 2),
     "Гоночные машинки": ("cyclic", 150, 21, 17),
     "Коллекционные миниатюры": ("growth", 125, 27, 8),
-
-    "Molly": ("steady", 110, 9, 0.01),
+    "UGREEN Nexode 30W": ("steady", 145, 8, 8),
     "Dimoo": ("rise", 126, 13, 0.03),
     "Crybaby": ("spike", 136, 18, 0.04),
     "Hirono": ("rise", 142, 14, 0.03),
@@ -654,17 +625,17 @@ TREND_PROFILES = {
     "Monopoly": ("seasonal", 112, 12, 0.02),
     "UNO": ("steady", 108, 8, 0.01),
     "Play-Doh": ("steady", 106, 7, 0.01),
-    "Nerf": ("seasonal", 120, 13, 0.02),
+    "Pokémon TCG 30th Celebration": ("comeback", 220, 22, 5),
     "My Little Pony": ("comeback", 132, 12, 0.02),
     "Barbie": ("spike", 140, 17, 0.04),
     "Fisher-Price Little People": ("steady", 100, 6, 0.01),
-    "LEGO City": ("steady", 96, 8, 0.01),
-    "LEGO Star Wars": ("seasonal", 114, 11, 0.02),
-    "LEGO Technic": ("steady", 102, 9, 0.01),
+    "Teenie NeeDoh": ("steady", 201, 10, 5),
+    "KPop Demon Hunters Cards": ("growth", 234, 28, 4),
+    "KPop Demon Hunters Keychains": ("spike", 246, 31, 2),
     "Rubik's Cube": ("comeback", 146, 14, 0.03),
-    "Instax Mini 12": ("spike", 134, 16, 0.04),
-    "Polaroid Now": ("rise", 128, 12, 0.03),
-    "Casio G-SHOCK DW-5600": ("steady", 116, 9, 0.01),
+    "NeeDoh Nice Cube": ("spike", 242, 48, 4),
+    "NeeDoh Nice Cube Swirl": ("rise", 214, 18, 3),
+    "NeeDoh Nice Ice Baby": ("spike", 236, 26, 2),
     "Hello Kitty": ("steady", 94, 8, 0.01),
     "Mega Pokemon": ("rise", 138, 11, 0.03),
     "Ravensburger Puzzle": ("seasonal", 122, 10, 0.02),
@@ -678,10 +649,14 @@ TREND_PROFILES = {
 
 def _synthetic_interest_value(week, profile, center, amplitude, baseline, phase):
     """Формирует условную кривую для демонстрации интерфейса."""
-    if profile == "viral":
-        curve = baseline + amplitude * exp(-((week - center) / 23) ** 2)
-    elif profile == "growth":
-        curve = baseline + amplitude / (1 + exp(max(-60, min(60, -(week - center) / 30))))
+    if profile in ("viral", "spike"):
+        width = 23 if profile == "viral" else 9
+        curve = baseline + amplitude * exp(-((week - center) / width) ** 2)
+    elif profile in ("growth", "rise"):
+        width = 30 if profile == "growth" else 22
+        curve = baseline + amplitude / (
+            1 + exp(max(-60, min(60, -(week - center) / width)))
+        )
     elif profile == "declining":
         curve = baseline + amplitude * exp(-week / max(35, center + 40))
     elif profile == "seasonal":
@@ -689,7 +664,17 @@ def _synthetic_interest_value(week, profile, center, amplitude, baseline, phase)
     elif profile == "cyclic":
         curve = baseline + amplitude * (0.5 + 0.5 * sin(2 * pi * week / 72 + phase))
     elif profile == "emerging":
-        curve = baseline + amplitude / (1 + exp(max(-60, min(60, -(week - center) / 9))))
+        curve = baseline + amplitude / (
+            1 + exp(max(-60, min(60, -(week - center) / 9)))
+        )
+    elif profile == "comeback":
+        early_wave = amplitude * 0.22 * exp(-week / 55)
+        return_wave = amplitude * 0.78 / (
+            1 + exp(max(-60, min(60, -(week - center) / 10)))
+        )
+        curve = baseline + early_wave + return_wave
+    elif profile == "steady":
+        curve = baseline + amplitude * 0.16 * sin(2 * pi * week / 84 + phase)
     else:
         curve = baseline + amplitude * 0.48 + amplitude * 0.12 * sin(
             2 * pi * week / 84 + phase
@@ -699,7 +684,24 @@ def _synthetic_interest_value(week, profile, center, amplitude, baseline, phase)
     return round(max(0, min(100, curve + noise)), 1)
 
 
+COMPACT_ELECTRONICS_ITEMS = {
+    "REDMI Buds 6 Play",
+    "Soundcore Select 4 Go",
+    "Logitech Pebble Mouse 2",
+    "Phomemo M02",
+    "Xiaomi Smart Band 10",
+    "Anker Nano Charger",
+    "Anker Nano Power Bank",
+    "UGREEN Nexode 30W",
+}
+
+
 def _ensure_tracked_item(connection, item_name):
+    category = (
+        "Компактная электроника"
+        if item_name in COMPACT_ELECTRONICS_ITEMS
+        else "Небольшие игрушки и коллекционные товары"
+    )
     connection.execute(
         """
         INSERT OR IGNORE INTO tracked_items
@@ -709,8 +711,12 @@ def _ensure_tracked_item(connection, item_name):
         (
             item_name,
             f"Товарная тема каталога: {item_name}",
-            "Коллекционные фигурки и игрушки",
+            category,
         ),
+    )
+    connection.execute(
+        "UPDATE tracked_items SET category = ? WHERE name = ?",
+        (category, item_name),
     )
     row = connection.execute(
         "SELECT id FROM tracked_items WHERE name = ?",
