@@ -426,7 +426,7 @@ PRODUCT_IMAGE_SLUGS = {
     "Phomemo M02": "mini-printer",
     "Xiaomi Smart Band 10": "smart-band",
     "Anker Nano Charger": "charger",
-    "Anker Nano Power Bank": "power-bank",
+    "Xiaomi 22.5W Power Bank": "power-bank",
     "UGREEN Nexode 30W": "charger",
     "NeeDoh Nice Cube": "squishy-dumplings",
     "NeeDoh Nice Cube Swirl": "squishy-dumplings",
