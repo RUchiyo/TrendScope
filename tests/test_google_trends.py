@@ -53,11 +53,11 @@ class GoogleTrendsCsvTests(unittest.TestCase):
 
     def test_import_is_idempotent_and_rejects_conflicting_values(self):
         csv_text = (
-            "Категория: Все категории\\n"
-            "\\n"
-            "Неделя,Labubu: (Россия),Pop It: (Россия)\\n"
-            "2026-01-04,25,0\\n"
-            "2026-01-11,30,10\\n"
+            "Категория: Все категории\n"
+            "\n"
+            "Неделя,Labubu: (Россия),Pop It: (Россия)\n"
+            "2026-01-04,25,0\n"
+            "2026-01-11,30,10\n"
         )
         path = self.write_csv(csv_text)
         changed_path = self.write_csv(
