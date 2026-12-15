@@ -9,8 +9,8 @@ from database.seed import (
 
 
 class RealCatalogTests(unittest.TestCase):
-    def test_catalog_contains_thirty_product_models(self):
-        self.assertEqual(len(CATALOG_PRODUCTS), 30)
+    def test_catalog_contains_sixty_product_models(self):
+        self.assertEqual(len(CATALOG_PRODUCTS), 60)
 
     def test_each_model_has_topic_name_brand_and_official_page(self):
         required_fields = ("item", "name", "brand", "series", "description", "official_url")
@@ -27,10 +27,10 @@ class RealCatalogTests(unittest.TestCase):
                 product["name"],
             )
 
-    def test_thirty_distinct_topics_have_separate_demo_curves(self):
+    def test_all_topics_have_separate_demo_curves(self):
         topic_names = {product["item"] for product in CATALOG_PRODUCTS}
 
-        self.assertEqual(len(topic_names), 30)
+        self.assertEqual(len(topic_names), 60)
         self.assertEqual(topic_names, set(TREND_PROFILES))
 
     def test_all_generated_values_stay_on_zero_to_one_hundred_scale(self):

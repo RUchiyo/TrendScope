@@ -10,3 +10,4 @@ data/*.db
 data/imports/*
 !data/imports/catalog_template.xlsx
 !data/imports/catalog_example.csv
+!data/imports/real_offers_2026-12-15.csv
