@@ -754,12 +754,13 @@ def get_products(currency=None):
         WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)
 
         GROUP BY p.id
+        HAVING (? IS NULL OR COUNT(DISTINCT lp.currency) > 0)
         ORDER BY ti.name, p.name
     """
 
     return fetch_all(
         query,
-        (currency, currency, *CATALOG_ITEM_NAMES),
+        (currency, currency, *CATALOG_ITEM_NAMES, currency),
     )
 
 
