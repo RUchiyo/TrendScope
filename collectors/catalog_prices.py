@@ -148,7 +148,7 @@ def _validate_http_url(line_number, value, column):
 
     if parsed_url.hostname.lower() in ("example.com", "www.example.com"):
         raise ValueError(
-            f"Строка {line_number}: example.com — адрес из шаблона, "
+            f"Строка {line_number}: example.com — пример адреса из шаблона, "
             f"замените его реальной страницей в колонке {column}."
         )
 
@@ -357,13 +357,10 @@ def import_catalog(path):
                         f"Строка {line_number}: заполните название модели (name)."
                     )
 
-                official_url = _cell_text(row.get("official_url"))
-                if official_url:
-                    _validate_http_url(
-                        line_number,
-                        official_url,
-                        "official_url",
-                    )
+                for column in ("official_url", "source_url"):
+                    url_value = _cell_text(row.get(column))
+                    if url_value:
+                        _validate_http_url(line_number, url_value, column)
 
                 product_id, updated = _ensure_product(connection, item_name, row)
                 if updated:
