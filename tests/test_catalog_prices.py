@@ -29,6 +29,7 @@ HEADERS = [
     "source_url",
     "brand",
     "official_url",
+    "category",
 ]
 
 
@@ -139,6 +140,45 @@ class CatalogPriceImportTests(unittest.TestCase):
                 self.assertEqual(repeated["offers_created"], 0)
                 self.assertEqual(repeated["prices_inserted"], 0)
                 self.assertEqual(repeated["prices_skipped"], 3)
+
+    def test_import_can_assign_compact_electronics_category(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_path = Path(temporary_directory)
+            temporary_db = temporary_path / "trendscope-test.db"
+            csv_path = temporary_path / "electronics.csv"
+
+            row = price_row("29.99", "2026-12-01")
+            row[HEADERS.index("currency")] = "USD"
+            row[HEADERS.index("category")] = "Компактная электроника"
+            write_csv(csv_path, [row])
+
+            with patch("database.db.DB_PATH", temporary_db):
+                seed_database()
+                import_catalog(csv_path)
+
+                with closing(get_connection()) as connection:
+                    category = connection.execute(
+                        "SELECT category FROM tracked_items WHERE name = ?",
+                        ("Тестовая тема",),
+                    ).fetchone()["category"]
+
+                self.assertEqual(category, "Компактная электроника")
+
+    def test_rejects_unknown_import_category(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_path = Path(temporary_directory)
+            temporary_db = temporary_path / "trendscope-test.db"
+            csv_path = temporary_path / "unknown-category.csv"
+
+            row = price_row("2490", "2026-12-01")
+            row[HEADERS.index("category")] = "Бытовая техника"
+            write_csv(csv_path, [row])
+
+            with patch("database.db.DB_PATH", temporary_db):
+                seed_database()
+
+                with self.assertRaisesRegex(ValueError, "Категория"):
+                    import_catalog(csv_path)
 
     def test_conflicting_price_for_same_date_rolls_back_import(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
