@@ -100,12 +100,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://www.mi.com/global/product/redmi-buds-6-play/",
     },
     {
-        "item": "Jellycat Bag Charm",
-        "brand": "Jellycat",
-        "name": "Amuseables Peanut Bag Charm",
-        "series": "Jellycat Bag Charms",
-        "description": "Компактная плюшевая подвеска Jellycat с карабином для сумки или рюкзака; указанный производителем размер — 18 × 5 × 5 см.",
-        "official_url": "https://jellycat.com/amuseables-peanut-bag-charm/",
+        "item": "Fuggler Mini Fuggmutts",
+        "brand": "ZURU",
+        "name": "Fuggler Mini Fuggmutts 5-Inch Keyring",
+        "series": "Fuggler Mini Fuggmutts",
+        "description": "Коллекционный плюшевый брелок размером 5 дюймов (около 12 см); в blind bag одна из семи разновидностей, есть редкий вариант.",
+        "official_url": "https://zurutoys.com/en-US/products/fuggler-mini-fuggmutts-5-inch-keyring-157134",
     },
     {
         "item": "Hot Wheels",
@@ -253,18 +253,12 @@ CATALOG_PRODUCTS = [
         "official_url": "https://funko.com/",
     },
     {
-        "item": "Фигурки-грибочки",
-        "brand": "Jazwares",
-        "name": "Enid the Neon Yellow Mushroom",
-        "series": "Nature Squad",
-        "description": (
-            "Мягкая коллекционная игрушка-гриб Enid из серии Squishmallows "
-            "размером 12 дюймов."
-        ),
-        "official_url": (
-            "https://shop.jazwares.com/products/"
-            "squishmallows-enid-neon-yellow-mushroom"
-        ),
+        "item": "Furby Minis",
+        "brand": "Hasbro",
+        "name": "Furby Minis Surprise 2-Pack Series 2",
+        "series": "Furby Minis Series 2",
+        "description": "Коллекционный blind bag с двумя фигурками Furby размером около 1 дюйма; во второй серии 24 персонажа, рекомендованная цена выпуска — $3.99 за пару.",
+        "official_url": "https://newsroom.hasbro.com/static-files/bd7a8f8c-7280-468e-b732-1e39efae6f4c#page=14",
     },
     {
         "item": "Logitech Pebble Mouse 2",
@@ -591,7 +585,7 @@ TREND_PROFILES = {
     "Sonny Angel": ("growth", 165, 59, 4),
     "Smiski": ("growth", 195, 43, 4),
     "REDMI Buds 6 Play": ("steady", 118, 9, 8),
-    "Jellycat Bag Charm": ("growth", 205, 51, 5),
+    "Fuggler Mini Fuggmutts": ("growth", 205, 51, 5),
     "Hot Wheels": ("seasonal", 115, 18, 30),
     "Matchbox": ("stable", 100, 11, 16),
     "Beyblade X": ("viral", 231, 66, 3),
@@ -606,7 +600,7 @@ TREND_PROFILES = {
     "Gundam": ("stable", 155, 16, 20),
     "Динозавры": ("seasonal", 92, 24, 16),
     "Инопланетные фигурки": ("emerging", 235, 54, 2),
-    "Фигурки-грибочки": ("cyclic", 125, 28, 8),
+    "Furby Minis": ("cyclic", 125, 28, 8),
     "Logitech Pebble Mouse 2": ("steady", 138, 8, 12),
     "Phomemo D30": ("growth", 176, 21, 4),
     "Xiaomi Smart Band 10": ("steady", 154, 12, 9),
