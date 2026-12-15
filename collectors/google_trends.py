@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 from database.db import get_connection
+from database.bootstrap import ensure_database_ready
 
 
 METRIC = "interest_index"
@@ -106,6 +107,7 @@ def read_csv_file(csv_path):
 def import_google_trends(csv_path):
     """Импортирует CSV в базу, пропуская уже существующие точки."""
     item_names, observations = read_csv_file(csv_path)
+    ensure_database_ready()
     dates = sorted({row["observed_at"] for row in observations})
 
     source_name = (
@@ -155,7 +157,7 @@ def import_google_trends(csv_path):
                 item_id = item_ids[observation["item_name"]]
                 exists = connection.execute(
                     """
-                    SELECT 1
+                    SELECT value
                     FROM popularity_observations
                     WHERE tracked_item_id = ?
                         AND product_id IS NULL
@@ -172,6 +174,12 @@ def import_google_trends(csv_path):
                 ).fetchone()
 
                 if exists:
+                    if abs(float(exists["value"]) - observation["value"]) > 1e-9:
+                        raise ValueError(
+                            f"Для товара {observation['item_name']} уже есть "
+                            f"другое значение индекса на дату "
+                            f"{observation['observed_at']} в этом наборе Google Trends."
+                        )
                     skipped += 1
                     continue
 
