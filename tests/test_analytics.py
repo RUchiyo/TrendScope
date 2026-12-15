@@ -1,6 +1,6 @@
 import unittest
 
-from analytics import calculate_price_statistics
+from analytics import calculate_price_statistics, format_price
 from popularity import calculate_popularity_summary
 
 
@@ -20,6 +20,12 @@ class PriceStatisticsTests(unittest.TestCase):
 
     def test_empty_input(self):
         self.assertIsNone(calculate_price_statistics([]))
+
+    def test_format_price_uses_currency_code_and_decimal_places(self):
+        self.assertEqual(format_price(26.99, "USD"), "26,99 USD")
+        self.assertEqual(format_price(5.0, "RUB"), "5 ₽")
+        self.assertEqual(format_price(1234.5, "EUR"), "1 234,50 EUR")
+        self.assertEqual(format_price(None, "USD"), "—")
 
 
 class PopularitySummaryTests(unittest.TestCase):
