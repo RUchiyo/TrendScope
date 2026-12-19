@@ -56,7 +56,7 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 app.run()
 
                 self.assertEqual(list(app.exception), [])
-                self.assertEqual(app.radio[0].value, "Обзор")
+                self.assertEqual(app.radio[0].value, "Каталог")
 
                 app.radio[0].set_value("Каталог").run()
                 self.assertEqual(list(app.exception), [], "Каталог")
@@ -64,7 +64,7 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 search_input = next(
                     widget
                     for widget in app.text_input
-                    if widget.label == "Название товара, модели или серии"
+                    if widget.label == "Поиск по названию, бренду, серии или описанию"
                 )
                 search_input.set_value("Imported Mini Bluetooth Device").run()
                 self.assertEqual(
@@ -78,6 +78,17 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                         for element in app.markdown
                     ),
                     "Ручной товар должен отображаться в каталоге.",
+                )
+
+                # Бренд также должен участвовать в поиске.
+                search_input.set_value("Test brand").run()
+                self.assertEqual(list(app.exception), [], "Поиск по бренду")
+                self.assertTrue(
+                    any(
+                        "Imported Mini Bluetooth Device" in element.value
+                        for element in app.markdown
+                    ),
+                    "Поиск по бренду должен находить модель.",
                 )
                 search_input.set_value("").run()
                 self.assertEqual(list(app.exception), [], "Сброс поиска")
