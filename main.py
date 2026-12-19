@@ -1063,7 +1063,7 @@ if "page_navigation_catalog_first" not in st.session_state:
 
 
 def navigate_to(page_name):
-    st.session_state["page_navigation"] = page_name
+    st.session_state["page_navigation_catalog_first"] = page_name
 
 
 st.sidebar.markdown(
