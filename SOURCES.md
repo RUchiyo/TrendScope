@@ -172,8 +172,7 @@
 | Logitech Pebble Mouse 2 M350s | Комус | Чёрный 910-007015 | 2 326 ₽ | https://www.komus.ru/katalog/tekhnika/kompyutery-i-periferiya/periferijnye-ustrojstva/myshi/myshi-besprovodnye/mysh-besprovodnaya-logitech-pebble-mouse-2-m350s-chernaya-910-007015-/p/2058717/ |
 | Logitech Pebble Mouse 2 M350s | DNS | Белый 910-007013 | 2 499 ₽ | https://www.dns-shop.ru/product/265f22f5faf3d9cb/mys-besprovodnaa-logitech-pebble-2-m350s-910-007013-belyj/ |
 | Xiaomi Smart Band 10 | DNS | Чёрный | 3 199 ₽ | https://www.dns-shop.ru/product/8abbee5c2a35d0a4/fitnes-braslet-xiaomi-smart-band-10/ |
-| Soundcore Select 4 Go | Яндекс Маркет, Anker официальный авторизованный магазин | Чёрный A31X1011 | 2 018 ₽ | https://market.yandex.ru/category/anker-soundcore-select-kolonka |
-| Soundcore Select 4 Go | Яндекс Маркет, Anker официальный авторизованный магазин | Синий A31X1031 | 2 015 ₽ | https://market.yandex.ru/category/anker-soundcore-select-kolonka |
+| Soundcore Select 4 Go | Яндекс Маркет, Anker официальный авторизованный магазин | Чёрный A31X1011 | 3 109 ₽ | https://market.yandex.ru/card/portativnaya-akustika-anker-soundcore-select-4-go-a31x1011-chernyy/4447024656 |
 | REDMI Buds 6 Play | Wildberries, авторизованный партнёр Нова | Чёрный BHR8776GL | 1 390 ₽ | https://www.wildberries.ru/catalog/264068296/detail.aspx |
 | REDMI Buds 6 Play | Quke | Чёрный | 3 190 ₽ | https://quke.ru/shop/naushniki-i-audiotehnika/besprovodnye-naushniki/redmi/model-redmi-buds-6-play |
 | REDMI Buds 6 Play | Quke | Голубой | 3 190 ₽ | https://quke.ru/shop/naushniki-i-audiotehnika/besprovodnye-naushniki/redmi/model-redmi-buds-6-play |
