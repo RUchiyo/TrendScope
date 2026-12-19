@@ -185,6 +185,10 @@
 | Mini BarbieLand Mini Doll House | Детский мир | Mini Doll House HYF44/HYF45 | 1 299 ₽ | https://www.detmir.ru/product/index/id/6661669/ |
 | UNO Card Game | Ozon (продавец на странице не указан) | Listing 1441855063 | 614 ₽ | https://www.ozon.ru/product/nastolnaya-igra-uno-mattel-kartochnaya-igra-uno-s-pravilami-na-russkom-yazyke-1441855063/ |
 | My Little Pony Figure | Детский мир | Secret Rings F1289EU2 | 149 ₽ | https://www.detmir.ru/product/index/id/3491206/ |
+| Anker Nano Charger (30W) | Techonya | White A2147 | 2 190 ₽ | https://techonya.ru/catalog/setevye_zu/23289/ |
+| REDMI Buds 6 Play | Ситилинк через Яндекс Маркет | Чёрный BHR8776GL | 1 249 ₽ | https://market.yandex.ru/card/naushniki-xiaomi-redmi-redmi-buds-6-play-bluetooth-vnutrikanalnyye-chernyy-bhr8776gl/103582708630 |
+| Xiaomi 22.5W Power Bank 10000mAh | DNS | Бежевый GL | 2 199 ₽ | https://www.dns-shop.ru/product/e135ee5f6117d0a4/portativnyj-akkumulyator-xiaomi-gl-bezevyj/ |
+
 
 
 ### Ограничения снимка
