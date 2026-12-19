@@ -157,3 +157,34 @@
 - Прогноз популярности и прогноз цен не реализованы.
 
 Таким образом, система показывает проверяемые наблюдения и демонстрационные примеры раздельно, не выдавая условные числа за рыночные факты.
+
+
+## Дополнительные фотографии товаров
+
+В карточках части моделей используются фотографии, загружаемые с публичных страниц магазинов и производителей. Ссылка на источник фотографии отображается непосредственно под изображением в приложении. Если фотография для товарной темы не добавлена или внешний источник недоступен, показывается локальная SVG-иллюстрация с пометкой, что это не фотография.
+
+## Снимок цен российских магазинов и площадок — 19 декабря 2026 года
+
+Все значения ниже сохранены как отдельные наблюдения с валютой RUB и ссылкой на страницу, где была найдена цена. Это датированный снимок, не гарантия наличия и не автоматическое обновление цен.
+
+| Модель | Продавец / площадка | Вариант | Цена | Ссылка |
+|---|---|---|---:|---|
+| Logitech Pebble Mouse 2 M350s | Комус | Чёрный 910-007015 | 2 326 ₽ | https://www.komus.ru/katalog/tekhnika/kompyutery-i-periferiya/periferijnye-ustrojstva/myshi/myshi-besprovodnye/mysh-besprovodnaya-logitech-pebble-mouse-2-m350s-chernaya-910-007015-/p/2058717/ |
+| Logitech Pebble Mouse 2 M350s | DNS | Белый 910-007013 | 2 499 ₽ | https://www.dns-shop.ru/product/265f22f5faf3d9cb/mys-besprovodnaa-logitech-pebble-2-m350s-910-007013-belyj/ |
+| Xiaomi Smart Band 10 | DNS | Чёрный | 3 199 ₽ | https://www.dns-shop.ru/product/8abbee5c2a35d0a4/fitnes-braslet-xiaomi-smart-band-10/ |
+| Soundcore Select 4 Go | Яндекс Маркет, Anker официальный авторизованный магазин | Чёрный A31X1011 | 2 018 ₽ | https://market.yandex.ru/category/anker-soundcore-select-kolonka |
+| Soundcore Select 4 Go | Яндекс Маркет, Anker официальный авторизованный магазин | Синий A31X1031 | 2 015 ₽ | https://market.yandex.ru/category/anker-soundcore-select-kolonka |
+| REDMI Buds 6 Play | Wildberries, авторизованный партнёр Нова | Чёрный BHR8776GL | 1 390 ₽ | https://www.wildberries.ru/catalog/264068296/detail.aspx |
+| REDMI Buds 6 Play | Quke | Чёрный | 3 190 ₽ | https://quke.ru/shop/naushniki-i-audiotehnika/besprovodnye-naushniki/redmi/model-redmi-buds-6-play |
+| REDMI Buds 6 Play | Quke | Голубой | 3 190 ₽ | https://quke.ru/shop/naushniki-i-audiotehnika/besprovodnye-naushniki/redmi/model-redmi-buds-6-play |
+| NeeDoh Nice Cube | Wildberries, продавец Favorite | Фиолетовый | 364 ₽ | https://www.wildberries.ru/catalog/1098050438/detail.aspx |
+| Hot Wheels Premium Car Culture | Wildberries, продавец «Находки из Китая» | Jaguar VR1 1:64 | 982 ₽ | https://www.wildberries.ru/catalog/2410825149/detail.aspx |
+| Mini Brands Really Works Vinyl Playset Series 1 | Детский мир | Series 1 | 3 999 ₽ | https://www.detmir.ru/product/index/id/7160811/ |
+
+### Ограничения снимка
+
+- Цена зависит от региона, скидок, программы лояльности и продавца на маркетплейсе.
+- Несколько карточек на одной площадке не означают независимые рыночные наблюдения.
+- Предложения не покрывают весь каталог из 62 моделей: на дату снимка подтверждённые цены есть только у части ассортимента.
+- Значения не конвертируются между валютами и не используются как прогноз.
+- Автоматический сбор с маркетплейсов не включён; повторное обновление выполняется контролируемым ручным импортом.
