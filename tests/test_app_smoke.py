@@ -44,6 +44,10 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 popular_button.click().run()
                 self.assertEqual(app.radio[0].value, "Каталог")
                 self.assertTrue(any(header.value == "Карточка товара" for header in app.subheader))
+                self.assertTrue(
+                    any(widget.value == "Сначала популярные" for widget in app.selectbox),
+                    "Каталог должен открываться с приоритетом популярных товаров",
+                )
                 self.assertEqual(list(app.exception), [], "Открытие товара")
 
                 app.radio[0].set_value("Обзор").run()
