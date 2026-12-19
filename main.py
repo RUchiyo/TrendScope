@@ -492,8 +492,6 @@ PRODUCT_PHOTOS = {
     "NeeDoh Nice Cube": {"url":"https://hypeselection.com/cdn/shop/files/hypeselection-blue-squishy-fidget-toy-a1b2c3d4_efa85291-1715-4ee0-8c4f-18e640e21e9e.webp?v=1776987009&width=720","source":"HypeSelection","source_url":"https://hypeselection.com/products/needoh-nice-cube-blue-squishy-fidget-toy"},
     "My Little Pony": {"url":"https://catalog-cdn.detmir.st/media/SJAOS3pgGEteA1NRmu0kABvsLO9V_Z26gRjxKmqgm4w%3D.jpeg","source":"Детский мир","source_url":"https://www.detmir.ru/product/index/id/3491206/"},
     "UNO": {"url":"https://shop.mattel.com.au/cdn/shop/files/w2087.png?v=1688900884&width=1445","source":"Mattel","source_url":"https://shop.mattel.com/products/uno-gdj85"},
-},
-
     "Fuggler Mini Fuggmutts": {
         "url": "https://static.wixstatic.com/media/2347e8_49065038a5a94bb9a2d4120880cda0e4~mv2.webp/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/2347e8_49065038a5a94bb9a2d4120880cda0e4~mv2.webp",
         "source": "Collector Barbie",
@@ -524,6 +522,7 @@ PRODUCT_PHOTOS = {
         "source": "Allegro",
         "source_url": "https://allegro.pl/kategoria/antystresowe-kostki-antystresowe-259502?string=dream+drop+needoh",
     },
+}
 
 
 def get_product_image(item_name):
