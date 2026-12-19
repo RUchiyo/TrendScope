@@ -4,6 +4,7 @@ from contextlib import closing
 from pathlib import Path
 
 from collectors.catalog_prices import import_catalog
+from collectors.public_market_signals import import_public_market_signals
 from database.db import get_connection, initialize_database
 from database.seed import CATALOG_PRODUCTS, seed_database
 
@@ -14,6 +15,9 @@ SAMPLE_PRICES_PATH = (
 )
 ADDITIONAL_PRICES_PATH = (
     PROJECT_ROOT / "data" / "imports" / "real_offers_2026-12-19.csv"
+)
+PUBLIC_MARKET_SIGNALS_PATH = (
+    PROJECT_ROOT / "data" / "imports" / "public_market_signals_2026-12-19.csv"
 )
 
 
@@ -72,8 +76,14 @@ def ensure_database_ready():
         stats = import_catalog(ADDITIONAL_PRICES_PATH)
         imported_prices += stats["prices_inserted"]
 
+    market_signals_imported = 0
+    if PUBLIC_MARKET_SIGNALS_PATH.is_file():
+        stats = import_public_market_signals(PUBLIC_MARKET_SIGNALS_PATH)
+        market_signals_imported = stats["inserted"]
+
     return {
         "catalog_models_missing_before_seed": len(missing),
         "prices_imported": imported_prices,
+        "market_signals_imported": market_signals_imported,
         "price_observations": _price_observations_count(),
     }
