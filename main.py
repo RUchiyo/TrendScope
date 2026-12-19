@@ -514,8 +514,14 @@ def render_product_image(item_name):
 
 
 def select_catalog_product(product_id):
-    """Выбирает товар из карточки каталога."""
-    st.session_state["catalog_selected_product"] = product_id
+    """Открывает подробную карточку выбранной модели."""
+    st.session_state["catalog_selected_product_id"] = product_id
+
+
+def open_product_from_overview(product_id):
+    """Открывает выбранную модель из блока популярных товаров."""
+    st.session_state["catalog_selected_product_id"] = product_id
+    st.session_state["page_navigation_catalog_first"] = "Каталог"
 
 
 def filter_chart_period(dataframe, key_prefix):
@@ -1064,7 +1070,7 @@ def show_product_details(product):
 
 # Состояние навигации нужно для переходов с главной страницы.
 if "page_navigation_catalog_first" not in st.session_state:
-    st.session_state["page_navigation_catalog_first"] = "Каталог"
+    st.session_state["page_navigation_catalog_first"] = "Обзор"
 
 
 def navigate_to(page_name):
@@ -1137,7 +1143,78 @@ if page == "Обзор":
         unsafe_allow_html=True,
     )
 
-    # На главной показываем только фактическую выгрузку Google Trends.
+    # Подборка товаров, связанных с опубликованными рыночными сигналами.
+    # Метрики относятся к бренду или категории, а не доказывают популярность
+    # конкретного SKU — это явно подписано в карточках.
+    popular_product_specs = [
+        {
+            "item_name": "Фигурки blind box",
+            "product_name": "SKULLPANDA",
+            "signal": "Продажи blind box на Wildberries",
+            "value": "+73%",
+            "period": "Обзор рынка 2026 года",
+            "scope": "Категорийный показатель, не рейтинг конкретной фигурки.",
+        },
+        {
+            "item_name": "Labubu",
+            "product_name": "THE MONSTERS - Exciting Macaron Vinyl Face Blind Box",
+            "signal": "Продажи blind box на Wildberries",
+            "value": "+73%",
+            "period": "Обзор рынка 2026 года",
+            "scope": "Категорийный показатель для формата blind box.",
+        },
+        {
+            "item_name": "Mini BarbieLand",
+            "product_name": "Mini BarbieLand Mini Dolls",
+            "signal": "Продажи кукол Barbie на Avito",
+            "value": "×3",
+            "period": "Лето 2026 к прошлому лету",
+            "scope": "Данные относятся к бренду Barbie в целом.",
+        },
+    ]
+    popular_products = []
+    for spec in popular_product_specs:
+        match = next(
+            (
+                product for product in products
+                if product["item_name"] == spec["item_name"]
+                and product["product_name"] == spec["product_name"]
+            ),
+            None,
+        )
+        if match is not None:
+            popular_products.append((match, spec))
+
+    st.subheader("Популярные товары и рыночные тренды")
+    st.caption(
+        "Подборка связана с опубликованными показателями рынка. "
+        "Тренд категории или бренда не означает, что конкретная модель "
+        "продалась на указанную величину."
+    )
+    if popular_products:
+        popular_columns = st.columns(len(popular_products))
+        for column, (popular_product, spec) in zip(popular_columns, popular_products):
+            with column:
+                with st.container(border=True):
+                    render_product_image(popular_product["item_name"])
+                    st.markdown(f"#### {popular_product['product_name']}")
+                    st.caption(popular_product["item_name"])
+                    st.metric(spec["signal"], spec["value"])
+                    st.caption(f'{spec["period"]}. {spec["scope"]}')
+                    st.button(
+                        "Открыть товар →",
+                        key=f'overview_popular_{popular_product["product_id"]}',
+                        type="primary",
+                        on_click=open_product_from_overview,
+                        args=(popular_product["product_id"],),
+                        width="stretch",
+                    )
+    else:
+        st.info("Популярные модели пока не найдены в каталоге.")
+
+    st.divider()
+
+
     # Синтетические графики не смешиваются с реальным поисковым интересом.
     actual_sources = [
         source
@@ -1559,8 +1636,27 @@ elif page == "Каталог":
         current_page * page_size:(current_page + 1) * page_size
     ]
 
+    valid_product_ids = [p["product_id"] for p in filtered]
+    selected_product_id = st.session_state.get("catalog_selected_product_id")
+    if selected_product_id not in valid_product_ids:
+        selected_product_id = valid_product_ids[0] if valid_product_ids else None
+        st.session_state["catalog_selected_product_id"] = selected_product_id
+
+    if selected_product_id is not None:
+        selected_product = next(
+            p for p in filtered if p["product_id"] == selected_product_id
+        )
+        st.subheader("Карточка товара")
+        st.button(
+            "Закрыть карточку",
+            key="catalog_close_product_detail",
+            on_click=lambda: st.session_state.update({"catalog_selected_product_id": None}),
+        )
+        show_product_details(selected_product)
+        st.divider()
+
     if visible_products:
-        st.markdown("### Выберите товар")
+        st.markdown("### Каталог моделей")
 
         for row_start in range(0, len(visible_products), 3):
             card_columns = st.columns(3)
@@ -1592,36 +1688,13 @@ elif page == "Каталог":
                             st.caption("Пока нет ценовых наблюдений")
 
                         st.button(
-                            "Открыть карточку",
+                            "Открыть карточку →",
                             key=f"catalog_open_{product['product_id']}",
+                            type="primary",
                             on_click=select_catalog_product,
                             args=(product["product_id"],),
                             width="stretch",
                         )
-
-        st.divider()
-        st.subheader("Карточка выбранной модели")
-
-        valid_product_ids = [p["product_id"] for p in filtered]
-        if st.session_state.get("catalog_selected_product") not in valid_product_ids:
-            st.session_state["catalog_selected_product"] = valid_product_ids[0]
-
-        selected_id = st.selectbox(
-            "Модель",
-            options=valid_product_ids,
-            format_func=lambda product_id: next(
-                f'{p["item_name"]} — {p["product_name"]}'
-                for p in filtered
-                if p["product_id"] == product_id
-            ),
-            key="catalog_selected_product",
-        )
-
-        selected_product = next(
-            p for p in filtered
-            if p["product_id"] == selected_id
-        )
-        show_product_details(selected_product)
 
     else:
         st.warning(

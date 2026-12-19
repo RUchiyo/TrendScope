@@ -29,7 +29,19 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 app.run()
 
                 self.assertEqual(list(app.exception), [])
+                self.assertEqual(app.radio[0].value, "Обзор")
+                self.assertTrue(any(header.value == "Популярные товары и рыночные тренды" for header in app.subheader))
+
+                popular_button = next(
+                    button for button in app.button
+                    if button.label == "Открыть товар →"
+                )
+                popular_button.click().run()
                 self.assertEqual(app.radio[0].value, "Каталог")
+                self.assertTrue(any(header.value == "Карточка товара" for header in app.subheader))
+                self.assertEqual(list(app.exception), [], "Открытие товара")
+
+                app.radio[0].set_value("Обзор").run()
 
                 app.radio[0].set_value("Обзор").run()
                 self.assertEqual(list(app.exception), [], "Обзор")
