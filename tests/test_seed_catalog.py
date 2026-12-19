@@ -40,6 +40,11 @@ class RealCatalogTests(unittest.TestCase):
         self.assertNotIn("Коллекционные роботы", products)
         self.assertNotIn("Pokémon TCG 30th Celebration", products)
         self.assertNotIn("Pokemon Trading Card Game", products)
+        self.assertNotIn("Mini BarbieLand", products)
+        self.assertIn("Антистресс-пельмень", products)
+        dumpling = products["Антистресс-пельмень"]
+        self.assertEqual(dumpling["name"], "Mystery Dumpling Squish Toy")
+        self.assertIn("wildberries.ru/catalog/1388877628", dumpling["official_url"])
 
         mini_brands = products["Mini Brands Really Works Vinyl"]
         self.assertEqual(

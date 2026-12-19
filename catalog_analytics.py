@@ -6,7 +6,6 @@ POPULAR_ITEM_ORDER = (
     "Labubu",
     "Фигурки blind box",
     "Антистресс-пельмень",
-    "Mini BarbieLand",
     "Winx",
     "Pop It",
     "Spinner",
@@ -19,11 +18,10 @@ POPULAR_ITEM_ORDER = (
     "Hot Wheels",
 )
 
-# Для этих моделей допустим показ только контекстной статистики бренда,
-# с явной подписью, что показатель не относится к конкретному SKU.
-POPULARITY_CONTEXT_ITEMS = {
-    "Mini BarbieLand": ("Barbie",),
-}
+# Дополнительные брендовые контексты добавляются только при наличии
+# отдельного обоснованного сигнала; сейчас карточки используют свои темы.
+POPULARITY_CONTEXT_ITEMS = {}
+
 
 
 def sort_products_by_popularity(products):

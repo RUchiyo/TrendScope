@@ -422,6 +422,7 @@ PRODUCT_IMAGE_SLUGS = {
     "Anker Nano Charger": "charger",
     "Xiaomi 22.5W Power Bank": "power-bank",
     "UGREEN Nexode 30W": "charger",
+    "Антистресс-пельмень": "squishy-dumplings",
     "NeeDoh Nice Cube": "squishy-dumplings",
     "NeeDoh Nice Cube Swirl": "squishy-dumplings",
     "NeeDoh Nice Ice Baby": "squishy-dumplings",
@@ -433,7 +434,6 @@ PRODUCT_IMAGE_SLUGS = {
     "Furby Furblets Derpy Tiger": "blind-box",
     "Pokémon Sitting Cuties": "mini-brands",
     "Monopoly Deal": "trading-cards",
-    "Mini BarbieLand": "mini-brands",
     "Hello Kitty Keychain": "blind-box",
     "Furby Furblets Saja Boy Demon": "blind-box",
     "Furby Minis": "blind-box",
@@ -490,7 +490,6 @@ PRODUCT_PHOTOS = {
     "UGREEN Nexode 30W": {"url":"https://uk.ugreen.com/cdn/shop/files/ugreen-nexode-30w-gan-wall-charger-4.jpg?v=1704876450","source":"UGREEN","source_url":"https://uk.ugreen.com/products/ugreen-nexode-30w-gan-wall-charger?variant=46965226832178"},
     "Hot Wheels": {"url":"https://99diecast.com/cdn/shop/files/HW-HKC77_front_700x700.jpg?v=1732386567","source":"99Diecast","source_url":"https://99diecast.com/products/hot-wheels-mclaren-f1-car-culture-2024"},
     "NeeDoh Nice Cube": {"url":"https://hypeselection.com/cdn/shop/files/hypeselection-blue-squishy-fidget-toy-a1b2c3d4_efa85291-1715-4ee0-8c4f-18e640e21e9e.webp?v=1776987009&width=720","source":"HypeSelection","source_url":"https://hypeselection.com/products/needoh-nice-cube-blue-squishy-fidget-toy"},
-    "Mini BarbieLand": {"url":"https://catalog-cdn.detmir.st/media/PlqMjsLCcYfeZxU8wjhWgtMKKpcqcFEJJQbIImUq_EY%3D.jpeg","source":"Детский мир","source_url":"https://www.detmir.ru/product/index/id/6661669/"},
     "My Little Pony": {"url":"https://catalog-cdn.detmir.st/media/SJAOS3pgGEteA1NRmu0kABvsLO9V_Z26gRjxKmqgm4w%3D.jpeg","source":"Детский мир","source_url":"https://www.detmir.ru/product/index/id/3491206/"},
     "UNO": {"url":"https://shop.mattel.com.au/cdn/shop/files/w2087.png?v=1688900884&width=1445","source":"Mattel","source_url":"https://shop.mattel.com/products/uno-gdj85"},
 }
@@ -1107,11 +1106,6 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
             )
             charts_rendered += 1
 
-            if POPULARITY_CONTEXT_ITEMS.get(product["item_name"]):
-                st.caption(
-                    "Контекст бренда Barbie в целом; показатель не является "
-                    "измерением популярности конкретной модели Mini BarbieLand."
-                )
             if source_name and chart_df["source_url"].notna().any():
                 source_url = chart_df["source_url"].dropna().iloc[0]
                 st.caption(f"Источник: [{source_name}]({source_url})")
@@ -1445,6 +1439,14 @@ if page == "Обзор":
     # конкретного SKU — это явно подписано в карточках.
     popular_product_specs = [
         {
+            "item_name": "Антистресс-пельмень",
+            "product_name": "Mystery Dumpling Squish Toy",
+            "signal": "Запросы «сквиш пельмень» в Wordstat",
+            "value": "~60 тыс./мес.",
+            "period": "Россия, 14.06–13.07.2026",
+            "scope": "Поисковый интерес, а не количество продаж.",
+        },
+        {
             "item_name": "Фигурки blind box",
             "product_name": "SKULLPANDA",
             "signal": "Продажи blind box на Wildberries",
@@ -1460,16 +1462,9 @@ if page == "Обзор":
             "period": "Обзор рынка 2026 года",
             "scope": "Категорийный показатель для формата blind box.",
         },
-        {
-            "item_name": "Mini BarbieLand",
-            "product_name": "Mini BarbieLand Mini Dolls",
-            "signal": "Продажи кукол Barbie на Avito",
-            "value": "×3",
-            "period": "Лето 2026 к прошлому лету",
-            "scope": "Данные относятся к бренду Barbie в целом.",
-        },
     ]
     popular_products = []
+    featured_ids = set()
     for spec in popular_product_specs:
         match = next(
             (
@@ -1481,31 +1476,62 @@ if page == "Обзор":
         )
         if match is not None:
             popular_products.append((match, spec))
+            featured_ids.add(match["product_id"])
+
+    # Дополняем подборку моделями с реальными предложениями и ценами в базе.
+    for product in sort_products_by_popularity(products):
+        if len(popular_products) >= 6:
+            break
+        if product["product_id"] in featured_ids or product["offers_count"] <= 0:
+            continue
+        popular_products.append((product, None))
+        featured_ids.add(product["product_id"])
 
     st.subheader("Популярные товары и рыночные тренды")
     st.caption(
-        "Подборка связана с опубликованными показателями рынка. "
-        "Тренд категории или бренда не означает, что конкретная модель "
-        "продалась на указанную величину."
+        "В подборке — опубликованные рыночные сигналы и товары с реальными "
+        "ценовыми предложениями в базе. Категорийные показатели не являются "
+        "статистикой продаж конкретной модели."
     )
     if popular_products:
-        popular_columns = st.columns(len(popular_products))
-        for column, (popular_product, spec) in zip(popular_columns, popular_products):
-            with column:
-                with st.container(border=True):
-                    render_product_image(popular_product["item_name"], popular_product["product_name"])
-                    st.markdown(f"#### {popular_product['product_name']}")
-                    st.caption(popular_product["item_name"])
-                    st.metric(spec["signal"], spec["value"])
-                    st.caption(f'{spec["period"]}. {spec["scope"]}')
-                    st.button(
-                        "Открыть товар →",
-                        key=f'overview_popular_{popular_product["product_id"]}',
-                        type="primary",
-                        on_click=open_product_from_overview,
-                        args=(popular_product["product_id"],),
-                        width="stretch",
-                    )
+        for row_start in range(0, len(popular_products), 3):
+            popular_columns = st.columns(3)
+            for column, (popular_product, spec) in zip(
+                popular_columns,
+                popular_products[row_start:row_start + 3],
+            ):
+                with column:
+                    with st.container(border=True):
+                        render_product_image(
+                            popular_product["item_name"],
+                            popular_product["product_name"],
+                        )
+                        st.markdown(f"#### {popular_product['product_name']}")
+                        st.caption(popular_product["item_name"])
+                        if spec is not None:
+                            st.metric(spec["signal"], spec["value"])
+                            st.caption(f'{spec["period"]}. {spec["scope"]}')
+                        else:
+                            st.metric(
+                                "Предложений в базе",
+                                popular_product["offers_count"],
+                            )
+                            if popular_product["min_price"] is not None:
+                                st.caption(
+                                    "Диапазон цен: "
+                                    f'{format_price(popular_product["min_price"], popular_product["price_currency"])} — '
+                                    f'{format_price(popular_product["max_price"], popular_product["price_currency"])}'
+                                )
+                            else:
+                                st.caption("Цены доступны в карточке товара.")
+                        st.button(
+                            "Открыть товар →",
+                            key=f'overview_popular_{popular_product["product_id"]}',
+                            type="primary",
+                            on_click=open_product_from_overview,
+                            args=(popular_product["product_id"],),
+                            width="stretch",
+                        )
     else:
         st.info("Популярные модели пока не найдены в каталоге.")
 
