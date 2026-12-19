@@ -21,6 +21,7 @@ from popularity import (
     get_popularity_history,
     get_popularity_items,
     get_popularity_sources,
+    metric_display_name,
 )
 
 
@@ -1719,24 +1720,24 @@ elif page == "Аналитика":
         st.info("В каталоге пока нет моделей для анализа цен.")
 
     st.divider()
-    st.subheader("Анализ поискового интереса")
+    st.subheader("Популярность и рыночные индикаторы")
 
     popularity_sources = get_popularity_sources()
 
     if not popularity_sources:
-        st.info("Наблюдения поискового интереса пока отсутствуют.")
+        st.info("Публичные наблюдения популярности пока отсутствуют.")
     else:
         source_ids = [source["id"] for source in popularity_sources]
         selected_source_id = st.selectbox(
             "Набор данных",
             options=source_ids,
             format_func=lambda source_id: next(
-                source["name"]
+                f'{source["name"]} · {metric_display_name(source["metric"])}'
                 for source in popularity_sources
                 if source["id"] == source_id
             ),
             key="popularity_source",
-            help="Выбирайте отдельно фактическую выгрузку Google Trends или учебный демонстрационный набор.",
+            help="Выбирайте отдельную метрику и её первичный источник: Google Trends, Wordstat, Ozon, Wildberries или Avito.",
         )
 
         selected_source = next(
@@ -1760,14 +1761,20 @@ elif page == "Аналитика":
         if selected_metric == "illustrative_interest_index":
             st.warning(
                 "Демонстрационные графики: значения сгенерированы программно "
-                "для показа интерфейса и разных форм динамики. Это не Google "
-                "Trends, не реальные замеры и не рейтинг популярности товаров."
+                "для показа интерфейса. Это не реальные замеры популярности."
             )
-        else:
+        elif selected_metric == "interest_index":
             st.info(
                 "Фактическая выгрузка Google Trends. Индекс отражает "
                 "относительный поисковый интерес, а не покупки или продажи."
             )
+        else:
+            st.info(
+                f"Публичный рыночный показатель. Единица измерения: {selected_unit}. "
+                "Это отдельная метрика, не индекс Google Trends. "
+                "Смысл и период указаны в описании источника."
+            )
+        st.caption(selected_source["description"])
 
         st.caption(
             f'Период набора: {selected_source["first_date"]} — '
@@ -1875,9 +1882,13 @@ elif page == "Аналитика":
                 chart_df["tracked_item_id"] == selected_item_id
             ].sort_values("observed_at")
 
-            summary = calculate_popularity_summary(
-                full_item_df[["value", "observed_at"]].to_dict("records"),
-                recent_periods=DEFAULT_RECENT_PERIODS,
+            summary = (
+                calculate_popularity_summary(
+                    full_item_df[["value", "observed_at"]].to_dict("records"),
+                    recent_periods=DEFAULT_RECENT_PERIODS,
+                )
+                if selected_metric in ("interest_index", "illustrative_interest_index")
+                else None
             )
 
             if summary:
@@ -1989,13 +2000,19 @@ elif page == "Аналитика":
                     "и резкие всплески. Для выводов о реальной популярности "
                     "используйте подтверждённые наблюдения из внешнего источника."
                 )
-            else:
+            elif selected_metric == "interest_index":
                 st.info(
                     "Google Trends показывает относительный интерес к поисковому "
                     "запросу внутри выбранной выгрузки. Он не означает количество "
                     "запросов, продаж или покупок. Сравнивайте выгрузки только "
                     "при совпадающих параметрах региона, периода, категории "
                     "и набора поисковых запросов."
+                )
+            else:
+                st.info(
+                    f"Источник: {selected_source['name']}. Единица измерения: "
+                    f"{selected_unit}. Эти значения нельзя объединять с "
+                    "Google Trends или напрямую трактовать как число продаж."
                 )
         else:
             st.info("В выбранном наборе пока нет данных для построения графиков.")
