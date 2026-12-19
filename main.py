@@ -585,25 +585,29 @@ def render_product_image(item_name, product_name=None):
 
     if photo:
         photo_candidates = [photo, *photo.get("fallback_photos", [])]
-        for candidate in photo_candidates:
-            # Внешние CDN часто блокируют серверные запросы Streamlit.
-            # Отдаём браузеру прямой URL изображения, минуя серверный прокси.
-            image_url = html.escape(candidate["url"], quote=True)
-            st.markdown(
-                f"""
-                <div class="ts-product-photo">
-                  <img src="{image_url}" alt="Фото товара" loading="lazy"
-                       onerror="this.style.display='none';" />
-                  <div class="ts-photo-fallback">Изображение временно недоступно</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            st.caption(
-                f'Фото товара · [источник: {candidate["source"]}]'
-                f'({candidate["source_url"]})'
-            )
-            return True
+        candidate = photo_candidates[0]
+        fallback_url = (
+            html.escape(photo_candidates[1]["url"], quote=True)
+            if len(photo_candidates) > 1
+            else ""
+        )
+        image_url = html.escape(candidate["url"], quote=True)
+        st.markdown(
+            f"""
+            <div class="ts-product-photo">
+              <img src="{image_url}" alt="Фото товара" loading="lazy"
+                   data-fallback="{fallback_url}"
+                   onerror="if(this.dataset.fallback){{this.src=this.dataset.fallback;this.dataset.fallback='';}}else{{this.style.display='none';}}" />
+              <div class="ts-photo-fallback">Изображение временно недоступно</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            f'Фото товара · [источник: {candidate["source"]}]'
+            f'({candidate["source_url"]})'
+        )
+        return True
 
     image_path = get_product_image(item_name)
     if image_path is not None:
