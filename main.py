@@ -9,6 +9,7 @@ import streamlit as st
 from database.db import get_connection
 from database.bootstrap import ensure_database_ready
 from database.seed import CATALOG_PRODUCTS
+from catalog_search import filter_catalog_products
 
 from analytics import (
     calculate_price_statistics,
@@ -1451,31 +1452,13 @@ elif page == "Каталог":
     )
 
     search_query = " ".join(search.strip().casefold().split())
-    search_terms = search_query.split()
-
-    filtered = []
-    for product in catalog_products:
-        searchable_text = " ".join(
-            str(value or "")
-            for value in (
-                product["item_name"],
-                product["product_name"],
-                product["brand"],
-                product["series"],
-                product["description"],
-                product["category"],
-            )
-        ).casefold()
-
-        if search_terms and not all(term in searchable_text for term in search_terms):
-            continue
-        if selected_series != "Все серии" and product["series"] != selected_series:
-            continue
-        if selected_category != "Все категории" and product["category"] != selected_category:
-            continue
-        if only_with_offers and product["offers_count"] == 0:
-            continue
-        filtered.append(product)
+    filtered = filter_catalog_products(
+        catalog_products,
+        query=search_query,
+        selected_series=selected_series,
+        selected_category=selected_category,
+        only_with_offers=only_with_offers,
+    )
 
     sort_option = st.selectbox(
         "Сортировка",
