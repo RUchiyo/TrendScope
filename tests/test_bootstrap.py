@@ -45,14 +45,15 @@ class DatabaseBootstrapTests(unittest.TestCase):
                         """
                     ).fetchone()[0]
 
-                self.assertEqual(counts["tracked_items"], 60)
+                self.assertEqual(counts["tracked_items"], 70)
                 self.assertEqual(currencies, {"USD", "RUB"})
-                self.assertEqual(sample_products, 19)
-                self.assertEqual(counts["products"], 62)
-                self.assertEqual(counts["offers"], 24)
-                self.assertEqual(counts["price_observations"], 24)
-                self.assertEqual(counts["popularity_observations"], 60 * 262)
-                self.assertEqual(first["prices_imported"], 24)
+                self.assertEqual(sample_products, 34)
+                self.assertEqual(counts["products"], 77)
+                self.assertEqual(counts["offers"], 44)
+                self.assertEqual(counts["price_observations"], 44)
+                self.assertEqual(counts["popularity_observations"], 60 * 262 + 12)
+                self.assertEqual(first["prices_imported"], 44)
+                self.assertEqual(first["market_signals_imported"], 12)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -65,6 +66,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
                 self.assertEqual(repeated_counts, counts)
                 self.assertEqual(second["prices_imported"], 0)
+                self.assertEqual(second["market_signals_imported"], 0)
 
 
     def test_existing_database_receives_new_price_snapshot(self):
@@ -78,24 +80,33 @@ class DatabaseBootstrapTests(unittest.TestCase):
                 with patch(
                     "database.bootstrap.ADDITIONAL_PRICES_PATH",
                     Path(temporary_directory) / "not-yet-added.csv",
+                ), patch(
+                    "database.bootstrap.PUBLIC_MARKET_SIGNALS_PATH",
+                    Path(temporary_directory) / "not-yet-added-signals.csv",
                 ):
                     initial = ensure_database_ready()
                 self.assertEqual(initial["prices_imported"], 6)
+                self.assertEqual(initial["market_signals_imported"], 0)
 
                 # После обновления кода новый снимок должен добавиться к
                 # существующим данным, не требуя удаления SQLite-файла.
+                signals_path = Path(__file__).resolve().parent.parent / "data" / "imports" / "public_market_signals_2026-12-19.csv"
                 with patch(
                     "database.bootstrap.ADDITIONAL_PRICES_PATH",
                     additional_path,
+                ), patch(
+                    "database.bootstrap.PUBLIC_MARKET_SIGNALS_PATH",
+                    signals_path,
                 ):
                     upgraded = ensure_database_ready()
 
-                self.assertEqual(upgraded["prices_imported"], 18)
+                self.assertEqual(upgraded["prices_imported"], 38)
+                self.assertEqual(upgraded["market_signals_imported"], 12)
                 with closing(get_connection()) as connection:
                     total = connection.execute(
                         "SELECT COUNT(*) FROM price_observations"
                     ).fetchone()[0]
-                self.assertEqual(total, 24)
+                self.assertEqual(total, 44)
 
     def test_bootstrap_does_not_replace_existing_prices(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -103,7 +114,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
             with patch("database.db.DB_PATH", temporary_db):
                 first = ensure_database_ready()
-                self.assertEqual(first["prices_imported"], 24)
+                self.assertEqual(first["prices_imported"], 44)
 
                 with closing(get_connection()) as connection:
                     connection.execute(

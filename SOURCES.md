@@ -194,6 +194,57 @@
 
 - Цена зависит от региона, скидок, программы лояльности и продавца на маркетплейсе.
 - Несколько карточек на одной площадке не означают независимые рыночные наблюдения.
-- Предложения не покрывают весь каталог из 62 моделей: на дату снимка подтверждённые цены есть только у части ассортимента.
+- Предложения не покрывают весь каталог из 77 моделей: на дату снимка подтверждённые цены есть только у части ассортимента.
 - Значения не конвертируются между валютами и не используются как прогноз.
 - Автоматический сбор с маркетплейсов не включён; повторное обновление выполняется контролируемым ручным импортом.
+
+
+## Дополнительный снимок цен трендовых игрушек — 19 декабря 2026 года
+
+Эти 20 новых записей добавлены в `data/imports/real_offers_2026-12-19.csv`. Все суммы — цены, показанные в открытых карточках Wildberries на дату сбора, а не средняя цена рынка. Часть карточек не раскрывает продавца; в таких случаях это прямо указано. Число оценок приведено только там, где оно было показано в карточке или поисковом результате.
+
+| Модель / карточка | Цена | Продавец / примечание | Оценки | Источник |
+|---|---:|---|---:|---|
+| Mystery Dumpling Squish Toy | 179 ₽ | ЛИНЗЛАБ | 15 161 | https://www.wildberries.ru/catalog/1388877628/detail.aspx |
+| Glowing Dumpling Squish with Orbeez | 357 ₽ | Techwhite | 3 633 | https://www.wildberries.ru/catalog/1192629112/detail.aspx |
+| Dumpling Squish Anti-Stress Toy | 288 ₽ | Продавец не указан | 8 | https://www.wildberries.ru/catalog/1281922300/detail.aspx |
+| Dumpling Squish with Orbeez | 240 ₽ | Продавец не указан | 128 | https://www.wildberries.ru/catalog/1261942235/detail.aspx |
+| Mystery Dumpling Squish Set | 1 388 ₽ | Продавец не указан | Нет оценок | https://www.wildberries.ru/catalog/2024783256/detail.aspx |
+| Mystery Dumpling Squish Set | 1 537 ₽ | Продавец не указан | Нет оценок | https://www.wildberries.ru/catalog/2239796551/detail.aspx |
+| Wakuku Plush Keychain | 615 ₽ | Продавец не указан | 1 664 | https://www.wildberries.ru/catalog/583226311/detail.aspx |
+| Wakuku Four-Figure Keychain Set | 503 ₽ | Topoffy | Нет оценок | https://www.wildberries.ru/catalog/492928926/detail.aspx |
+| Wakuku Mystery Figure Box (6 pcs) | 1 494 ₽ | ИП Гасанова М. Д. | 612 | https://www.wildberries.ru/catalog/505142779/detail.aspx |
+| Furby Furblets Interactive Toy | 845 ₽ | Продавец не указан | Нет оценок | https://www.wildberries.ru/catalog/1506241748/detail.aspx |
+| Furby Furblets Interactive Toy (G1612) | 1 516 ₽ | Продавец не указан | 53 | https://www.wildberries.ru/catalog/1011380772/detail.aspx |
+| Furby Furblets Interactive Toy (G1782) | 1 865 ₽ | Продавец не указан | 52 | https://www.wildberries.ru/catalog/1010550963/detail.aspx |
+| Funko Pocket POP! KPop Demon Hunters Jinu Keychain | 1 040 ₽ | Империя Игр | Нет оценок | https://www.wildberries.ru/catalog/1102174429/detail.aspx |
+| KPop Demon Hunters Mini Figure | 458 ₽ | Лучшие хиты; лицензия не подтверждена | Нет оценок | https://www.wildberries.ru/catalog/645323031/detail.aspx |
+| Six Seven 67 Squishy Toy | 315 ₽ | Продавец не указан | Нет оценок | https://www.wildberries.ru/catalog/2360040153/detail.aspx |
+| Six Seven 67 Squishy Toy | 565 ₽ | Продавец не указан | Нет оценок | https://www.wildberries.ru/catalog/2019130384/detail.aspx |
+| Six Seven 67 Squishy Toy | 361 ₽ | Продавец не указан | Нет оценок | https://www.wildberries.ru/catalog/2358308590/detail.aspx |
+| Stitch Plush Keychain | 920 ₽ | Тренд Игрушки; лицензия не подтверждена | Нет оценок | https://www.wildberries.ru/catalog/502004045/detail.aspx |
+| Winx Stella 29 cm Doll | 2 106 ₽ | Продавец не указан | 1 357 | https://www.wildberries.ru/catalog/179397248/detail.aspx |
+| Winx Bloom 29 cm Doll | 2 201 ₽ | Продавец не указан | Нет оценок | https://www.wildberries.ru/catalog/1933539512/detail.aspx |
+
+## Публичные индикаторы популярности и спроса
+
+Это опубликованные показатели за определённые периоды. Они не являются новыми значениями Google Trends, не все относятся к одному интервалу времени и поэтому не должны объединяться в общий рейтинг без нормализации.
+
+| Товарная тема | Метрика | Значение | Период / пояснение | Источник |
+|---|---|---:|---|---|
+| Антистресс-пельмень | Запрос «сквиш пельмень» в Wordstat | ≈60 000 запросов/месяц | Россия, 14.06–13.07.2026 | https://seller.ozon.ru/media/trends/trend-na-antistress-pelmeni/ |
+| Антистресс-пельмень | Запрос «пельмень антистресс» в Wordstat | ≈37 000 запросов/месяц | Россия, 14.06–13.07.2026 | https://seller.ozon.ru/media/trends/trend-na-antistress-pelmeni/ |
+| Антистресс-пельмень | Пользователи Ozon, искавшие похожие товары | >30 000 пользователей/неделю | 08.07–15.07.2026 | https://seller.ozon.ru/media/trends/trend-na-antistress-pelmeni/ |
+| Антистресс-пельмень | Средняя цена на Ozon по запросу | 296,6 ₽ | Агрегат Ozon, не отдельное предложение | https://seller.ozon.ru/media/trends/trend-na-antistress-pelmeni/ |
+| Антистресс-пельмень | Рост конверсии добавления в корзину на Ozon | +33,3% | Опубликованный показатель площадки; не рост продаж | https://seller.ozon.ru/media/trends/trend-na-antistress-pelmeni/ |
+| Антистресс-пельмень | Оборот на Wildberries | ×10 | Апрель 2026 к марту 2026 | https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d |
+| Антистресс-пельмень | Количество проданных на Wildberries | ×12 | Май 2026 к апрелю 2026 | https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d |
+| Фигурки blind box | Продажи в натуральном выражении на Wildberries | +73% | Показатель в обзоре рынка 2026 года; период сравнения надо трактовать согласно материалу | https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d |
+| Winx | Продажи на Avito | ×4 | Лето 2026 к прошлому лету | https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d |
+| Monster High | Продажи на Avito | ×3,5 | Лето 2026 к прошлому лету | https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d |
+| Barbie | Продажи на Avito | ×3 | Лето 2026 к прошлому лету | https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d |
+| Фигурки Twilight | Продажи на Avito | ×8 | Январь–август 2026, опубликованный показатель | https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d |
+
+Источники: [публикация Ozon о сквишах-пельменях и Wordstat](https://seller.ozon.ru/media/trends/trend-na-antistress-pelmeni/) и [обзор рыночных трендов игрушек за 2026 год на РБК](https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d). Значения оборота, продаж, поисковых запросов и конверсии — разные метрики с разными единицами измерения; их нельзя представлять как одно и то же.
+
+**Важно про Google Trends:** свежая CSV-выгрузка Google Trends в этот снимок не добавлялась. Исторический импортёр Google Trends остаётся отдельным, а новые публичные показатели отображаются как самостоятельные рыночные индикаторы. Индекс 0–100 для этих источников не синтезировался.
