@@ -66,7 +66,7 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                     for widget in app.text_input
                     if widget.label == "Поиск по названию, бренду, серии или описанию"
                 )
-                search_input.set_value("Test brand").run()
+                search_input.set_value("Imported Mini Bluetooth Device").run()
                 self.assertEqual(
                     list(app.exception),
                     [],
