@@ -1,3 +1,4 @@
+import html
 import sqlite3
 from math import ceil
 from pathlib import Path
@@ -54,6 +55,10 @@ px.defaults.template = "plotly_dark"
 PLOTLY_CONFIG = {
     "displayModeBar": True,
     "displaylogo": False,
+    "modeBarButtonsToAdd": [
+        "pan2d", "zoom2d", "zoomIn2d", "zoomOut2d",
+        "autoScale2d", "resetScale2d",
+    ],
     "modeBarButtonsToRemove": ["select2d", "lasso2d"],
     "scrollZoom": True,
     "doubleClick": "reset",
@@ -313,6 +318,35 @@ st.markdown(
         border-radius: 12px;
         background: #121D28;
     }
+    .ts-product-photo {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+        border: 1px solid var(--ts-line);
+        border-radius: 12px;
+        background: #121D28;
+    }
+    .ts-product-photo img {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 0.55rem;
+    }
+    .ts-photo-fallback {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        color: var(--ts-muted);
+        font-size: 0.78rem;
+        text-align: center;
+    }
     [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
         min-height: 2.8rem;
         border-radius: 10px;
@@ -392,6 +426,19 @@ def style_time_series_chart(fig, show_range_slider=False):
         )
 
     return fig
+
+
+def clean_time_series(frame, x_column="observed_at", y_column="value"):
+    """Нормализует даты и числа перед построением Plotly-графиков."""
+    if frame is None or frame.empty:
+        return pd.DataFrame(columns=list(frame.columns) if frame is not None else [])
+    cleaned = frame.copy()
+    if x_column not in cleaned.columns or y_column not in cleaned.columns:
+        return pd.DataFrame(columns=cleaned.columns)
+    cleaned[x_column] = pd.to_datetime(cleaned[x_column], errors="coerce")
+    cleaned[y_column] = pd.to_numeric(cleaned[y_column], errors="coerce")
+    cleaned = cleaned.dropna(subset=[x_column, y_column])
+    return cleaned.sort_values(x_column, kind="stable").reset_index(drop=True)
 
 
 PRODUCT_IMAGE_SLUGS = {
@@ -538,18 +585,29 @@ def render_product_image(item_name, product_name=None):
 
     if photo:
         photo_candidates = [photo, *photo.get("fallback_photos", [])]
-        for candidate in photo_candidates:
-            image_bytes = get_cached_product_photo(
-                candidate["url"],
-                candidate.get("source_url"),
-            )
-            if image_bytes:
-                st.image(image_bytes, width="stretch")
-                st.caption(
-                    f'Фото товара · [источник: {candidate["source"]}]'
-                    f'({candidate["source_url"]})'
-                )
-                return True
+        candidate = photo_candidates[0]
+        fallback_url = (
+            html.escape(photo_candidates[1]["url"], quote=True)
+            if len(photo_candidates) > 1
+            else ""
+        )
+        image_url = html.escape(candidate["url"], quote=True)
+        st.markdown(
+            f"""
+            <div class="ts-product-photo">
+              <img src="{image_url}" alt="Фото товара" loading="lazy"
+                   data-fallback="{fallback_url}"
+                   onerror="if(this.dataset.fallback){{this.src=this.dataset.fallback;this.dataset.fallback='';}}else{{this.style.display='none';}}" />
+              <div class="ts-photo-fallback">Изображение временно недоступно</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            f'Фото товара · [источник: {candidate["source"]}]'
+            f'({candidate["source_url"]})'
+        )
+        return True
 
     image_path = get_product_image(item_name)
     if image_path is not None:
@@ -668,6 +726,11 @@ def render_price_history(history, chart_key_prefix):
     price_df = pd.DataFrame(history)
     if price_df.empty:
         st.info("История цен пока отсутствует.")
+        return
+
+    price_df = clean_time_series(price_df, "observed_at", "price")
+    if price_df.empty:
+        st.info("В истории цен нет корректных дат и числовых значений.")
         return
 
     if "currency" not in price_df.columns:
@@ -976,9 +1039,11 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
 
     price_history = get_price_history(product["product_id"])
     if price_history:
-        price_df = pd.DataFrame(price_history)
-        price_df["observed_at"] = pd.to_datetime(price_df["observed_at"])
-        price_df["currency"] = price_df["currency"].fillna("RUB").astype(str).str.upper()
+        price_df = clean_time_series(
+            pd.DataFrame(price_history), "observed_at", "price"
+        )
+        if not price_df.empty:
+            price_df["currency"] = price_df["currency"].fillna("RUB").astype(str).str.upper()
 
         for currency in sorted(price_df["currency"].unique()):
             currency_df = price_df[price_df["currency"] == currency].copy()
@@ -1064,6 +1129,10 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
         else pd.DataFrame()
     )
 
+    if not real_popularity.empty:
+        real_popularity = clean_time_series(
+            real_popularity, "observed_at", "value"
+        )
     if not real_popularity.empty:
         st.markdown("**Поисковый интерес и опубликованные рыночные сигналы**")
         grouped = real_popularity.groupby(
@@ -1880,16 +1949,26 @@ elif page == "Каталог":
         only_with_offers=only_with_offers,
     )
 
-    sort_option = st.selectbox(
-        "Сортировка",
-        [
-            "Сначала популярные",
-            "По названию",
-            "Больше предложений",
-            "Сначала ниже цена",
-        ],
-        key="catalog_sort",
-    )
+    sort_col, page_size_col = st.columns([1.4, 1])
+    with sort_col:
+        sort_option = st.selectbox(
+            "Сортировка",
+            [
+                "Сначала популярные",
+                "По названию",
+                "Больше предложений",
+                "Сначала ниже цена",
+            ],
+            key="catalog_sort",
+        )
+    with page_size_col:
+        page_size_label = st.selectbox(
+            "Сколько товаров показывать",
+            ["12 карточек", "24 карточки", "48 карточек", "Все товары"],
+            index=1,
+            key="catalog_page_size",
+            help="Выберите «Все товары», чтобы вывести весь каталог одним списком.",
+        )
 
     if sort_option == "Сначала популярные":
         filtered = sort_products_by_popularity(filtered)
@@ -1928,7 +2007,11 @@ elif page == "Каталог":
         f"**ценовых предложений: {visible_offer_total}**"
     )
 
-    page_size = 12
+    page_size = (
+        {"12 карточек": 12, "24 карточки": 24, "48 карточек": 48}.get(
+            page_size_label, max(len(filtered), 1)
+        )
+    )
     page_count = max(1, ceil(len(filtered) / page_size))
     filter_signature = (
         search_query,
@@ -1937,6 +2020,7 @@ elif page == "Каталог":
         selected_catalog_currency,
         sort_option,
         only_with_offers,
+        page_size_label,
     )
 
     if st.session_state.get("catalog_filter_signature") != filter_signature:
@@ -1984,8 +2068,8 @@ elif page == "Каталог":
     valid_product_ids = [p["product_id"] for p in filtered]
     selected_product_id = st.session_state.get("catalog_selected_product_id")
     if selected_product_id not in valid_product_ids:
-        selected_product_id = valid_product_ids[0] if valid_product_ids else None
-        st.session_state["catalog_selected_product_id"] = selected_product_id
+        selected_product_id = None
+        st.session_state["catalog_selected_product_id"] = None
 
     if selected_product_id is not None:
         selected_product = next(
@@ -2001,7 +2085,11 @@ elif page == "Каталог":
         st.divider()
 
     if visible_products:
-        st.markdown("### Каталог моделей")
+        st.markdown(
+            "### Все товары каталога"
+            if page_size_label == "Все товары"
+            else "### Товары каталога"
+        )
         st.caption(
             "Сортировка «Сначала популярные» поднимает наверх темы с "
             "публичными рыночными сигналами и фактическими рядами интереса. "
