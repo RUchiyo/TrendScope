@@ -586,10 +586,6 @@ def render_product_image(item_name, product_name=None):
     if photo:
         photo_candidates = [photo, *photo.get("fallback_photos", [])]
         for candidate in photo_candidates:
-            image_bytes = get_cached_product_photo(
-                candidate["url"],
-                candidate.get("source_url"),
-            )
             # Внешние CDN часто блокируют серверные запросы Streamlit.
             # Отдаём браузеру прямой URL изображения, минуя серверный прокси.
             image_url = html.escape(candidate["url"], quote=True)
