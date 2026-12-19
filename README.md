@@ -37,7 +37,7 @@ TrendScope — учебное веб-приложение на Python и Streaml
 
 ### Наблюдения цен
 
-В репозитории сохранены 22 ценовых наблюдения: шесть исходных снимков из официальных магазинов США от **15 декабря 2026 года** (USD) и 16 дополнительных предложений российских магазинов и площадок, проверенных **19 декабря 2026 года** (RUB). В российской выборке представлены Logitech Pebble Mouse 2, Xiaomi Smart Band 10, Soundcore Select 4 Go, REDMI Buds 6 Play, NeeDoh Nice Cube, Hot Wheels Premium, Mini Brands Really Works Vinyl, Tamagotchi Original, 5 Surprise A-Lot-A Axolotls, Mini BarbieLand, UNO и My Little Pony. Это небольшой набор отдельных снимков страниц, а не полный мониторинг рынка; цены и доступность могут измениться после даты наблюдения.
+В репозитории сохранены 25 ценовых наблюдений: шесть исходных снимков из официальных магазинов США от **15 декабря 2026 года** (USD) и 19 дополнительных предложений российских магазинов и площадок, проверенных **19 декабря 2026 года** (RUB). В российской выборке представлены Logitech Pebble Mouse 2, Xiaomi Smart Band 10, Soundcore Select 4 Go, REDMI Buds 6 Play, NeeDoh Nice Cube, Hot Wheels Premium, Mini Brands Really Works Vinyl, Tamagotchi Original, 5 Surprise A-Lot-A Axolotls, Mini BarbieLand, UNO, My Little Pony, Anker Nano Charger и Xiaomi Power Bank. Это небольшой набор отдельных снимков страниц, а не полный мониторинг рынка; цены и доступность могут измениться после даты наблюдения.
 
 Шесть исходных строк импортируются только в пустую таблицу цен. Дополнительный файл `data/imports/real_offers_2026-12-19.csv` проверяется при запуске и может пополнить как новую, так и уже существующую базу. Импортёр пропускает совпадающие наблюдения и не создаёт дубликаты. История пользователя не перезаписывается.
 
