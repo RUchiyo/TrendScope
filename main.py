@@ -54,7 +54,7 @@ px.defaults.template = "plotly_dark"
 PLOTLY_CONFIG = {
     "displayModeBar": True,
     "displaylogo": False,
-    "modeBarButtonsToRemove": ["zoom2d", "select2d", "lasso2d"],
+    "modeBarButtonsToRemove": ["select2d", "lasso2d"],
     "scrollZoom": True,
     "doubleClick": "reset",
 }
@@ -1506,11 +1506,6 @@ if page == "Обзор":
                         args=(popular_product["product_id"],),
                         width="stretch",
                     )
-                    with st.expander("Графики цен и популярности", expanded=False):
-                        render_product_analytics(
-                            popular_product,
-                            f"overview_analytics_{popular_product['product_id']}",
-                        )
     else:
         st.info("Популярные модели пока не найдены в каталоге.")
 
@@ -1965,9 +1960,8 @@ elif page == "Каталог":
         st.caption(
             "Сортировка «Сначала популярные» поднимает наверх темы с "
             "публичными рыночными сигналами и фактическими рядами интереса. "
-            "Графики доступны под карточками первых шести товарных тем."
+            "Чтобы посмотреть графики и историю цен, откройте карточку товара."
         )
-        analytics_topics_shown = set()
 
         for row_start in range(0, len(visible_products), 3):
             card_columns = st.columns(3)
@@ -2007,19 +2001,6 @@ elif page == "Каталог":
                             width="stretch",
                         )
 
-                        if (
-                            product["item_name"] not in analytics_topics_shown
-                            and len(analytics_topics_shown) < 6
-                        ):
-                            analytics_topics_shown.add(product["item_name"])
-                            with st.expander(
-                                "Графики цены и популярности",
-                                expanded=False,
-                            ):
-                                render_product_analytics(
-                                    product,
-                                    f"catalog_analytics_{product['product_id']}",
-                                )
 
     else:
         st.warning(
