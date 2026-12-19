@@ -36,6 +36,15 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 self.assertEqual(list(app.exception), [])
                 self.assertEqual(app.radio[0].value, "Обзор")
                 self.assertTrue(any(header.value == "Популярные товары и рыночные тренды" for header in app.subheader))
+                self.assertEqual(
+                    sum(button.label == "Открыть товар →" for button in app.button),
+                    6,
+                    "На главной странице должны отображаться шесть товарных карточек",
+                )
+                self.assertFalse(
+                    any("Barbie" in markdown.value for markdown in app.markdown),
+                    "Barbie не должна отображаться на главной странице",
+                )
 
                 popular_button = next(
                     button for button in app.button
