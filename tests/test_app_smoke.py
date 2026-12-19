@@ -2,6 +2,7 @@
 
 import tempfile
 import unittest
+from requests import RequestException
 from pathlib import Path
 from unittest.mock import patch
 
@@ -25,8 +26,13 @@ class StreamlitAppSmokeTests(unittest.TestCase):
             with patch("database.db.DB_PATH", temporary_db):
                 ensure_database_ready()
 
-                app = AppTest.from_file(str(APP_PATH), default_timeout=60)
-                app.run()
+                # Не обращаемся к внешним фотосайтам из smoke-теста.
+                with patch(
+                    "product_images.requests.get",
+                    side_effect=RequestException("network disabled in smoke test"),
+                ):
+                    app = AppTest.from_file(str(APP_PATH), default_timeout=60)
+                    app.run()
 
                 self.assertEqual(list(app.exception), [])
                 self.assertEqual(app.radio[0].value, "Обзор")
