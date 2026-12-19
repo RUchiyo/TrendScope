@@ -6,7 +6,6 @@ POPULAR_ITEM_ORDER = (
     "Labubu",
     "Фигурки blind box",
     "Антистресс-пельмень",
-    "Mini BarbieLand",
     "Winx",
     "Pop It",
     "Spinner",
@@ -22,7 +21,6 @@ POPULAR_ITEM_ORDER = (
 # Для этих моделей допустим показ только контекстной статистики бренда,
 # с явной подписью, что показатель не относится к конкретному SKU.
 POPULARITY_CONTEXT_ITEMS = {
-    "Mini BarbieLand": ("Barbie",),
 }
 
 
