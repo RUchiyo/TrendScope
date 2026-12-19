@@ -497,11 +497,6 @@ PRODUCT_PHOTOS = {
         "source": "Collector Barbie",
         "source_url": "https://www.collectorbarbie.com/product-page/fuggler-toys",
     },
-    "Furby Furblets Derpy Tiger": {
-        "url": "https://newsroom.hasbro.com/static-files/925d34bc-e93c-435b-91d9-387fdfd802cb",
-        "source": "Hasbro",
-        "source_url": "https://newsroom.hasbro.com/",
-    },
     "KPop Demon Hunters Cards": {
         "url": "https://down-tw.img.susercontent.com/file/tw-11134207-81ztj-mid9c78bj18g90",
         "source": "Shopee",
