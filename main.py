@@ -453,6 +453,29 @@ PRODUCT_IMAGE_SLUGS = {
 }
 
 
+
+# Фотографии из публичных карточек магазинов и производителей.
+# Если для темы нет фото, ниже используется локальная SVG-иллюстрация.
+PRODUCT_PHOTOS = {
+    "Labubu": {"url":"https://soleplier.com/cdn/shop/files/71eCKeIHKbL.jpg?crop=center&height=1600&v=1750527254&width=1600","source":"Soleplier","source_url":"https://soleplier.com/products/pop-mart-labubu-the-monsters-tasty-macarons-vinyl-plush-pendant-single-blind-box"},
+    "Sonny Angel": {"url":"https://shoppu.co.il/cdn/shop/products/ani3_image03.png?v=1577201399&width=1000","source":"Shoppu","source_url":"https://shoppu.co.il/products/sonny-angel-animal-3"},
+    "Smiski": {"url":"https://mynekoshop.com/cdn/shop/files/products_thumbnail_smiski_living_01.jpg?v=1735339709&width=1445","source":"My Neko Shop","source_url":"https://mynekoshop.com/products/smiski-living-series-blind-box"},
+    "REDMI Buds 6 Play": {"url":"https://www.firstshop.co.za/cdn/shop/files/bhr8773gl-headphones-earbuds-1224205949.jpg?v=1772117906&width=640","source":"FirstShop","source_url":"https://www.firstshop.co.za/products/xiaomi-redmi-buds-6-play-white-bhr8773gl-380274"},
+    "Soundcore Select 4 Go": {"url":"https://img.pchome.com.tw/cs/items/DCAIALA900I6VVK/000001_1734674235.jpg","source":"PChome","source_url":"https://24h.pchome.com.tw/prod/DCAIAL-A900I6VVK"},
+    "Mini Brands Really Works Vinyl": {"url":"https://www.thetoyshop.com/medias/1200Wx1200H-583203-Primary?context=bWFzdGVyfGltYWdlc3wzNDk1MDN8aW1hZ2UvanBlZ3xhRGRrTDJneFl5OHhNamMwT1RJek5USTFOek0zTkM4eE1qQXdWM2d4TWpBd1NGODFPRE15TUROZlVISnBiV0Z5ZVF8MGE4MDZlMTMzMmNhNDA2YzE5MDU4YmI1NmVhZDRhYmNiMWVhMTIyNDhkNGI3Njk3OGU1OTU0NWJlZWUwMTA5Mw","source":"The Toy Shop","source_url":"https://www.thetoyshop.com/pocket-money/blind-bags/Mini-Brands-Really-Works-Vinyl-Playset-Series-1-By-ZURU/p/583203"},
+    "Xiaomi Smart Band 10": {"url":"https://percdn.com/f/370936/cG96YWFtNG0vcUp3ZUdGckg4OG5icmdQYmNFPQ/p/xiaomi-smart-band-10-midnight-black-87070395-sw800sh800.png","source":"DigiKey Computer","source_url":"https://www.digikeycomputer.com/en/xiaomi-smart-band-10-midnight-black"},
+    "Beyblade X": {"url":"https://store.401games.ca/cdn/shop/files/81JR0WDUMOL_2000x.jpg?v=1721855804","source":"401 Games","source_url":"https://store.401games.ca/products/beyblade-x-starter-pack-various-starter-packs"},
+    "Phomemo D30": {"url":"https://i.ebayimg.com/images/g/HP0AAOSwisdnTaEs/s-l400.jpg","source":"eBay","source_url":"https://www.ebay.co.uk/itm/316019877124"},
+    "Logitech Pebble Mouse 2": {"url":"https://bizweb.dktcdn.net/100/329/122/products/chuot-khong-day-logitech-pebble-m350s-8-88548901-b21f-465f-9dba-a96b75d90070.jpg?v=1694057573480","source":"MemoryZone","source_url":"https://memoryzone.com.vn/chuot-khong-day-logitech-pebble-mouse-2-m350s"},
+    "Xiaomi 22.5W Power Bank": {"url":"https://laptopmarket.az/image/cache/catalog/Xiaomi-Power-Bank-3-10000mAh-22-5W-PB100DZM-QC3-0-PD-Type-C-Two-way-Fast01-1000x1000.jpg","source":"LaptopMarket","source_url":"https://laptopmarket.az/xiaomi-22-5w-power-bank-10000-mah"},
+    "Hello Kitty Keychain": {"url":"https://meccha-japan.com/258660-large_default/plush-keychain-hello-kitty.jpg","source":"Meccha Japan","source_url":"https://meccha-japan.com/en/mascots-plush-keychains/65499-plush-keychain-hello-kitty.html"},
+    "Anker Nano Charger": {"url":"https://cdn.shopify.com/s/files/1/0493/9834/9974/products/A2147121_TD02.jpg?v=1740137317","source":"Anker","source_url":"https://www.anker.com/products/a2147"},
+    "UGREEN Nexode 30W": {"url":"https://uk.ugreen.com/cdn/shop/files/ugreen-nexode-30w-gan-wall-charger-4.jpg?v=1704876450","source":"UGREEN","source_url":"https://uk.ugreen.com/products/ugreen-nexode-30w-gan-wall-charger?variant=46965226832178"},
+    "Hot Wheels": {"url":"https://99diecast.com/cdn/shop/files/HW-HKC77_front_700x700.jpg?v=1732386567","source":"99Diecast","source_url":"https://99diecast.com/products/hot-wheels-mclaren-f1-car-culture-2024"},
+    "NeeDoh Nice Cube": {"url":"https://hypeselection.com/cdn/shop/files/hypeselection-blue-squishy-fidget-toy-a1b2c3d4_efa85291-1715-4ee0-8c4f-18e640e21e9e.webp?v=1776987009&width=720","source":"HypeSelection","source_url":"https://hypeselection.com/products/needoh-nice-cube-blue-squishy-fidget-toy"},
+}
+
+
 def get_product_image(item_name):
     """Возвращает путь к иллюстрации товарной темы, если файл доступен."""
     slug = PRODUCT_IMAGE_SLUGS.get(item_name)
@@ -464,18 +487,25 @@ def get_product_image(item_name):
 
 
 def render_product_image(item_name):
-    """Показывает локальную SVG-иллюстрацию товара."""
+    """Показывает фото товара, а при его отсутствии — честно помеченную иллюстрацию."""
+    photo = PRODUCT_PHOTOS.get(item_name)
+    if photo:
+        st.image(photo["url"], width="stretch", alt=f"Фото товара {item_name}")
+        st.caption(f'Фото товара · [источник: {photo["source"]}]({photo["source_url"]})')
+        return
+
     image_path = get_product_image(item_name)
     if image_path is None:
-        st.caption("Иллюстрация пока не добавлена")
+        st.caption("Фото и иллюстрация пока не добавлены")
         return
 
     svg_content = image_path.read_text(encoding="utf-8")
     st.image(
         svg_content,
         width="stretch",
-        alt="Иллюстративное изображение товара",
+        alt="Условная иллюстрация товара, не фотография",
     )
+    st.caption("Справочная иллюстрация · не фотография товара")
 
 
 def select_catalog_product(product_id):
@@ -1028,8 +1058,8 @@ def show_product_details(product):
 # Заголовок и навигация
 
 # Состояние навигации нужно для переходов с главной страницы.
-if "page_navigation" not in st.session_state:
-    st.session_state["page_navigation"] = "Обзор"
+if "page_navigation_catalog_first" not in st.session_state:
+    st.session_state["page_navigation_catalog_first"] = "Каталог"
 
 
 def navigate_to(page_name):
@@ -1051,8 +1081,8 @@ st.sidebar.markdown(
 
 page = st.sidebar.radio(
     "Разделы",
-    ["Обзор", "Каталог", "Аналитика"],
-    key="page_navigation",
+    ["Каталог", "Обзор", "Аналитика"],
+    key="page_navigation_catalog_first",
 )
 
 st.sidebar.caption(
@@ -1088,10 +1118,9 @@ if page == "Обзор":
             <div class="hero-label">TrendScope · обзор проекта</div>
             <h1>Интерес к товарам<br>и состояние рыночных предложений</h1>
             <p>
-                TrendScope объединяет небольшие игрушки, коллекционные товары,
-                компактную электронику, анализ поискового интереса
-                и сравнение зафиксированных ценовых предложений.
-                Источники и демонстрационные данные показаны раздельно.
+                Ищите коллекционные игрушки и компактную электронику,
+                сравнивайте предложения продавцов и изучайте историю цен
+                и поискового интереса.
             </p>
             <div class="hero-tags">
                 <span>Каталог товаров</span>
@@ -1378,62 +1407,72 @@ elif page == "Каталог":
     available_price_currencies = get_price_currencies()
 
     with st.container(border=True):
-        st.markdown("#### Поиск по каталогу")
-        search_col, series_col, category_col, currency_col = st.columns([2.1, 1, 1.2, 0.9])
-
-        with search_col:
-            search = st.text_input(
-                "Название товара, модели или серии",
-                placeholder="Например: Labubu, Sonny Angel, Hot Wheels…",
-                key="catalog_search",
-                help="Поиск проверяет одновременно название темы, модели и серии.",
-            )
-
-        with series_col:
-            selected_series = st.selectbox(
-                "Серия",
-                ["Все серии"] + series_options,
-                key="catalog_series",
-            )
-
-        with category_col:
+        st.markdown("#### Найдите товар")
+        search = st.text_input(
+            "Поиск по названию, бренду, серии или описанию",
+            placeholder="Например: Labubu, Logitech, NeeDoh, REDMI Buds…",
+            key="catalog_search",
+            help="Ищет по товарной теме, модели, бренду, серии, категории и описанию.",
+        )
+        st.caption("Можно вводить название на русском или английском: Xiaomi, blind box, антистресс.")
+        filter_col1, filter_col2, filter_col3 = st.columns([1.25, 1.25, 1])
+        with filter_col1:
             selected_category = st.selectbox(
                 "Категория",
                 ["Все категории"] + category_options,
                 key="catalog_category",
             )
-
-        with currency_col:
+        with filter_col2:
+            selected_series = st.selectbox(
+                "Серия",
+                ["Все серии"] + series_options,
+                key="catalog_series",
+            )
+        with filter_col3:
             selected_catalog_currency = st.selectbox(
                 "Валюта цены",
                 ["Все валюты"] + available_price_currencies,
                 key="catalog_price_currency",
-                help="Цены в разных валютах не сравниваются и не конвертируются.",
+                help="Цены в разных валютах не конвертируются и не сравниваются.",
             )
+
+    only_with_offers = st.checkbox(
+        "Показывать только модели с ценовыми предложениями",
+        key="catalog_only_with_offers",
+        help="Скрывает модели, для которых пока не внесены предложения продавцов.",
+    )
 
     catalog_products = get_products(
         None if selected_catalog_currency == "Все валюты"
         else selected_catalog_currency
     )
 
-    search_query = search.strip().casefold()
+    search_query = " ".join(search.strip().casefold().split())
+    search_terms = search_query.split()
 
-    filtered = [
-        p for p in catalog_products
-        if search_query in (
-            (p["item_name"] or "") + " " +
-            (p["product_name"] or "") + " " +
-            (p["series"] or "")
+    filtered = []
+    for product in catalog_products:
+        searchable_text = " ".join(
+            str(value or "")
+            for value in (
+                product["item_name"],
+                product["product_name"],
+                product["brand"],
+                product["series"],
+                product["description"],
+                product["category"],
+            )
         ).casefold()
-        and (
-            selected_series == "Все серии"
-            or p["series"] == selected_series
-        )
-        and (
-            selected_category == "Все категории"
-            or p["category"] == selected_category
-        )
-    ]
+
+        if search_terms and not all(term in searchable_text for term in search_terms):
+            continue
+        if selected_series != "Все серии" and product["series"] != selected_series:
+            continue
+        if selected_category != "Все категории" and product["category"] != selected_category:
+            continue
+        if only_with_offers and product["offers_count"] == 0:
+            continue
+        filtered.append(product)
 
     sort_option = st.selectbox(
         "Сортировка",
@@ -1474,11 +1513,13 @@ elif page == "Каталог":
             )
         )
 
+    visible_offer_total = sum(product["offers_count"] for product in filtered)
     st.markdown(
-        f"**Найдено моделей: {len(filtered)}** из {len(products)} в каталоге."
+        f"**Найдено моделей: {len(filtered)}** из {len(products)} · "
+        f"**ценовых предложений: {visible_offer_total}**"
     )
 
-    page_size = 9
+    page_size = 12
     page_count = max(1, ceil(len(filtered) / page_size))
     filter_signature = (
         search_query,
@@ -1486,6 +1527,7 @@ elif page == "Каталог":
         selected_category,
         selected_catalog_currency,
         sort_option,
+        only_with_offers,
     )
 
     if st.session_state.get("catalog_filter_signature") != filter_signature:
@@ -1544,11 +1586,12 @@ elif page == "Каталог":
                         st.markdown(f"#### {product['product_name']}")
                         st.caption(
                             f"{product['item_name']} · "
+                            f"{product['brand'] or 'Бренд не указан'} · "
                             f"{product['series'] or 'Серия не указана'}"
                         )
 
                         st.markdown(
-                            f"**Предложений:** {product['offers_count']}"
+                            f"**Предложений в базе:** {product['offers_count']}"
                         )
 
                         if product["min_price"] is not None:
