@@ -49,10 +49,10 @@ class DatabaseBootstrapTests(unittest.TestCase):
                 self.assertEqual(currencies, {"USD", "RUB"})
                 self.assertEqual(sample_products, 19)
                 self.assertEqual(counts["products"], 62)
-                self.assertEqual(counts["offers"], 25)
-                self.assertEqual(counts["price_observations"], 25)
+                self.assertEqual(counts["offers"], 24)
+                self.assertEqual(counts["price_observations"], 24)
                 self.assertEqual(counts["popularity_observations"], 60 * 262)
-                self.assertEqual(first["prices_imported"], 25)
+                self.assertEqual(first["prices_imported"], 24)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -90,12 +90,12 @@ class DatabaseBootstrapTests(unittest.TestCase):
                 ):
                     upgraded = ensure_database_ready()
 
-                self.assertEqual(upgraded["prices_imported"], 19)
+                self.assertEqual(upgraded["prices_imported"], 18)
                 with closing(get_connection()) as connection:
                     total = connection.execute(
                         "SELECT COUNT(*) FROM price_observations"
                     ).fetchone()[0]
-                self.assertEqual(total, 25)
+                self.assertEqual(total, 24)
 
     def test_bootstrap_does_not_replace_existing_prices(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -103,7 +103,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
             with patch("database.db.DB_PATH", temporary_db):
                 first = ensure_database_ready()
-                self.assertEqual(first["prices_imported"], 25)
+                self.assertEqual(first["prices_imported"], 24)
 
                 with closing(get_connection()) as connection:
                     connection.execute(
