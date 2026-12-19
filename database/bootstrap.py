@@ -12,6 +12,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_PRICES_PATH = (
     PROJECT_ROOT / "data" / "imports" / "real_offers_2026-12-15.csv"
 )
+ADDITIONAL_PRICES_PATH = (
+    PROJECT_ROOT / "data" / "imports" / "real_offers_2026-12-19.csv"
+)
 
 
 def _missing_catalog_products():
@@ -61,7 +64,13 @@ def ensure_database_ready():
     imported_prices = 0
     if _price_observations_count() == 0 and SAMPLE_PRICES_PATH.is_file():
         stats = import_catalog(SAMPLE_PRICES_PATH)
-        imported_prices = stats["prices_inserted"]
+        imported_prices += stats["prices_inserted"]
+
+    # Новые проверенные предложения импортируются и в уже существующие базы.
+    # Повторные запуски безопасны: совпадающие наблюдения пропускаются.
+    if ADDITIONAL_PRICES_PATH.is_file():
+        stats = import_catalog(ADDITIONAL_PRICES_PATH)
+        imported_prices += stats["prices_inserted"]
 
     return {
         "catalog_models_missing_before_seed": len(missing),
