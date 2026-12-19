@@ -19,20 +19,19 @@ APP_PATH = Path(__file__).resolve().parent.parent / "main.py"
 
 @unittest.skipIf(AppTest is None, "Streamlit не установлен.")
 class StreamlitAppSmokeTests(unittest.TestCase):
-    def test_all_pages_render_without_exceptions(self):
+    @patch(
+        "product_images.requests.get",
+        side_effect=RequestException("network disabled in smoke test"),
+    )
+    def test_all_pages_render_without_exceptions(self, _mock_get):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "trendscope-app-test.db"
 
             with patch("database.db.DB_PATH", temporary_db):
                 ensure_database_ready()
 
-                # Не обращаемся к внешним фотосайтам из smoke-теста.
-                with patch(
-                    "product_images.requests.get",
-                    side_effect=RequestException("network disabled in smoke test"),
-                ):
-                    app = AppTest.from_file(str(APP_PATH), default_timeout=60)
-                    app.run()
+                app = AppTest.from_file(str(APP_PATH), default_timeout=60)
+                app.run()
 
                 self.assertEqual(list(app.exception), [])
                 self.assertEqual(app.radio[0].value, "Обзор")
