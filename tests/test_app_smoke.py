@@ -38,7 +38,7 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 self.assertEqual(list(app.exception), [], "Аналитика")
                 self.assertTrue(
                     any(
-                        header.value == "Анализ поискового интереса"
+                        header.value == "Популярность и рыночные индикаторы"
                         for header in app.subheader
                     )
                 )
