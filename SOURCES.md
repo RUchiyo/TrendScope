@@ -180,6 +180,8 @@
 | NeeDoh Nice Cube | Wildberries, продавец Favorite | Фиолетовый | 364 ₽ | https://www.wildberries.ru/catalog/1098050438/detail.aspx |
 | Hot Wheels Premium Car Culture | Wildberries, продавец «Находки из Китая» | Jaguar VR1 1:64 | 982 ₽ | https://www.wildberries.ru/catalog/2410825149/detail.aspx |
 | Mini Brands Really Works Vinyl Playset Series 1 | Детский мир | Series 1 | 3 999 ₽ | https://www.detmir.ru/product/index/id/7160811/ |
+| Tamagotchi Original | Золотое Яблоко | Gen 1 | 2 299 ₽ | https://goldapple.ru/99000178299-tamagotchi-gen-1 |
+| 5 Surprise A-Lot-A Axolotls | Ozon (продавец на странице не указан) | Single Capsule | 1 318 ₽ | https://www.ozon.ru/product/zuru-5-surprise-mini-aksolotl-igrovoy-nabor-shar-syurpriz-a-lot-a-axolotls-igrushki-dlya-1776150222/ |
 
 ### Ограничения снимка
 
