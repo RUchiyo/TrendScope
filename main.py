@@ -534,8 +534,15 @@ def render_product_image(item_name, product_name=None):
 
     image_path = get_product_image(item_name)
     if image_path is not None:
-        # Передаём Streamlit путь к локальному SVG-файлу, а не его текст.
-        st.image(str(image_path), width="stretch")
+        # Streamlit ожидает SVG-строку, начинающуюся непосредственно с тега <svg>.
+        svg_content = image_path.read_text(encoding="utf-8")
+        svg_start = svg_content.find("<svg")
+        if svg_start >= 0:
+            st.image(
+                svg_content[svg_start:],
+                width="stretch",
+                alt="Условная иллюстрация товара, не фотография",
+            )
         if photo:
             st.caption("Внешнее фото сейчас недоступно · показана локальная иллюстрация")
         else:
