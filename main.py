@@ -12,7 +12,7 @@ from database.db import get_connection
 from database.bootstrap import ensure_database_ready
 from database.seed import CATALOG_PRODUCTS
 from catalog_search import filter_catalog_products
-from catalog_analytics import sort_products_by_popularity
+from catalog_analytics import POPULARITY_CONTEXT_ITEMS, sort_products_by_popularity
 
 from analytics import (
     calculate_price_statistics,
