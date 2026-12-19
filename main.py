@@ -489,14 +489,7 @@ PRODUCT_PHOTOS = {
     "Anker Nano Charger": {"url":"https://cdn.shopify.com/s/files/1/0493/9834/9974/products/A2147121_TD02.jpg?v=1740137317","source":"Anker","source_url":"https://www.anker.com/products/a2147"},
     "UGREEN Nexode 30W": {"url":"https://uk.ugreen.com/cdn/shop/files/ugreen-nexode-30w-gan-wall-charger-4.jpg?v=1704876450","source":"UGREEN","source_url":"https://uk.ugreen.com/products/ugreen-nexode-30w-gan-wall-charger?variant=46965226832178"},
     "Hot Wheels": {"url":"https://99diecast.com/cdn/shop/files/HW-HKC77_front_700x700.jpg?v=1732386567","source":"99Diecast","source_url":"https://99diecast.com/products/hot-wheels-mclaren-f1-car-culture-2024"},
-    "NeeDoh Nice Cube": {"url":"https://hypeselection.com/cdn/shop/files/hypeselection-blue-squishy-fidget-toy-a1b2c3d4_efa85291-1715-4ee0-8c4f-18e640e21e9e.webp?v=1776987009&width=720","source":"HypeSelection","source_url":"https://hypeselection.com/products/needoh-nice-cube-blue-squishy-fidget-toy"},
-    "My Little Pony": {"url":"https://catalog-cdn.detmir.st/media/SJAOS3pgGEteA1NRmu0kABvsLO9V_Z26gRjxKmqgm4w%3D.jpeg","source":"Детский мир","source_url":"https://www.detmir.ru/product/index/id/3491206/"},
-    "UNO": {"url":"https://shop.mattel.com.au/cdn/shop/files/w2087.png?v=1688900884&width=1445","source":"Mattel","source_url":"https://shop.mattel.com/products/uno-gdj85"},
-    "Fuggler Mini Fuggmutts": {
-        "url": "https://static.wixstatic.com/media/2347e8_49065038a5a94bb9a2d4120880cda0e4~mv2.webp/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/2347e8_49065038a5a94bb9a2d4120880cda0e4~mv2.webp",
-        "source": "Collector Barbie",
-        "source_url": "https://www.collectorbarbie.com/product-page/fuggler-toys",
-    },
+
     "KPop Demon Hunters Cards": {
         "url": "https://down-tw.img.susercontent.com/file/tw-11134207-81ztj-mid9c78bj18g90",
         "source": "Shopee",
