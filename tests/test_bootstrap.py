@@ -46,13 +46,13 @@ class DatabaseBootstrapTests(unittest.TestCase):
                     ).fetchone()[0]
 
                 self.assertEqual(counts["tracked_items"], 60)
-                self.assertEqual(currencies, {"USD"})
-                self.assertEqual(sample_products, 6)
+                self.assertEqual(currencies, {"USD", "RUB"})
+                self.assertEqual(sample_products, 12)
                 self.assertEqual(counts["products"], 62)
-                self.assertEqual(counts["offers"], 6)
-                self.assertEqual(counts["price_observations"], 6)
+                self.assertEqual(counts["offers"], 17)
+                self.assertEqual(counts["price_observations"], 17)
                 self.assertEqual(counts["popularity_observations"], 60 * 262)
-                self.assertEqual(first["prices_imported"], 6)
+                self.assertEqual(first["prices_imported"], 17)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -72,7 +72,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
             with patch("database.db.DB_PATH", temporary_db):
                 first = ensure_database_ready()
-                self.assertEqual(first["prices_imported"], 6)
+                self.assertEqual(first["prices_imported"], 17)
 
                 with closing(get_connection()) as connection:
                     connection.execute(
