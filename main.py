@@ -492,7 +492,38 @@ PRODUCT_PHOTOS = {
     "NeeDoh Nice Cube": {"url":"https://hypeselection.com/cdn/shop/files/hypeselection-blue-squishy-fidget-toy-a1b2c3d4_efa85291-1715-4ee0-8c4f-18e640e21e9e.webp?v=1776987009&width=720","source":"HypeSelection","source_url":"https://hypeselection.com/products/needoh-nice-cube-blue-squishy-fidget-toy"},
     "My Little Pony": {"url":"https://catalog-cdn.detmir.st/media/SJAOS3pgGEteA1NRmu0kABvsLO9V_Z26gRjxKmqgm4w%3D.jpeg","source":"Детский мир","source_url":"https://www.detmir.ru/product/index/id/3491206/"},
     "UNO": {"url":"https://shop.mattel.com.au/cdn/shop/files/w2087.png?v=1688900884&width=1445","source":"Mattel","source_url":"https://shop.mattel.com/products/uno-gdj85"},
-}
+},
+
+    "Fuggler Mini Fuggmutts": {
+        "url": "https://static.wixstatic.com/media/2347e8_49065038a5a94bb9a2d4120880cda0e4~mv2.webp/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/2347e8_49065038a5a94bb9a2d4120880cda0e4~mv2.webp",
+        "source": "Collector Barbie",
+        "source_url": "https://www.collectorbarbie.com/product-page/fuggler-toys",
+    },
+    "Furby Furblets Derpy Tiger": {
+        "url": "https://newsroom.hasbro.com/static-files/925d34bc-e93c-435b-91d9-387fdfd802cb",
+        "source": "Hasbro",
+        "source_url": "https://newsroom.hasbro.com/",
+    },
+    "KPop Demon Hunters Cards": {
+        "url": "https://down-tw.img.susercontent.com/file/tw-11134207-81ztj-mid9c78bj18g90",
+        "source": "Shopee",
+        "source_url": "https://shopee.tw/",
+    },
+    "Pokémon TCG Booster Pack": {
+        "url": "https://animalkingdoms.co.nz/cdn/shop/files/184-85324-Koraidon_1200x1200.jpg?v=1684554212",
+        "source": "Animal Kingdoms",
+        "source_url": "https://animalkingdoms.co.nz/products/pokemon-tcg-scarlet-violet-booster-pack-koraidon-art",
+    },
+    "Tamagotchi": {
+        "url": "https://www.getuscart.com/images/thumbs/1156795_tamagotchi-original-90s-updated-logo.jpeg",
+        "source": "GetUSCart",
+        "source_url": "https://www.getuscart.com/tamagotchi-original-90s-updated-logo",
+    },
+    "NeeDoh Nice Cube": {
+        "url": "https://a.allegroimg.com/original/11783f/88ca60a448df86bddea71101f413/NeeDoh-Nice-Cube-NIEBIESKI-GNIOTEK-KOSTKA-LODU-HIT-SENSORYCZNY-ANTYSTRESOW",
+        "source": "Allegro",
+        "source_url": "https://allegro.pl/kategoria/antystresowe-kostki-antystresowe-259502?string=dream+drop+needoh",
+    },
 
 
 def get_product_image(item_name):
