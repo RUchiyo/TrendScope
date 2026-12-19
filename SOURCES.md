@@ -248,3 +248,7 @@
 Источники: [публикация Ozon о сквишах-пельменях и Wordstat](https://seller.ozon.ru/media/trends/trend-na-antistress-pelmeni/) и [обзор рыночных трендов игрушек за 2026 год на РБК](https://www.rbc.ru/life/news/6b23e828fbc8212445d5cd6d). Значения оборота, продаж, поисковых запросов и конверсии — разные метрики с разными единицами измерения; их нельзя представлять как одно и то же.
 
 **Важно про Google Trends:** свежая CSV-выгрузка Google Trends в этот снимок не добавлялась. Исторический импортёр Google Trends остаётся отдельным, а новые публичные показатели отображаются как самостоятельные рыночные индикаторы. Индекс 0–100 для этих источников не синтезировался.
+
+## Источники фотографий товаров
+
+- **SKULLPANDA Image of Reality** — карточка товара и изображение фигурки: [CDEK.Shopping](https://cdek.shopping/p/24745896/figurka-pop-mart-skullpanda-image-of-reality-series-the-onlooker). Резервное изображение из карточки продавца SPW: [Yahoo! Shopping](https://store.shopping.yahoo.co.jp/speedwagon/10014168.html). Дата проверки ссылок: 19.12.2026.
