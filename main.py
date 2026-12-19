@@ -12,6 +12,7 @@ from database.db import get_connection
 from database.bootstrap import ensure_database_ready
 from database.seed import CATALOG_PRODUCTS
 from catalog_search import filter_catalog_products
+from catalog_analytics import POPULARITY_CONTEXT_ITEMS, sort_products_by_popularity
 
 from analytics import (
     calculate_price_statistics,
@@ -793,6 +794,7 @@ def get_products(currency=None):
     query = f"""
         SELECT
             ti.name AS item_name,
+            ti.id AS tracked_item_id,
             ti.category,
             p.id AS product_id,
             p.name AS product_name,
@@ -913,6 +915,248 @@ def get_price_history(product_id):
 
 def format_price(value, currency="RUB"):
     return format_currency_price(value, currency)
+
+
+def get_product_popularity_history(product):
+    """Получает реальные сигналы для модели и её товарной темы."""
+    context_names = POPULARITY_CONTEXT_ITEMS.get(product["item_name"], ())
+    context_clause = ""
+    params = [product["product_id"], product.get("tracked_item_id")]
+
+    if context_names:
+        placeholders = ", ".join("?" for _ in context_names)
+        context_clause = f" OR ti.name IN ({placeholders})"
+        params.extend(context_names)
+
+    query = f"""
+        SELECT
+            po.id,
+            po.product_id,
+            po.tracked_item_id,
+            ti.name AS tracked_item_name,
+            po.metric,
+            po.value,
+            po.unit,
+            po.observed_at,
+            s.name AS source_name,
+            s.url AS source_url
+        FROM popularity_observations po
+        JOIN sources s ON s.id = po.source_id
+        LEFT JOIN tracked_items ti ON ti.id = po.tracked_item_id
+        WHERE po.product_id = ?
+            OR po.tracked_item_id = ?
+            {context_clause}
+        ORDER BY po.metric, po.unit, po.observed_at, po.id
+    """
+    return fetch_all(query, tuple(params))
+
+
+def render_product_analytics(product, chart_key_prefix, include_price_history=True):
+    """Рисует все доступные графики цены и популярности без смешения метрик."""
+    st.markdown("**Цены и рыночные показатели**")
+    charts_rendered = 0
+
+    price_history = get_price_history(product["product_id"])
+    if price_history:
+        price_df = pd.DataFrame(price_history)
+        price_df["observed_at"] = pd.to_datetime(price_df["observed_at"])
+        price_df["currency"] = price_df["currency"].fillna("RUB").astype(str).str.upper()
+
+        for currency in sorted(price_df["currency"].unique()):
+            currency_df = price_df[price_df["currency"] == currency].copy()
+            dates_count = currency_df["observed_at"].nunique()
+
+            if include_price_history and dates_count >= 2:
+                price_fig = px.line(
+                    currency_df,
+                    x="observed_at",
+                    y="price",
+                    color="seller",
+                    line_group="offer_id",
+                    markers=True,
+                    hover_data=["variant", "seller"],
+                    labels={
+                        "observed_at": "Дата",
+                        "price": f"Цена ({currency})",
+                        "seller": "Продавец",
+                        "variant": "Вариант",
+                    },
+                    title=f"История цен — {currency}",
+                )
+                style_time_series_chart(price_fig)
+                price_fig.update_layout(height=300, dragmode="pan")
+                st.plotly_chart(
+                    price_fig,
+                    width="stretch",
+                    key=f"{chart_key_prefix}_price_history_{currency}",
+                    config=PLOTLY_CONFIG,
+                )
+                charts_rendered += 1
+
+            latest_by_offer = (
+                currency_df.sort_values(["observed_at", "id"])
+                .groupby("offer_id", as_index=False)
+                .tail(1)
+            )
+            if len(latest_by_offer) >= 2:
+                price_compare_fig = px.bar(
+                    latest_by_offer,
+                    x="seller",
+                    y="price",
+                    color="seller",
+                    hover_data=["variant", "observed_at"],
+                    labels={
+                        "seller": "Продавец",
+                        "price": f"Последняя цена ({currency})",
+                        "variant": "Вариант",
+                        "observed_at": "Дата наблюдения",
+                    },
+                    title=f"Сравнение предложений — {currency}",
+                )
+                style_time_series_chart(price_compare_fig)
+                price_compare_fig.update_layout(
+                    height=290,
+                    showlegend=False,
+                    dragmode="pan",
+                )
+                st.plotly_chart(
+                    price_compare_fig,
+                    width="stretch",
+                    key=f"{chart_key_prefix}_price_compare_{currency}",
+                    config=PLOTLY_CONFIG,
+                )
+                charts_rendered += 1
+            elif include_price_history and dates_count < 2:
+                latest_price = latest_by_offer.iloc[0]
+                st.caption(
+                    f'Цена зафиксирована {latest_price["observed_at"].date()}: '
+                    f'{format_price(latest_price["price"], currency)}. '
+                    "Для временного графика нужны новые наблюдения в другие даты."
+                )
+    else:
+        st.caption("История цен для этой модели пока не внесена.")
+
+    popularity_rows = get_product_popularity_history(product)
+    popularity_df = pd.DataFrame(popularity_rows) if popularity_rows else pd.DataFrame()
+    real_popularity = (
+        popularity_df[
+            popularity_df["metric"] != "illustrative_interest_index"
+        ].copy()
+        if not popularity_df.empty
+        else pd.DataFrame()
+    )
+
+    if not real_popularity.empty:
+        st.markdown("**Поисковый интерес и опубликованные рыночные сигналы**")
+        grouped = real_popularity.groupby(
+            ["source_name", "metric", "unit"],
+            dropna=False,
+            sort=True,
+        )
+        for index, ((source_name, metric, unit), group_df) in enumerate(grouped):
+            chart_df = group_df.copy()
+            chart_df["observed_at"] = pd.to_datetime(chart_df["observed_at"])
+            label = metric_display_name(metric)
+            is_index = metric == "interest_index"
+
+            if is_index or chart_df["observed_at"].nunique() > 1:
+                figure = px.line(
+                    chart_df,
+                    x="observed_at",
+                    y="value",
+                    markers=True,
+                    labels={
+                        "observed_at": "Дата наблюдения",
+                        "value": unit or "Значение",
+                    },
+                    title=label,
+                )
+                if is_index:
+                    figure.update_yaxes(
+                        range=[0, 100],
+                        tickmode="linear",
+                        dtick=25,
+                        title="Индекс (0–100)",
+                    )
+            else:
+                chart_df["Показатель"] = chart_df["observed_at"].dt.strftime("%d.%m.%Y")
+                figure = px.bar(
+                    chart_df,
+                    x="Показатель",
+                    y="value",
+                    hover_data=["source_name", "tracked_item_name"],
+                    labels={
+                        "Показатель": "Дата опубликованного значения",
+                        "value": unit or "Значение",
+                    },
+                    title=f"{label} · опубликованный снимок",
+                )
+                figure.update_yaxes(rangemode="tozero")
+
+            style_time_series_chart(figure)
+            figure.update_layout(
+                height=290,
+                dragmode="pan",
+                showlegend=False,
+            )
+            st.plotly_chart(
+                figure,
+                width="stretch",
+                key=f"{chart_key_prefix}_popularity_{index}",
+                config=PLOTLY_CONFIG,
+            )
+            charts_rendered += 1
+
+            if POPULARITY_CONTEXT_ITEMS.get(product["item_name"]):
+                st.caption(
+                    "Контекст бренда Barbie в целом; показатель не является "
+                    "измерением популярности конкретной модели Mini BarbieLand."
+                )
+            if source_name and chart_df["source_url"].notna().any():
+                source_url = chart_df["source_url"].dropna().iloc[0]
+                st.caption(f"Источник: [{source_name}]({source_url})")
+
+    else:
+        st.caption("Отдельные опубликованные показатели для этой модели пока не найдены.")
+
+    demo_df = (
+        popularity_df[
+            popularity_df["metric"] == "illustrative_interest_index"
+        ].copy()
+        if not popularity_df.empty
+        else pd.DataFrame()
+    )
+    if not demo_df.empty:
+        with st.expander("Демонстрационный график (не реальные данные)", expanded=False):
+            st.warning(
+                "Условные значения созданы программно для демонстрации интерфейса. "
+                "Их нельзя интерпретировать как реальные поисковые запросы или продажи."
+            )
+            demo_df["observed_at"] = pd.to_datetime(demo_df["observed_at"])
+            demo_fig = px.line(
+                demo_df,
+                x="observed_at",
+                y="value",
+                markers=True,
+                labels={
+                    "observed_at": "Дата",
+                    "value": "Условный индекс",
+                },
+                title="Иллюстративная динамика интереса",
+            )
+            demo_fig.update_yaxes(range=[0, 100], title="Условный индекс (0–100)")
+            style_time_series_chart(demo_fig)
+            demo_fig.update_layout(height=280, dragmode="pan")
+            st.plotly_chart(
+                demo_fig,
+                width="stretch",
+                key=f"{chart_key_prefix}_demo_popularity",
+                config=PLOTLY_CONFIG,
+            )
+            charts_rendered += 1
+
+    if charts_rendered == 0:
+        st.info("Для этой модели пока нет рядов, из которых можно построить графики.")
 
 
 def show_product_details(product):
@@ -1111,6 +1355,13 @@ def show_product_details(product):
     else:
         st.info("История цен пока отсутствует.")
 
+    with st.expander("Графики популярности и сравнение предложений", expanded=True):
+        render_product_analytics(
+            product,
+            f"product_analytics_{product['product_id']}",
+            include_price_history=False,
+        )
+
 
 # Заголовок и навигация
 
@@ -1255,6 +1506,11 @@ if page == "Обзор":
                         args=(popular_product["product_id"],),
                         width="stretch",
                     )
+                    with st.expander("Графики цен и популярности", expanded=False):
+                        render_product_analytics(
+                            popular_product,
+                            f"overview_analytics_{popular_product['product_id']}",
+                        )
     else:
         st.info("Популярные модели пока не найдены в каталоге.")
 
@@ -1587,6 +1843,7 @@ elif page == "Каталог":
     sort_option = st.selectbox(
         "Сортировка",
         [
+            "Сначала популярные",
             "По названию",
             "Больше предложений",
             "Сначала ниже цена",
@@ -1594,7 +1851,9 @@ elif page == "Каталог":
         key="catalog_sort",
     )
 
-    if sort_option == "Больше предложений":
+    if sort_option == "Сначала популярные":
+        filtered = sort_products_by_popularity(filtered)
+    elif sort_option == "Больше предложений":
         filtered.sort(key=lambda product: product["offers_count"], reverse=True)
     elif sort_option == "Сначала ниже цена":
         if selected_catalog_currency == "Все валюты":
@@ -1703,6 +1962,12 @@ elif page == "Каталог":
 
     if visible_products:
         st.markdown("### Каталог моделей")
+        st.caption(
+            "Сортировка «Сначала популярные» поднимает наверх темы с "
+            "публичными рыночными сигналами и фактическими рядами интереса. "
+            "Графики доступны под карточками первых шести товарных тем."
+        )
+        analytics_topics_shown = set()
 
         for row_start in range(0, len(visible_products), 3):
             card_columns = st.columns(3)
@@ -1741,6 +2006,20 @@ elif page == "Каталог":
                             args=(product["product_id"],),
                             width="stretch",
                         )
+
+                        if (
+                            product["item_name"] not in analytics_topics_shown
+                            and len(analytics_topics_shown) < 6
+                        ):
+                            analytics_topics_shown.add(product["item_name"])
+                            with st.expander(
+                                "Графики цены и популярности",
+                                expanded=False,
+                            ):
+                                render_product_analytics(
+                                    product,
+                                    f"catalog_analytics_{product['product_id']}",
+                                )
 
     else:
         st.warning(
