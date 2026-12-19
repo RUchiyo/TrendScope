@@ -46,13 +46,13 @@ class DatabaseBootstrapTests(unittest.TestCase):
                     ).fetchone()[0]
 
                 self.assertEqual(counts["tracked_items"], 60)
-                self.assertEqual(currencies, {"USD"})
-                self.assertEqual(sample_products, 6)
+                self.assertEqual(currencies, {"USD", "RUB"})
+                self.assertEqual(sample_products, 19)
                 self.assertEqual(counts["products"], 62)
-                self.assertEqual(counts["offers"], 6)
-                self.assertEqual(counts["price_observations"], 6)
+                self.assertEqual(counts["offers"], 24)
+                self.assertEqual(counts["price_observations"], 24)
                 self.assertEqual(counts["popularity_observations"], 60 * 262)
-                self.assertEqual(first["prices_imported"], 6)
+                self.assertEqual(first["prices_imported"], 24)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -66,13 +66,44 @@ class DatabaseBootstrapTests(unittest.TestCase):
                 self.assertEqual(repeated_counts, counts)
                 self.assertEqual(second["prices_imported"], 0)
 
+
+    def test_existing_database_receives_new_price_snapshot(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_db = Path(temporary_directory) / "trendscope-legacy.db"
+            additional_path = Path(__file__).resolve().parent.parent / "data" / "imports" / "real_offers_2026-12-19.csv"
+
+            with patch("database.db.DB_PATH", temporary_db):
+                # Имитируем базу, созданную старой версией приложения:
+                # в ней есть исходные шесть цен, но ещё нет нового снимка.
+                with patch(
+                    "database.bootstrap.ADDITIONAL_PRICES_PATH",
+                    Path(temporary_directory) / "not-yet-added.csv",
+                ):
+                    initial = ensure_database_ready()
+                self.assertEqual(initial["prices_imported"], 6)
+
+                # После обновления кода новый снимок должен добавиться к
+                # существующим данным, не требуя удаления SQLite-файла.
+                with patch(
+                    "database.bootstrap.ADDITIONAL_PRICES_PATH",
+                    additional_path,
+                ):
+                    upgraded = ensure_database_ready()
+
+                self.assertEqual(upgraded["prices_imported"], 18)
+                with closing(get_connection()) as connection:
+                    total = connection.execute(
+                        "SELECT COUNT(*) FROM price_observations"
+                    ).fetchone()[0]
+                self.assertEqual(total, 24)
+
     def test_bootstrap_does_not_replace_existing_prices(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "trendscope.db"
 
             with patch("database.db.DB_PATH", temporary_db):
                 first = ensure_database_ready()
-                self.assertEqual(first["prices_imported"], 6)
+                self.assertEqual(first["prices_imported"], 24)
 
                 with closing(get_connection()) as connection:
                     connection.execute(
