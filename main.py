@@ -1389,7 +1389,7 @@ st.sidebar.markdown(
 
 page = st.sidebar.radio(
     "Разделы",
-    ["Каталог", "Обзор", "Аналитика"],
+    ["Обзор", "Каталог", "Аналитика"],
     key="page_navigation_catalog_first",
 )
 
