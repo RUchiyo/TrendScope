@@ -6,6 +6,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from product_images import download_product_image
+
 from database.db import get_connection
 from database.bootstrap import ensure_database_ready
 from database.seed import CATALOG_PRODUCTS
@@ -459,6 +461,18 @@ PRODUCT_IMAGE_SLUGS = {
 # Фотографии из публичных карточек магазинов и производителей.
 # Если для темы нет фото, ниже используется локальная SVG-иллюстрация.
 PRODUCT_PHOTOS = {
+    "SKULLPANDA": {
+        "url": "https://n.cdn.cdek.shopping/images/shopping/bc8d10513b354bc69cbfee034d1a8b70.jpg?v=1",
+        "source": "CDEK.Shopping",
+        "source_url": "https://cdek.shopping/p/24745896/figurka-pop-mart-skullpanda-image-of-reality-series-the-onlooker",
+        "fallback_photos": [
+            {
+                "url": "https://item-shopping.c.yimg.jp/i/n/speedwagon_10014168",
+                "source": "Yahoo! Shopping / SPW",
+                "source_url": "https://store.shopping.yahoo.co.jp/speedwagon/10014168.html",
+            }
+        ],
+    },
     "Labubu": {"url":"https://soleplier.com/cdn/shop/files/71eCKeIHKbL.jpg?crop=center&height=1600&v=1750527254&width=1600","source":"Soleplier","source_url":"https://soleplier.com/products/pop-mart-labubu-the-monsters-tasty-macarons-vinyl-plush-pendant-single-blind-box"},
     "Sonny Angel": {"url":"https://shoppu.co.il/cdn/shop/products/ani3_image03.png?v=1577201399&width=1000","source":"Shoppu","source_url":"https://shoppu.co.il/products/sonny-angel-animal-3"},
     "Smiski": {"url":"https://mynekoshop.com/cdn/shop/files/products_thumbnail_smiski_living_01.jpg?v=1735339709&width=1445","source":"My Neko Shop","source_url":"https://mynekoshop.com/products/smiski-living-series-blind-box"},
@@ -491,26 +505,55 @@ def get_product_image(item_name):
     return image_path if image_path.exists() else None
 
 
-def render_product_image(item_name):
-    """Показывает фото товара, а при его отсутствии — честно помеченную иллюстрацию."""
-    photo = PRODUCT_PHOTOS.get(item_name)
+@st.cache_data(ttl=6 * 60 * 60, show_spinner=False)
+def get_cached_product_photo(url, source_url=None):
+    """Загружает фото на сервере приложения, чтобы браузер не зависел от региона пользователя."""
+    return download_product_image(url, referer=source_url)
+
+
+def render_product_image(item_name, product_name=None):
+    """Показывает фото через серверный прокси, а при сбое — локальную SVG-иллюстрацию."""
+    photo = PRODUCT_PHOTOS.get(product_name) if product_name else None
+    if photo is None:
+        photo = PRODUCT_PHOTOS.get(item_name)
+
     if photo:
-        st.image(photo["url"], width="stretch", alt=f"Фото товара {item_name}")
-        st.caption(f'Фото товара · [источник: {photo["source"]}]({photo["source_url"]})')
-        return
+        photo_candidates = [photo, *photo.get("fallback_photos", [])]
+        for candidate in photo_candidates:
+            image_bytes = get_cached_product_photo(
+                candidate["url"],
+                candidate.get("source_url"),
+            )
+            if image_bytes:
+                st.image(image_bytes, width="stretch")
+                st.caption(
+                    f'Фото товара · [источник: {candidate["source"]}]'
+                    f'({candidate["source_url"]})'
+                )
+                return True
 
     image_path = get_product_image(item_name)
-    if image_path is None:
-        st.caption("Фото и иллюстрация пока не добавлены")
-        return
+    if image_path is not None:
+        # Streamlit ожидает SVG-строку, начинающуюся непосредственно с тега <svg>.
+        svg_content = image_path.read_text(encoding="utf-8")
+        svg_start = svg_content.find("<svg")
+        if svg_start >= 0:
+            st.image(
+                svg_content[svg_start:],
+                width="stretch",
+                alt="Условная иллюстрация товара, не фотография",
+            )
+        if photo:
+            st.caption("Внешнее фото сейчас недоступно · показана локальная иллюстрация")
+        else:
+            st.caption("Справочная иллюстрация · не фотография товара")
+        return False
 
-    svg_content = image_path.read_text(encoding="utf-8")
-    st.image(
-        svg_content,
-        width="stretch",
-        alt="Условная иллюстрация товара, не фотография",
-    )
-    st.caption("Справочная иллюстрация · не фотография товара")
+    if photo:
+        st.caption("Фото временно недоступно с сервера приложения")
+    else:
+        st.caption("Фото и иллюстрация пока не добавлены")
+    return False
 
 
 def select_catalog_product(product_id):
@@ -876,12 +919,15 @@ def show_product_details(product):
     """Показывает предложения, валюты и историю цен выбранной модели."""
 
     image_path = get_product_image(product["item_name"])
+    has_photo = (
+        product["product_name"] in PRODUCT_PHOTOS
+        or product["item_name"] in PRODUCT_PHOTOS
+    )
     image_col, info_col = st.columns([1, 3])
 
     with image_col:
-        if image_path:
-            render_product_image(product["item_name"])
-            st.caption("Иллюстрация товара")
+        if image_path or has_photo:
+            render_product_image(product["item_name"], product["product_name"])
         else:
             st.caption("Иллюстрация пока не добавлена")
 
@@ -1196,7 +1242,7 @@ if page == "Обзор":
         for column, (popular_product, spec) in zip(popular_columns, popular_products):
             with column:
                 with st.container(border=True):
-                    render_product_image(popular_product["item_name"])
+                    render_product_image(popular_product["item_name"], popular_product["product_name"])
                     st.markdown(f"#### {popular_product['product_name']}")
                     st.caption(popular_product["item_name"])
                     st.metric(spec["signal"], spec["value"])
@@ -1664,7 +1710,7 @@ elif page == "Каталог":
             for offset, product in enumerate(visible_products[row_start:row_start + 3]):
                 with card_columns[offset]:
                     with st.container(border=True):
-                        render_product_image(product["item_name"])
+                        render_product_image(product["item_name"], product["product_name"])
 
                         st.markdown(f"#### {product['product_name']}")
                         st.caption(

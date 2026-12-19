@@ -2,6 +2,7 @@
 
 import tempfile
 import unittest
+from requests import RequestException
 from pathlib import Path
 from unittest.mock import patch
 
@@ -18,7 +19,11 @@ APP_PATH = Path(__file__).resolve().parent.parent / "main.py"
 
 @unittest.skipIf(AppTest is None, "Streamlit не установлен.")
 class StreamlitAppSmokeTests(unittest.TestCase):
-    def test_all_pages_render_without_exceptions(self):
+    @patch(
+        "product_images.requests.get",
+        side_effect=RequestException("network disabled in smoke test"),
+    )
+    def test_all_pages_render_without_exceptions(self, _mock_get):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "trendscope-app-test.db"
 
