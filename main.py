@@ -9,7 +9,6 @@ import streamlit as st
 
 from database.db import DB_PATH, get_connection
 from database.bootstrap import ensure_database_ready
-from database.seed import CATALOG_PRODUCTS
 from database.showcase import (
     SHOWCASE_ITEM_NAMES,
     SHOWCASE_PRODUCT_NAMES,
@@ -18,18 +17,7 @@ from database.showcase import (
 from catalog_search import filter_catalog_products
 from catalog_analytics import sort_products_by_popularity
 
-from analytics import (
-    calculate_price_statistics,
-    format_price as format_currency_price,
-)
-from popularity import (
-    DEFAULT_RECENT_PERIODS,
-    calculate_popularity_summary,
-    get_popularity_history,
-    get_popularity_items,
-    get_popularity_sources,
-    has_multiple_observation_dates,
-)
+from analytics import format_price as format_currency_price
 
 
 st.set_page_config(
@@ -1547,7 +1535,7 @@ if page == "Поиск":
         sort_option = st.selectbox(
             "Сортировка",
             [
-                "Сначала популярные",
+                "Сначала данные интереса",
                 "По названию",
                 "Больше предложений",
                 "Сначала ниже цена",
@@ -1684,8 +1672,8 @@ if page == "Поиск":
             else "### Товары каталога"
         )
         st.caption(
-            "Сортировка «Сначала популярные» поднимает наверх темы с "
-            "публичными рыночными сигналами и фактическими рядами интереса. "
+            "Сортировка «Сначала данные интереса» поднимает наверх темы, "
+            "для которых в базе есть фактические ряды поискового интереса или просмотров статей. "
             "В карточке товара находятся предложения, источники и один переключаемый график."
         )
 
