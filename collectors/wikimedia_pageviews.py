@@ -132,9 +132,13 @@ def collect_weekly_pageviews(output_dir=WEEKLY_DIR, today=None):
             if start_date > end_date:
                 continue
 
-            rows = _request_pageviews(
-                item, page_title, start_date, end_date, session
-            )
+            try:
+                rows = _request_pageviews(
+                    item, page_title, start_date, end_date, session
+                )
+            except requests.RequestException as error:
+                print(f"Ошибка Wikimedia для {item}: {error}")
+                rows = []
             collected.extend(rows)
             # Один последовательный запрос в секунду: без параллельной нагрузки.
             if index < len(PAGE_TITLES) - 1:
