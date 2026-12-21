@@ -88,6 +88,7 @@ def ensure_database_ready():
 
     weekly_google_trends_imported = 0
     weekly_prices_imported = 0
+    weekly_wikimedia_imported = 0
     if WEEKLY_IMPORTS_DIR.is_dir():
         for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("google_trends_*.csv")):
             inserted, skipped, total = import_google_trends(
@@ -99,9 +100,21 @@ def ensure_database_ready():
             stats = import_catalog(csv_path)
             weekly_prices_imported += stats["prices_inserted"]
 
+        from collectors.wikimedia_pageviews import import_wikimedia_pageviews
+
+        for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("wikimedia_pageviews_*.csv")):
+            stats = import_wikimedia_pageviews(csv_path)
+            weekly_wikimedia_imported += stats["inserted"]
+
+    from database.showcase import ensure_showcase_demo_data
+
+    showcase_demo = ensure_showcase_demo_data()
+
     return {
         "weekly_google_trends_imported": weekly_google_trends_imported,
         "weekly_prices_imported": weekly_prices_imported,
+        "weekly_wikimedia_imported": weekly_wikimedia_imported,
+        "showcase_demo_observations_inserted": showcase_demo["inserted"],
         "catalog_models_missing_before_seed": len(missing),
         "prices_imported": imported_prices,
         "market_signals_imported": market_signals_imported,
