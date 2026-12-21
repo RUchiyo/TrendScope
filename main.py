@@ -16,7 +16,7 @@ from database.showcase import (
     get_demo_observations,
 )
 from catalog_search import filter_catalog_products
-from catalog_analytics import POPULARITY_CONTEXT_ITEMS, sort_products_by_popularity
+from catalog_analytics import sort_products_by_popularity
 
 from analytics import (
     calculate_price_statistics,
@@ -28,7 +28,6 @@ from popularity import (
     get_popularity_history,
     get_popularity_items,
     get_popularity_sources,
-    metric_display_name,
     has_multiple_observation_dates,
 )
 
@@ -720,12 +719,6 @@ def select_catalog_product(product_id):
     st.session_state["catalog_selected_product_id"] = product_id
 
 
-def open_product_from_overview(product_id):
-    """Открывает выбранную модель из блока популярных товаров."""
-    st.session_state["catalog_selected_product_id"] = product_id
-    st.session_state["page_navigation_catalog_first"] = "Каталог"
-
-
 def filter_chart_period(dataframe, key_prefix):
     """Фильтрует временной ряд по понятным готовым периодам или датам."""
     if dataframe.empty:
@@ -1115,215 +1108,6 @@ def get_product_popularity_history(product):
         ORDER BY po.metric, po.unit, po.observed_at, po.id
     """
     return fetch_all(query, (product["product_id"], product.get("tracked_item_id")))
-
-
-def render_product_analytics(product, chart_key_prefix, include_price_history=True):
-    """Рисует все доступные графики цены и популярности без смешения метрик."""
-    st.markdown("**Цены и рыночные показатели**")
-    charts_rendered = 0
-
-    price_history = get_price_history(product["product_id"])
-    if price_history:
-        price_df = clean_time_series(
-            pd.DataFrame(price_history), "observed_at", "price"
-        )
-        if not price_df.empty:
-            price_df["currency"] = price_df["currency"].fillna("RUB").astype(str).str.upper()
-
-        for currency in sorted(price_df["currency"].unique()):
-            currency_df = price_df[price_df["currency"] == currency].copy()
-            dates_count = currency_df["observed_at"].nunique()
-
-            if include_price_history and dates_count >= 2:
-                price_fig = px.line(
-                    currency_df,
-                    x="observed_at",
-                    y="price",
-                    color="seller",
-                    line_group="offer_id",
-                    markers=True,
-                    hover_data=["variant", "seller"],
-                    labels={
-                        "observed_at": "Дата",
-                        "price": f"Цена ({currency})",
-                        "seller": "Продавец",
-                        "variant": "Вариант",
-                    },
-                    title=f"История цен — {currency}",
-                )
-                style_time_series_chart(price_fig)
-                price_fig.update_layout(height=300, dragmode="pan")
-                st.plotly_chart(
-                    price_fig,
-                    width="stretch",
-                    key=f"{chart_key_prefix}_price_history_{currency}",
-                    config=PLOTLY_CONFIG,
-                )
-                charts_rendered += 1
-
-            latest_by_offer = (
-                currency_df.sort_values(["observed_at", "id"])
-                .groupby("offer_id", as_index=False)
-                .tail(1)
-            )
-            if len(latest_by_offer) >= 2:
-                price_compare_fig = px.bar(
-                    latest_by_offer,
-                    x="seller",
-                    y="price",
-                    color="seller",
-                    hover_data=["variant", "observed_at"],
-                    labels={
-                        "seller": "Продавец",
-                        "price": f"Последняя цена ({currency})",
-                        "variant": "Вариант",
-                        "observed_at": "Дата наблюдения",
-                    },
-                    title=f"Сравнение предложений — {currency}",
-                )
-                style_time_series_chart(price_compare_fig)
-                price_compare_fig.update_layout(
-                    height=290,
-                    showlegend=False,
-                    dragmode="pan",
-                )
-                st.plotly_chart(
-                    price_compare_fig,
-                    width="stretch",
-                    key=f"{chart_key_prefix}_price_compare_{currency}",
-                    config=PLOTLY_CONFIG,
-                )
-                charts_rendered += 1
-            elif include_price_history and dates_count < 2:
-                latest_price = latest_by_offer.iloc[0]
-                st.caption(
-                    f'Цена зафиксирована {latest_price["observed_at"].date()}: '
-                    f'{format_price(latest_price["price"], currency)}. '
-                    "Для временного графика нужны новые наблюдения в другие даты."
-                )
-    else:
-        st.caption("История цен для этой модели пока не внесена.")
-
-    popularity_rows = get_product_popularity_history(product)
-    popularity_df = pd.DataFrame(popularity_rows) if popularity_rows else pd.DataFrame()
-    real_popularity = (
-        popularity_df[
-            popularity_df["metric"] != "illustrative_interest_index"
-        ].copy()
-        if not popularity_df.empty
-        else pd.DataFrame()
-    )
-
-    if not real_popularity.empty:
-        real_popularity = clean_time_series(
-            real_popularity, "observed_at", "value"
-        )
-    if not real_popularity.empty:
-        st.markdown("**Поисковый интерес и опубликованные рыночные сигналы**")
-        grouped = real_popularity.groupby(
-            ["source_name", "metric", "unit"],
-            dropna=False,
-            sort=True,
-        )
-        for index, ((source_name, metric, unit), group_df) in enumerate(grouped):
-            chart_df = group_df.copy()
-            chart_df["observed_at"] = pd.to_datetime(chart_df["observed_at"])
-            label = metric_display_name(metric)
-            is_index = metric == "interest_index"
-
-            if is_index or chart_df["observed_at"].nunique() > 1:
-                figure = px.line(
-                    chart_df,
-                    x="observed_at",
-                    y="value",
-                    markers=True,
-                    labels={
-                        "observed_at": "Дата наблюдения",
-                        "value": unit or "Значение",
-                    },
-                    title=label,
-                )
-                if is_index:
-                    figure.update_yaxes(
-                        range=[0, 100],
-                        tickmode="linear",
-                        dtick=25,
-                        title="Индекс (0–100)",
-                    )
-            else:
-                chart_df["Показатель"] = chart_df["observed_at"].dt.strftime("%d.%m.%Y")
-                figure = px.bar(
-                    chart_df,
-                    x="Показатель",
-                    y="value",
-                    hover_data=["source_name", "tracked_item_name"],
-                    labels={
-                        "Показатель": "Дата опубликованного значения",
-                        "value": unit or "Значение",
-                    },
-                    title=f"{label} · опубликованный снимок",
-                )
-                figure.update_yaxes(rangemode="tozero")
-
-            style_time_series_chart(figure)
-            figure.update_layout(
-                height=290,
-                dragmode="pan",
-                showlegend=False,
-            )
-            st.plotly_chart(
-                figure,
-                width="stretch",
-                key=f"{chart_key_prefix}_popularity_{index}",
-                config=PLOTLY_CONFIG,
-            )
-            charts_rendered += 1
-
-            if source_name and chart_df["source_url"].notna().any():
-                source_url = chart_df["source_url"].dropna().iloc[0]
-                st.caption(f"Источник: [{source_name}]({source_url})")
-
-    else:
-        st.caption("Отдельные опубликованные показатели для этой модели пока не найдены.")
-
-    demo_df = (
-        popularity_df[
-            popularity_df["metric"] == "illustrative_interest_index"
-        ].copy()
-        if not popularity_df.empty
-        else pd.DataFrame()
-    )
-    if not demo_df.empty:
-        with st.expander("Демонстрационный график (не реальные данные)", expanded=False):
-            st.warning(
-                "Условные значения созданы программно для демонстрации интерфейса. "
-                "Их нельзя интерпретировать как реальные поисковые запросы или продажи."
-            )
-            demo_df["observed_at"] = pd.to_datetime(demo_df["observed_at"])
-            demo_fig = px.line(
-                demo_df,
-                x="observed_at",
-                y="value",
-                markers=True,
-                labels={
-                    "observed_at": "Дата",
-                    "value": "Условный индекс",
-                },
-                title="Иллюстративная динамика интереса",
-            )
-            demo_fig.update_yaxes(range=[0, 100], title="Условный индекс (0–100)")
-            style_time_series_chart(demo_fig)
-            demo_fig.update_layout(height=280, dragmode="pan")
-            st.plotly_chart(
-                demo_fig,
-                width="stretch",
-                key=f"{chart_key_prefix}_demo_popularity",
-                config=PLOTLY_CONFIG,
-            )
-            charts_rendered += 1
-
-    if charts_rendered == 0:
-        st.info("Для этой модели пока нет рядов, из которых можно построить графики.")
 
 
 def render_showcase_analytics(product, chart_key_prefix):
