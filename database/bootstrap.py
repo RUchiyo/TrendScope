@@ -4,7 +4,6 @@ from contextlib import closing
 from pathlib import Path
 
 from collectors.catalog_prices import import_catalog
-from collectors.public_market_signals import import_public_market_signals
 from database.db import get_connection, initialize_database
 from database.seed import CATALOG_PRODUCTS, seed_database
 
@@ -15,9 +14,6 @@ SAMPLE_PRICES_PATH = (
 )
 ADDITIONAL_PRICES_PATH = (
     PROJECT_ROOT / "data" / "imports" / "real_offers_2026-12-19.csv"
-)
-PUBLIC_MARKET_SIGNALS_PATH = (
-    PROJECT_ROOT / "data" / "imports" / "public_market_signals_2026-12-19.csv"
 )
 WEEKLY_IMPORTS_DIR = PROJECT_ROOT / "data" / "imports" / "weekly"
 
@@ -52,6 +48,45 @@ def _price_observations_count():
         ).fetchone()[0]
 
 
+def _remove_data_without_reuse_basis():
+    """Удаляет старые снимки Ozon и неподтверждённые рыночные метрики.
+
+    Ценовые снимки Ozon удаляются из старых SQLite-баз, потому что действующие
+    условия Ozon не дают общего разрешения на извлечение и публикацию содержимого
+    базы. Из сторонних обзоров также удаляются опубликованные показатели, для
+    которых в проекте нет явного разрешения на повторное распространение.
+    """
+    with closing(get_connection()) as connection:
+        with connection:
+            ozon_offers = connection.execute(
+                """
+                DELETE FROM offers
+                WHERE id IN (
+                    SELECT o.id
+                    FROM offers o
+                    LEFT JOIN sources s ON s.id = o.source_id
+                    WHERE LOWER(COALESCE(s.name, '')) LIKE '%ozon%'
+                       OR LOWER(COALESCE(s.url, '')) LIKE '%ozon.ru%'
+                       OR LOWER(COALESCE(o.url, '')) LIKE '%ozon.ru%'
+                )
+                """
+            ).rowcount
+            retired_signals = connection.execute(
+                """
+                DELETE FROM popularity_observations
+                WHERE metric NOT IN (
+                    'interest_index',
+                    'illustrative_interest_index',
+                    'wikimedia_pageviews_weekly'
+                )
+                """
+            ).rowcount
+    return {
+        "ozon_offers_removed": max(ozon_offers, 0),
+        "retired_market_signals_removed": max(retired_signals, 0),
+    }
+
+
 def ensure_database_ready():
     """Создаёт схему, каталог и стартовые цены для чистой установки.
 
@@ -61,6 +96,7 @@ def ensure_database_ready():
     пользовательские цены и данные Google Trends не перезаписываются.
     """
     initialize_database()
+    removed_data = _remove_data_without_reuse_basis()
 
     missing = _missing_catalog_products()
     if missing:
@@ -76,11 +112,6 @@ def ensure_database_ready():
     if ADDITIONAL_PRICES_PATH.is_file():
         stats = import_catalog(ADDITIONAL_PRICES_PATH)
         imported_prices += stats["prices_inserted"]
-
-    market_signals_imported = 0
-    if PUBLIC_MARKET_SIGNALS_PATH.is_file():
-        stats = import_public_market_signals(PUBLIC_MARKET_SIGNALS_PATH)
-        market_signals_imported = stats["inserted"]
 
     # Файлы Google Trends, добавленные в weekly/, импортируются автоматически
     # при запуске приложения. Повторный импорт тех же точек безопасен.
@@ -117,6 +148,6 @@ def ensure_database_ready():
         "showcase_demo_observations_inserted": showcase_demo["inserted"],
         "catalog_models_missing_before_seed": len(missing),
         "prices_imported": imported_prices,
-        "market_signals_imported": market_signals_imported,
+        **removed_data,
         "price_observations": _price_observations_count(),
     }
