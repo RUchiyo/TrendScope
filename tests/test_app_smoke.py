@@ -46,7 +46,7 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 )
                 product_buttons = [
                     button for button in app.button
-                    if button.label == "Открыть товар →"
+                    if button.label == "Открыть карточку →"
                 ]
                 self.assertEqual(len(product_buttons), 10)
 
