@@ -2688,6 +2688,11 @@ elif page == "Аналитика":
                 else None
             )
 
+            is_index_metric = selected_metric in (
+                "interest_index",
+                "illustrative_interest_index",
+            )
+
             if summary:
                 col1, col2, col3, col4 = st.columns(4)
                 col1.metric(
@@ -2731,44 +2736,101 @@ elif page == "Аналитика":
                     "Сводные показатели рассчитаны по всей истории и не "
                     "меняются при приближении графика."
                 )
-
-                item_fig = px.line(
-                    visible_item_df,
-                    x="observed_at",
-                    y="value",
-                    markers=True,
-                    labels={
-                        "observed_at": "Дата",
-                        "value": "Относительный индекс",
-                    },
-                    title=f'История: {selected_item["name"]}',
+            elif not full_item_df.empty:
+                latest_observation = full_item_df.iloc[-1]
+                st.metric(
+                    metric_display_name(selected_metric),
+                    f'{float(latest_observation["value"]):,.1f} {selected_unit}',
                 )
-                item_fig.update_yaxes(
-                    range=[0, 100],
-                    tickmode="linear",
-                    dtick=25,
-                    title="Индекс (0–100)",
+                st.caption(
+                    f'Дата показателя: {latest_observation["observed_at"].date()}. '
+                    "Это опубликованный рыночный показатель, а не индекс Google Trends."
                 )
 
-                visible_peak = visible_item_df[
-                    visible_item_df["observed_at"]
-                    == pd.to_datetime(summary["peak_date"])
-                ]
-                if not visible_peak.empty:
-                    item_fig.add_scatter(
-                        x=visible_peak["observed_at"],
-                        y=visible_peak["value"],
-                        mode="markers+text",
-                        text=["Пик"],
-                        textposition="top center",
-                        marker=dict(
-                            color="#E2B66D",
-                            size=12,
-                            symbol="diamond",
-                            line=dict(color="#FFFFFF", width=1.5),
-                        ),
-                        name="Максимум",
+            if not visible_item_df.empty:
+                visible_date_count = visible_item_df["observed_at"].nunique()
+                total_date_count = full_item_df["observed_at"].nunique()
+
+                if is_index_metric:
+                    item_fig = px.line(
+                        visible_item_df,
+                        x="observed_at",
+                        y="value",
+                        markers=True,
+                        labels={
+                            "observed_at": "Дата",
+                            "value": "Относительный индекс",
+                        },
+                        title=f'История: {selected_item["name"]}',
                     )
+                    item_fig.update_yaxes(
+                        range=[0, 100],
+                        tickmode="linear",
+                        dtick=25,
+                        title="Индекс (0–100)",
+                    )
+
+                    visible_peak = visible_item_df[
+                        visible_item_df["observed_at"]
+                        == pd.to_datetime(summary["peak_date"])
+                    ]
+                    if not visible_peak.empty:
+                        item_fig.add_scatter(
+                            x=visible_peak["observed_at"],
+                            y=visible_peak["value"],
+                            mode="markers+text",
+                            text=["Пик"],
+                            textposition="top center",
+                            marker=dict(
+                                color="#E2B66D",
+                                size=12,
+                                symbol="diamond",
+                                line=dict(color="#FFFFFF", width=1.5),
+                            ),
+                            name="Максимум",
+                        )
+                elif visible_date_count >= 2:
+                    item_fig = px.line(
+                        visible_item_df,
+                        x="observed_at",
+                        y="value",
+                        markers=True,
+                        labels={
+                            "observed_at": "Дата",
+                            "value": selected_unit,
+                        },
+                        title=f'Динамика показателя: {selected_item["name"]}',
+                    )
+                    item_fig.update_yaxes(
+                        title=selected_unit,
+                        rangemode="tozero",
+                    )
+                else:
+                    item_fig = px.bar(
+                        visible_item_df,
+                        x="observed_at",
+                        y="value",
+                        labels={
+                            "observed_at": "Дата публикации",
+                            "value": selected_unit,
+                        },
+                        title=f'Опубликованное значение: {selected_item["name"]}',
+                    )
+                    item_fig.update_yaxes(
+                        title=selected_unit,
+                        rangemode="tozero",
+                    )
+                    if total_date_count <= 1:
+                        st.caption(
+                            "У этого источника пока только одно наблюдение. "
+                            "Столбец показывает опубликованное изменение за указанный период; "
+                            "для графика динамики нужны значения за несколько дат."
+                        )
+                    else:
+                        st.caption(
+                            "В выбранном интервале осталось одно наблюдение. "
+                            "Расширьте период графика, чтобы увидеть динамику."
+                        )
 
                 style_time_series_chart(item_fig, show_range_slider=False)
                 item_fig.update_layout(dragmode="pan", height=410)
@@ -2788,20 +2850,6 @@ elif page == "Аналитика":
                     "Перемещение — зажмите левую кнопку мыши и перетаскивайте график. "
                     "Масштаб — колесо мыши или кнопки «+» и «−» на панели. "
                     "Сброс — кнопка выше; общий интервал меняется настройкой «Период графика»."
-                )
-
-            if (
-                selected_metric not in ("interest_index", "illustrative_interest_index")
-                and not full_item_df.empty
-            ):
-                latest_observation = full_item_df.iloc[-1]
-                st.metric(
-                    metric_display_name(selected_metric),
-                    f'{float(latest_observation["value"]):,.1f} {selected_unit}',
-                )
-                st.caption(
-                    f'Дата показателя: {latest_observation["observed_at"].date()}. '
-                    "Это отдельное опубликованное значение, не временной ряд Google Trends."
                 )
 
             if selected_metric == "illustrative_interest_index":
