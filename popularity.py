@@ -26,7 +26,6 @@ MARKET_METRICS = (
     "wb_blind_box_units_growth_pct",
     "avito_winx_sales_growth_factor",
     "avito_monster_high_sales_growth_factor",
-    "avito_barbie_sales_growth_factor",
     "avito_twilight_figures_sales_growth_factor",
 )
 SUPPORTED_METRICS = (METRIC, DEMO_METRIC, WIKIMEDIA_METRIC, *MARKET_METRICS)
@@ -45,7 +44,6 @@ METRIC_LABELS = {
     "wb_blind_box_units_growth_pct": "Wildberries: рост продаж blind box",
     "avito_winx_sales_growth_factor": "Avito: динамика продаж Winx",
     "avito_monster_high_sales_growth_factor": "Avito: динамика продаж Monster High",
-    "avito_barbie_sales_growth_factor": "Avito: динамика продаж Barbie",
     "avito_twilight_figures_sales_growth_factor": "Avito: динамика продаж фигурок Twilight",
 }
 
