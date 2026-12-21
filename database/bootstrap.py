@@ -49,16 +49,15 @@ def _price_observations_count():
 
 
 def _remove_data_without_reuse_basis():
-    """Удаляет старые снимки Ozon и неподтверждённые рыночные метрики.
+    """Удаляет записи с явно ограниченным повторным использованием.
 
-    Ценовые снимки Ozon удаляются из старых SQLite-баз, потому что действующие
-    условия Ozon не дают общего разрешения на извлечение и публикацию содержимого
-    базы. Из сторонних обзоров также удаляются опубликованные показатели, для
-    которых в проекте нет явного разрешения на повторное распространение.
+    Удаляются старые Ozon-снимки, а также записи DNS и «Золотого Яблока»,
+    чьи правила ограничивают копирование материалов сайтов. Из сторонних
+    обзоров также удаляются показатели без ясного основания для перепубликации.
     """
     with closing(get_connection()) as connection:
         with connection:
-            ozon_offers = connection.execute(
+            restricted_offers = connection.execute(
                 """
                 DELETE FROM offers
                 WHERE id IN (
@@ -68,6 +67,13 @@ def _remove_data_without_reuse_basis():
                     WHERE LOWER(COALESCE(s.name, '')) LIKE '%ozon%'
                        OR LOWER(COALESCE(s.url, '')) LIKE '%ozon.ru%'
                        OR LOWER(COALESCE(o.url, '')) LIKE '%ozon.ru%'
+                       OR LOWER(COALESCE(s.name, '')) LIKE '%dns%'
+                       OR LOWER(COALESCE(s.url, '')) LIKE '%dns-shop.ru%'
+                       OR LOWER(COALESCE(o.url, '')) LIKE '%dns-shop.ru%'
+                       OR LOWER(COALESCE(s.name, '')) LIKE '%золотое яблоко%'
+                       OR LOWER(COALESCE(s.name, '')) LIKE '%gold apple%'
+                       OR LOWER(COALESCE(s.url, '')) LIKE '%goldapple.ru%'
+                       OR LOWER(COALESCE(o.url, '')) LIKE '%goldapple.ru%'
                 )
                 """
             ).rowcount
@@ -82,7 +88,7 @@ def _remove_data_without_reuse_basis():
                 """
             ).rowcount
     return {
-        "ozon_offers_removed": max(ozon_offers, 0),
+        "restricted_offers_removed": max(restricted_offers, 0),
         "retired_market_signals_removed": max(retired_signals, 0),
     }
 
