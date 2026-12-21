@@ -1049,41 +1049,68 @@ def format_price(value, currency="RUB"):
     return format_currency_price(value, currency)
 
 
-def get_product_popularity_history(product):
-    """Получает реальные сигналы для модели и её товарной темы."""
-    context_names = POPULARITY_CONTEXT_ITEMS.get(product["item_name"], ())
-    context_clause = ""
-    params = [product["product_id"], product.get("tracked_item_id")]
+def get_product_popularity_history(product_reference):
+    """Return all attention metrics for a product's tracked topic."""
+    connection = get_connection()
+    try:
+        if isinstance(product_reference, dict) or hasattr(product_reference, "keys"):
+            product_id = (
+                product_reference.get("id")
+                if isinstance(product_reference, dict)
+                else product_reference["id"]
+            )
+            product_item_name = (
+                product_reference.get("item_name")
+                if isinstance(product_reference, dict)
+                else (
+                    product_reference["item_name"]
+                    if "item_name" in product_reference.keys()
+                    else None
+                )
+            )
+            tracked_item = None
+            if product_id is not None:
+                tracked_item = connection.execute(
+                    "SELECT tracked_item_id FROM products WHERE id = ?",
+                    (product_id,),
+                ).fetchone()
+            if tracked_item is None and product_item_name:
+                tracked_item = connection.execute(
+                    "SELECT id AS tracked_item_id FROM tracked_items WHERE name = ?",
+                    (product_item_name,),
+                ).fetchone()
+        elif isinstance(product_reference, int):
+            tracked_item = connection.execute(
+                "SELECT tracked_item_id FROM products WHERE id = ?",
+                (product_reference,),
+            ).fetchone()
+        else:
+            tracked_item = connection.execute(
+                "SELECT id AS tracked_item_id FROM tracked_items WHERE name = ?",
+                (str(product_reference),),
+            ).fetchone()
 
-    if context_names:
-        placeholders = ", ".join("?" for _ in context_names)
-        context_clause = f" OR ti.name IN ({placeholders})"
-        params.extend(context_names)
-
-    query = f"""
-        SELECT
-            po.id,
-            po.product_id,
-            po.tracked_item_id,
-            ti.name AS tracked_item_name,
-            po.metric,
-            po.value,
-            po.unit,
-            po.observed_at,
-            s.name AS source_name,
-                s.description AS source_description,
-            s.url AS source_url
-        FROM popularity_observations po
-        JOIN sources s ON s.id = po.source_id
-        LEFT JOIN tracked_items ti ON ti.id = po.tracked_item_id
-        WHERE po.product_id = ?
-            OR po.tracked_item_id = ?
-            {context_clause}
-        ORDER BY po.metric, po.unit, po.observed_at, po.id
-    """
-    return fetch_all(query, tuple(params))
-
-
+        if tracked_item is None:
+            return []
+        rows = connection.execute(
+            """
+            SELECT
+                po.observed_at,
+                po.metric,
+                po.value,
+                po.unit,
+                s.name AS source_name,
+                s.description AS source_description
+            FROM popularity_observations po
+            LEFT JOIN sources s ON s.id = po.source_id
+            WHERE po.tracked_item_id = ?
+            ORDER BY po.observed_at, po.metric
+            """,
+            (tracked_item["tracked_item_id"],),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        connection.close()
 def get_unified_price_history(product_id):
     """Return all price points, including demo points, with an explicit data flag."""
     connection = get_connection()
