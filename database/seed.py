@@ -958,7 +958,7 @@ def seed_demo_price_observations():
                 (DEMO_PRICE_SOURCE,),
             ).fetchone()["id"]
 
-            start_date = date(2026, 10, 7)
+            start_date = date(2026, 9, 30)
             for item_index, (item_name, product_name, base_price) in enumerate(
                 DEMO_PRICE_PROFILES
             ):
