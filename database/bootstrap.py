@@ -19,6 +19,7 @@ ADDITIONAL_PRICES_PATH = (
 PUBLIC_MARKET_SIGNALS_PATH = (
     PROJECT_ROOT / "data" / "imports" / "public_market_signals_2026-12-19.csv"
 )
+WEEKLY_IMPORTS_DIR = PROJECT_ROOT / "data" / "imports" / "weekly"
 
 
 def _missing_catalog_products():
@@ -81,7 +82,26 @@ def ensure_database_ready():
         stats = import_public_market_signals(PUBLIC_MARKET_SIGNALS_PATH)
         market_signals_imported = stats["inserted"]
 
+    # Файлы Google Trends, добавленные в weekly/, импортируются автоматически
+    # при запуске приложения. Повторный импорт тех же точек безопасен.
+    from collectors.google_trends import import_google_trends
+
+    weekly_google_trends_imported = 0
+    weekly_prices_imported = 0
+    if WEEKLY_IMPORTS_DIR.is_dir():
+        for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("google_trends_*.csv")):
+            inserted, skipped, total = import_google_trends(
+                csv_path, prepare_database=False
+            )
+            weekly_google_trends_imported += inserted
+
+        for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("prices_*.csv")):
+            stats = import_catalog(csv_path)
+            weekly_prices_imported += stats["prices_inserted"]
+
     return {
+        "weekly_google_trends_imported": weekly_google_trends_imported,
+        "weekly_prices_imported": weekly_prices_imported,
         "catalog_models_missing_before_seed": len(missing),
         "prices_imported": imported_prices,
         "market_signals_imported": market_signals_imported,
