@@ -30,6 +30,7 @@ from popularity import (
     get_popularity_items,
     get_popularity_sources,
     metric_display_name,
+    has_multiple_observation_dates,
 )
 
 
@@ -2748,8 +2749,12 @@ elif page == "Аналитика":
                 )
 
             if not visible_item_df.empty:
-                visible_date_count = visible_item_df["observed_at"].nunique()
-                total_date_count = full_item_df["observed_at"].nunique()
+                visible_has_multiple_dates = has_multiple_observation_dates(
+                    visible_item_df[["observed_at"]].to_dict("records")
+                )
+                total_has_multiple_dates = has_multiple_observation_dates(
+                    full_item_df[["observed_at"]].to_dict("records")
+                )
 
                 if is_index_metric:
                     item_fig = px.line(
@@ -2770,10 +2775,14 @@ elif page == "Аналитика":
                         title="Индекс (0–100)",
                     )
 
-                    visible_peak = visible_item_df[
-                        visible_item_df["observed_at"]
-                        == pd.to_datetime(summary["peak_date"])
-                    ]
+                    visible_peak = (
+                        visible_item_df[
+                            visible_item_df["observed_at"]
+                            == pd.to_datetime(summary["peak_date"])
+                        ]
+                        if summary
+                        else visible_item_df.iloc[0:0]
+                    )
                     if not visible_peak.empty:
                         item_fig.add_scatter(
                             x=visible_peak["observed_at"],
@@ -2789,7 +2798,7 @@ elif page == "Аналитика":
                             ),
                             name="Максимум",
                         )
-                elif visible_date_count >= 2:
+                elif visible_has_multiple_dates:
                     item_fig = px.line(
                         visible_item_df,
                         x="observed_at",
@@ -2820,7 +2829,7 @@ elif page == "Аналитика":
                         title=selected_unit,
                         rangemode="tozero",
                     )
-                    if total_date_count <= 1:
+                    if not total_has_multiple_dates:
                         st.caption(
                             "У этого источника пока только одно наблюдение. "
                             "Столбец показывает опубликованное изменение за указанный период; "
