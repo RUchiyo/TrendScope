@@ -1117,10 +1117,15 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
     product_arg = product
     chart_key = f"product-{product_id}"
 
+    product_item_name = None
     if isinstance(product_arg, dict) or hasattr(product_arg, "keys"):
         product_id = product_arg.get("id") if isinstance(product_arg, dict) else product_arg["id"]
+        product_item_name = product_arg.get("item_name") if isinstance(product_arg, dict) else (
+            product_arg["item_name"] if "item_name" in product_arg.keys() else None
+        )
     else:
-        product_id = product_arg
+        product_id = product_arg if not isinstance(product_arg, str) else None
+        product_item_name = product_arg if isinstance(product_arg, str) else None
     if product_id is None:
         st.info("Для этой карточки пока нет данных для графика.")
         return
@@ -1131,10 +1136,16 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
         price_rows = []
     price_df = pd.DataFrame(price_rows)
 
+    popularity_df = pd.DataFrame()
     try:
         popularity_df = pd.DataFrame(get_product_popularity_history(int(product_id)))
-    except (sqlite3.Error, TypeError, ValueError):
+    except (sqlite3.Error, TypeError, ValueError, KeyError):
         popularity_df = pd.DataFrame()
+    if popularity_df.empty and product_item_name:
+        try:
+            popularity_df = pd.DataFrame(get_product_popularity_history(product_item_name))
+        except (sqlite3.Error, TypeError, ValueError, KeyError):
+            popularity_df = pd.DataFrame()
 
     has_price = not price_df.empty and {"observed_at", "price"}.issubset(price_df.columns)
     has_popularity = (
@@ -1353,7 +1364,15 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
     for column, (label, value) in zip(stat_cols[:4], stat_values):
         column.metric(label, f"{value:,.1f}".replace(",", " "))
     stat_cols[4].metric("Точек", f"{len(values)}")
-    st.caption(f"{source_label}. {source_note} Единица измерения: {unit or 'не указана'}.")
+    scope_note = ""
+    if "source_description" in chart_data.columns:
+        scope_values = chart_data["source_description"].dropna().astype(str).unique()
+        if len(scope_values):
+            scope_note = " " + scope_values[0]
+    st.caption(
+        f"{source_label}. {source_note}{scope_note} "
+        f"Единица измерения: {unit or 'не указана'}."
+    )
 
 def show_product_details(product):
     """Показывает предложения, валюты и историю цен выбранной модели."""
