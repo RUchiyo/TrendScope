@@ -44,6 +44,7 @@ jobs:
             echo "No new public observations to commit."
             exit 0
           fi
-          git pull --rebase origin main
           git commit -m "Update weekly public pageview observations"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
