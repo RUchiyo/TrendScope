@@ -34,19 +34,19 @@ def _prepare_database_for_path(database_path: str):
     return ensure_database_ready()
 
 
-# При первом запуске создаём SQLite, каталог и стартовые проверенные цены.
+# При первом запуске создаём SQLite, каталог и поддерживаемые демонстрационные/публичные ряды.
 try:
     BOOTSTRAP_STATUS = _prepare_database_for_path(str(DB_PATH))
 except Exception as error:
     st.error(f"Не удалось подготовить базу данных TrendScope: {error}")
     st.info(
         "Проверьте доступ на запись к папке data и корректность файлов "
-        "каталога и стартового импорта цен."
+        "каталога и файлов поддерживаемых источников."
     )
     st.stop()
 
-# В интерфейсе оставлена компактная подборка из десяти моделей, для которых
-# подготовлены фотографии, датированные снимки предложений и учебные ряды.
+# В интерфейсе оставлена компактная подборка из десяти моделей с локальными
+# SVG-иллюстрациями и отдельными учебными рядами.
 CATALOG_ITEM_NAMES = list(SHOWCASE_ITEM_NAMES)
 CATALOG_PRODUCT_NAMES = list(SHOWCASE_PRODUCT_NAMES)
 
@@ -1350,7 +1350,7 @@ st.sidebar.markdown(
     unsafe_allow_html=True,
 )
 st.sidebar.caption(
-    "Найдите товар, откройте его карточку и изучите предложения и один график показателей."
+    "Найдите товар, откройте его карточку и изучите один график показателей."
 )
 st.sidebar.divider()
 st.sidebar.caption("TrendScope · учебная версия")
