@@ -47,12 +47,12 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
                 self.assertEqual(counts["tracked_items"], 60)
                 self.assertEqual(currencies, {"USD", "RUB"})
-                self.assertEqual(sample_products, 32)
+                self.assertEqual(sample_products, 29)
                 self.assertEqual(counts["products"], 77)
-                self.assertEqual(counts["offers"], 42)
-                self.assertEqual(counts["price_observations"], 42)
+                self.assertEqual(counts["offers"], 38)
+                self.assertEqual(counts["price_observations"], 38)
                 self.assertEqual(counts["popularity_observations"], 60 * 262)
-                self.assertEqual(first["prices_imported"], 42)
+                self.assertEqual(first["prices_imported"], 38)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -84,13 +84,13 @@ class DatabaseBootstrapTests(unittest.TestCase):
                 self.assertEqual(initial["prices_imported"], 6)
 
                 upgraded = ensure_database_ready()
-                self.assertEqual(upgraded["prices_imported"], 36)
+                self.assertEqual(upgraded["prices_imported"], 32)
 
                 with closing(get_connection()) as connection:
                     total = connection.execute(
                         "SELECT COUNT(*) FROM price_observations"
                     ).fetchone()[0]
-                self.assertEqual(total, 42)
+                self.assertEqual(total, 38)
 
     def test_bootstrap_removes_legacy_ozon_and_unapproved_public_signals(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -112,25 +112,42 @@ class DatabaseBootstrapTests(unittest.TestCase):
                         "INSERT INTO sources (name, url) VALUES (?, ?)",
                         ("Ozon", "https://www.ozon.ru/"),
                     ).lastrowid
-                    offer_id = connection.execute(
-                        """
-                        INSERT INTO offers
-                            (product_id, source_id, external_id, seller, variant, url)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        """,
+                    restricted_sources = [
+                        (ozon_source_id, "legacy-ozon-offer", "Ozon seller", "Single Capsule",
+                         "https://www.ozon.ru/product/example/"),
                         (
-                            product["id"], ozon_source_id, "legacy-ozon-offer",
-                            "Ozon seller", "Single Capsule",
-                            "https://www.ozon.ru/product/example/",
+                            connection.execute(
+                                "INSERT INTO sources (name, url) VALUES (?, ?)",
+                                ("DNS", "https://www.dns-shop.ru/"),
+                            ).lastrowid,
+                            "legacy-dns-offer", "DNS seller", "Black",
+                            "https://www.dns-shop.ru/product/example/",
                         ),
-                    ).lastrowid
-                    connection.execute(
-                        """
-                        INSERT INTO price_observations (offer_id, price, currency, observed_at)
-                        VALUES (?, ?, ?, ?)
-                        """,
-                        (offer_id, 1318, "RUB", "2026-12-19"),
-                    )
+                        (
+                            connection.execute(
+                                "INSERT INTO sources (name, url) VALUES (?, ?)",
+                                ("Золотое Яблоко", "https://goldapple.ru/"),
+                            ).lastrowid,
+                            "legacy-goldapple-offer", "Gold Apple", "Gen 1",
+                            "https://goldapple.ru/product/example/",
+                        ),
+                    ]
+                    for source_id, external_id, seller, variant, url in restricted_sources:
+                        offer_id = connection.execute(
+                            """
+                            INSERT INTO offers
+                                (product_id, source_id, external_id, seller, variant, url)
+                            VALUES (?, ?, ?, ?, ?, ?)
+                            """,
+                            (product["id"], source_id, external_id, seller, variant, url),
+                        ).lastrowid
+                        connection.execute(
+                            """
+                            INSERT INTO price_observations (offer_id, price, currency, observed_at)
+                            VALUES (?, ?, ?, ?)
+                            """,
+                            (offer_id, 1318, "RUB", "2026-12-19"),
+                        )
                     third_party_source_id = connection.execute(
                         "INSERT INTO sources (name, url) VALUES (?, ?)",
                         ("RBC market review", "https://www.rbc.ru/"),
@@ -151,12 +168,14 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
                 cleanup = ensure_database_ready()
                 with closing(get_connection()) as connection:
-                    ozon_offers = connection.execute(
+                    restricted_offers = connection.execute(
                         """
                         SELECT COUNT(*)
                         FROM offers o
                         JOIN sources s ON s.id = o.source_id
                         WHERE LOWER(s.name) LIKE '%ozon%'
+                           OR LOWER(s.name) LIKE '%dns%'
+                           OR LOWER(s.name) LIKE '%золотое яблоко%'
                         """
                     ).fetchone()[0]
                     unapproved_metrics = connection.execute(
@@ -170,11 +189,11 @@ class DatabaseBootstrapTests(unittest.TestCase):
                         "SELECT COUNT(*) FROM price_observations"
                     ).fetchone()[0]
 
-                self.assertEqual(cleanup["ozon_offers_removed"], 1)
+                self.assertEqual(cleanup["restricted_offers_removed"], 3)
                 self.assertEqual(cleanup["retired_market_signals_removed"], 1)
-                self.assertEqual(ozon_offers, 0)
+                self.assertEqual(restricted_offers, 0)
                 self.assertEqual(unapproved_metrics, 0)
-                self.assertEqual(total_prices, 42)
+                self.assertEqual(total_prices, 38)
 
     def test_bootstrap_does_not_replace_existing_prices(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
