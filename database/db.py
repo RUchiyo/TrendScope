@@ -135,6 +135,24 @@ def initialize_database():
                     REFERENCES sources(id)
             );
 
+            CREATE TABLE IF NOT EXISTS product_demo_observations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_id INTEGER NOT NULL,
+                metric TEXT NOT NULL,
+                value REAL NOT NULL CHECK (value >= 0),
+                unit TEXT NOT NULL,
+                currency TEXT,
+                observed_at TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (product_id)
+                    REFERENCES products(id)
+                    ON DELETE CASCADE,
+                UNIQUE (product_id, metric, observed_at)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_demo_observations_product_metric
+                ON product_demo_observations(product_id, metric, observed_at);
+
             CREATE INDEX IF NOT EXISTS idx_products_tracked_item
                 ON products(tracked_item_id);
 

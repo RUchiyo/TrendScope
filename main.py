@@ -1,5 +1,3 @@
-import base64
-import html
 import sqlite3
 from math import ceil
 from pathlib import Path
@@ -13,6 +11,11 @@ from product_images import download_product_image
 from database.db import get_connection
 from database.bootstrap import ensure_database_ready
 from database.seed import CATALOG_PRODUCTS
+from database.showcase import (
+    SHOWCASE_ITEM_NAMES,
+    SHOWCASE_PRODUCT_NAMES,
+    get_demo_observations,
+)
 from catalog_search import filter_catalog_products
 from catalog_analytics import POPULARITY_CONTEXT_ITEMS, sort_products_by_popularity
 
@@ -47,7 +50,10 @@ except Exception as error:
     )
     st.stop()
 
-CATALOG_ITEM_NAMES = sorted({product["item"] for product in CATALOG_PRODUCTS})
+# В интерфейсе оставлена компактная подборка из десяти моделей, для которых
+# подготовлены фотографии, датированные снимки предложений и учебные ряды.
+CATALOG_ITEM_NAMES = list(SHOWCASE_ITEM_NAMES)
+CATALOG_PRODUCT_NAMES = list(SHOWCASE_PRODUCT_NAMES)
 
 # Единая светлая тема графиков Plotly.
 px.defaults.template = "plotly_white"
@@ -421,6 +427,119 @@ st.markdown(
     .ts-product-photo { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     hr { border-color: #E2E8F0 !important; }
     
+    /* Итоговая спокойная светлая палитра: прохладный фон, белые карточки,
+       мягкий мятный акцент и единая контрастность основных элементов. */
+    :root {
+        --ts-bg: #F5F8FB;
+        --ts-panel: #FFFFFF;
+        --ts-panel-raised: #F9FBFD;
+        --ts-line: #DCE6ED;
+        --ts-text: #233447;
+        --ts-muted: #64788A;
+        --ts-accent: #147D72;
+        --ts-accent-soft: #E5F3F0;
+        --ts-violet: #7774C8;
+    }
+    .stApp {
+        background: linear-gradient(145deg, #F8FAFC 0%, #F0F6F5 52%, #F3F6FB 100%) !important;
+        color: #233447 !important;
+    }
+    [data-testid="stAppViewContainer"] { background: transparent !important; }
+    [data-testid="stHeader"] {
+        background: rgba(248, 250, 252, 0.97) !important;
+        border-bottom: 1px solid #E1E9EF !important;
+    }
+    [data-testid="stSidebar"] {
+        background: #F7FAFC !important;
+        border-right: 1px solid #DFE8EE !important;
+    }
+    [data-testid="stSidebar"] * { color: #34495D !important; }
+    [data-testid="stMainBlockContainer"] { color: #233447 !important; }
+    h1, h2, h3, h4, p, li, label,
+    [data-testid="stMarkdownContainer"] {
+        color: #26394D;
+    }
+    [data-testid="stCaptionContainer"] {
+        color: #667B8E !important;
+    }
+    .sidebar-brand, .brand-name { color: #20384B !important; }
+    .hero-panel {
+        background: linear-gradient(120deg, #E8F4F1 0%, #EEF4FC 100%) !important;
+        border: 1px solid #D4E5E3 !important;
+        box-shadow: 0 10px 28px rgba(32, 57, 78, .055) !important;
+    }
+    .hero-panel h1 { color: #1D3548 !important; }
+    .hero-panel p { color: #52677A !important; }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: rgba(255,255,255,.94) !important;
+        border-color: #DDE7EE !important;
+        box-shadow: 0 5px 16px rgba(31, 55, 75, .035);
+    }
+    [data-testid="stMetric"] {
+        background: #FFFFFF !important;
+        border: 1px solid #DDE7EE !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(31,55,75,.035) !important;
+    }
+    [data-testid="stMetricLabel"] { color: #63788B !important; }
+    [data-testid="stMetricValue"] { color: #20384B !important; }
+    [data-testid="stTextInput"] input,
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    [data-testid="stNumberInput"] input,
+    [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+        background: #FFFFFF !important;
+        color: #253A4D !important;
+        border-color: #CFDCE5 !important;
+    }
+    [data-testid="stTextInput"] input::placeholder { color: #91A1AF !important; }
+    [data-testid="stRadio"] [role="radiogroup"] {
+        gap: .45rem;
+        flex-wrap: wrap;
+    }
+    [data-testid="stRadio"] [role="radiogroup"] label {
+        border: 1px solid #D7E3EA !important;
+        border-radius: 999px !important;
+        padding: .38rem .9rem !important;
+        background: #FFFFFF !important;
+        color: #40586B !important;
+    }
+    [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
+        background: #E5F3F0 !important;
+        border-color: #8FC8BC !important;
+        color: #155F58 !important;
+    }
+    .stButton button, [data-testid="stDownloadButton"] button {
+        background: #147D72 !important;
+        color: #FFFFFF !important;
+        border-color: #147D72 !important;
+        border-radius: 10px !important;
+    }
+    .stButton button:hover, [data-testid="stDownloadButton"] button:hover {
+        background: #10665E !important;
+        border-color: #10665E !important;
+    }
+    [data-testid="stAlert"] {
+        border-radius: 12px !important;
+        border-color: #DCE7ED !important;
+        background: #F9FCFD !important;
+    }
+    [data-testid="stDataFrame"], [data-testid="stPlotlyChart"] {
+        background: #FFFFFF !important;
+        border: 1px solid #DDE7EE !important;
+        border-radius: 14px !important;
+    }
+    [data-testid="stImage"] img {
+        border-radius: 12px !important;
+        border: 1px solid #E2EAF0 !important;
+        background: #FFFFFF !important;
+    }
+    .chart-guide {
+        color: #52677A !important;
+        background: #E9F4F1 !important;
+        border-left-color: #147D72 !important;
+    }
+    hr { border-color: #E1E9EF !important; }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -629,72 +748,45 @@ def get_cached_product_photo(url, source_url=None):
 
 
 def render_product_image(item_name, product_name=None):
-    """Показывает фото через серверный прокси, а при сбое — локальную SVG-иллюстрацию."""
+    """Загружает фото на сервере и показывает его через Streamlit.
+
+    Браузер пользователя больше не обращается к внешним CDN напрямую.
+    При недоступности всех фото всегда используется локальный SVG.
+    """
     photo = PRODUCT_PHOTOS.get(product_name) if product_name else None
     if photo is None:
         photo = PRODUCT_PHOTOS.get(item_name)
 
     if photo:
-        photo_candidates = [photo, *photo.get("fallback_photos", [])]
-        candidate = photo_candidates[0]
-        fallback_url = (
-            html.escape(photo_candidates[1]["url"], quote=True)
-            if len(photo_candidates) > 1
-            else ""
-        )
-        local_fallback_path = get_product_image(item_name)
-        local_fallback_url = ""
-        if local_fallback_path is not None:
-            local_svg = local_fallback_path.read_text(encoding="utf-8")
-            svg_start = local_svg.find("<svg")
-            if svg_start >= 0:
-                encoded_svg = base64.b64encode(
-                    local_svg[svg_start:].encode("utf-8")
-                ).decode("ascii")
-                local_fallback_url = f"data:image/svg+xml;base64,{encoded_svg}"
-        local_fallback_url = html.escape(local_fallback_url, quote=True)
-        image_url = html.escape(candidate["url"], quote=True)
-        st.markdown(
-            f"""
-            <div class="ts-product-photo">
-              <img src="{image_url}" alt="Фото товара" loading="lazy"
-                   data-fallback="{fallback_url}"
-                   data-local-fallback="{local_fallback_url}"
-                   onerror="if(this.dataset.fallback){{this.src=this.dataset.fallback;this.dataset.fallback='';}}else if(this.dataset.localFallback){{this.src=this.dataset.localFallback;this.dataset.localFallback='';}}else{{this.style.display='none';}}" />
-              <div class="ts-photo-fallback">Изображение временно недоступно</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.caption(
-            f'Фото товара · [источник: {candidate["source"]}]'
-            f'({candidate["source_url"]}); если фото недоступно, показывается локальная иллюстрация.'
-        )
-        return True
+        for candidate in [photo, *photo.get("fallback_photos", [])]:
+            photo_bytes = get_cached_product_photo(
+                candidate["url"], candidate.get("source_url")
+            )
+            if photo_bytes:
+                st.image(photo_bytes, width="stretch")
+                st.caption(
+                    f'Фото товара · [источник: {candidate["source"]}]'
+                    f'({candidate["source_url"]}).'
+                )
+                return True
 
     image_path = get_product_image(item_name)
     if image_path is not None:
-        # Streamlit ожидает SVG-строку, начинающуюся непосредственно с тега <svg>.
         svg_content = image_path.read_text(encoding="utf-8")
         svg_start = svg_content.find("<svg")
         if svg_start >= 0:
             st.image(
                 svg_content[svg_start:],
                 width="stretch",
-                alt="Условная иллюстрация товара, не фотография",
+                caption="Локальная иллюстрация · не фотография товара",
             )
         if photo:
-            st.caption("Внешнее фото сейчас недоступно · показана локальная иллюстрация")
-        elif image_path.name == "product-placeholder.svg":
-            st.caption("Условная иллюстрация · фотография товара не добавлена")
-        else:
-            st.caption("Справочная иллюстрация · не фотография товара")
+            st.caption(
+                "Внешнее фото сейчас недоступно; показана локальная иллюстрация."
+            )
         return False
 
-    if photo:
-        st.caption("Фото временно недоступно с сервера приложения")
-    else:
-        st.caption("Фото и иллюстрация пока не добавлены")
+    st.info("Фотография и локальная иллюстрация пока не добавлены.")
     return False
 
 
@@ -867,49 +959,57 @@ def fetch_all(query, params=()):
 
 
 def get_counts():
-    """Получает показатели только по темам актуального каталога."""
-    placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
-    params = tuple(CATALOG_ITEM_NAMES)
+    """Получает показатели для десяти моделей демонстрационной подборки."""
+    item_marks = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
+    product_marks = ", ".join("?" for _ in CATALOG_PRODUCT_NAMES)
+    item_params = tuple(CATALOG_ITEM_NAMES)
+    product_params = tuple(CATALOG_PRODUCT_NAMES)
+    combined_params = (*item_params, *product_params)
 
     queries = {
         "tracked_items": (
             "SELECT COUNT(*) AS total FROM tracked_items "
-            f"WHERE (name IN ({placeholders}) OR is_user_added = 1)"
+            f"WHERE name IN ({item_marks})"
         ),
         "products": (
             "SELECT COUNT(*) AS total FROM products p "
             "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
-            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)"
+            f"WHERE ti.name IN ({item_marks}) AND p.name IN ({product_marks})"
         ),
         "offers": (
             "SELECT COUNT(*) AS total FROM offers o "
             "JOIN products p ON p.id = o.product_id "
             "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
-            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1) AND o.is_active = 1"
+            f"WHERE ti.name IN ({item_marks}) AND p.name IN ({product_marks}) "
+            "AND o.is_active = 1"
         ),
         "price_observations": (
             "SELECT COUNT(*) AS total FROM price_observations po "
             "JOIN offers o ON o.id = po.offer_id "
             "JOIN products p ON p.id = o.product_id "
             "JOIN tracked_items ti ON ti.id = p.tracked_item_id "
-            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)"
+            f"WHERE ti.name IN ({item_marks}) AND p.name IN ({product_marks})"
         ),
         "popularity_observations": (
             "SELECT COUNT(*) AS total FROM popularity_observations po "
             "JOIN tracked_items ti ON ti.id = po.tracked_item_id "
-            f"WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)"
+            f"WHERE ti.name IN ({item_marks})"
         ),
     }
 
     return {
-        name: fetch_all(query, params)[0]["total"]
-        for name, query in queries.items()
+        "tracked_items": fetch_all(queries["tracked_items"], item_params)[0]["total"],
+        "products": fetch_all(queries["products"], combined_params)[0]["total"],
+        "offers": fetch_all(queries["offers"], combined_params)[0]["total"],
+        "price_observations": fetch_all(queries["price_observations"], combined_params)[0]["total"],
+        "popularity_observations": fetch_all(queries["popularity_observations"], item_params)[0]["total"],
     }
 
 
 def get_price_currencies():
-    """Возвращает валюты последних наблюдений активных предложений каталога."""
+    """Возвращает валюты последних наблюдений выбранных десяти моделей."""
     placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
+    product_placeholders = ", ".join("?" for _ in CATALOG_PRODUCT_NAMES)
     query = f"""
         SELECT DISTINCT UPPER(po.currency) AS currency
         FROM offers o
@@ -923,20 +1023,24 @@ def get_price_currencies():
                 ORDER BY latest.observed_at DESC, latest.id DESC
                 LIMIT 1
             )
-        WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)
+        WHERE ti.name IN ({placeholders})
+            AND p.name IN ({product_placeholders})
             AND o.is_active = 1
             AND po.currency IS NOT NULL
         ORDER BY currency
     """
     return [
         row["currency"]
-        for row in fetch_all(query, tuple(CATALOG_ITEM_NAMES))
+        for row in fetch_all(
+            query, (*CATALOG_ITEM_NAMES, *CATALOG_PRODUCT_NAMES)
+        )
     ]
 
 
 def get_products(currency=None):
-    """Получает каталог; цены при необходимости ограничиваются одной валютой."""
+    """Получает только десять выбранных моделей; валюта не пересчитывается."""
     placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
+    product_placeholders = ", ".join("?" for _ in CATALOG_PRODUCT_NAMES)
     query = f"""
         SELECT
             ti.name AS item_name,
@@ -983,7 +1087,8 @@ def get_products(currency=None):
             )
             AND (? IS NULL OR UPPER(lp.currency) = ?)
 
-        WHERE (ti.name IN ({placeholders}) OR ti.is_user_added = 1)
+        WHERE ti.name IN ({placeholders})
+            AND p.name IN ({product_placeholders})
 
         GROUP BY p.id
         HAVING (? IS NULL OR COUNT(DISTINCT lp.currency) > 0)
@@ -992,7 +1097,7 @@ def get_products(currency=None):
 
     return fetch_all(
         query,
-        (currency, currency, *CATALOG_ITEM_NAMES, currency),
+        (currency, currency, *CATALOG_ITEM_NAMES, *CATALOG_PRODUCT_NAMES, currency),
     )
 
 
@@ -1306,9 +1411,118 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
         st.info("Для этой модели пока нет рядов, из которых можно построить графики.")
 
 
-def show_product_details(product):
-    """Показывает предложения, валюты и историю цен выбранной модели."""
+def render_showcase_analytics(product, chart_key_prefix):
+    """Один переключаемый график с понятной статистикой под ним."""
+    st.markdown("#### Динамика показателей")
+    st.warning(
+        "Демонстрационная часть: условные цены, индекс интереса и количество "
+        "предложений сгенерированы программно. Это НЕ реальные предложения "
+        "магазинов, НЕ фактические цены и НЕ измерение продаж или спроса."
+    )
 
+    popularity_rows = get_product_popularity_history(product)
+    wikipedia_rows = [
+        row for row in popularity_rows
+        if row.get("metric") == "wikimedia_pageviews_weekly"
+    ]
+    metric_labels = ["Цена", "Популярность", "Число предложений"]
+    if wikipedia_rows:
+        metric_labels.append("Просмотры Wikipedia")
+
+    selected_metric = st.radio(
+        "Показатель",
+        metric_labels,
+        horizontal=True,
+        key=f"{chart_key_prefix}_metric",
+        label_visibility="collapsed",
+    )
+
+    if selected_metric == "Цена":
+        rows = get_demo_observations(product["product_id"], "demo_price")
+        chart_title = "Условная цена · RUB"
+        y_label = "Цена, ₽"
+        value_formatter = lambda value: format_price(value, "RUB")
+        source_note = "Учебный ряд условных цен, а не история реальных цен продавцов."
+    elif selected_metric == "Популярность":
+        rows = get_demo_observations(product["product_id"], "demo_interest")
+        chart_title = "Условный индекс интереса"
+        y_label = "Индекс (0–100)"
+        value_formatter = lambda value: f"{value:.1f}"
+        source_note = "Синтетический индекс создан только для демонстрации динамики."
+    elif selected_metric == "Число предложений":
+        rows = get_demo_observations(product["product_id"], "demo_offers")
+        chart_title = "Условное количество предложений"
+        y_label = "Количество (условно)"
+        value_formatter = lambda value: f"{value:.0f}"
+        source_note = "Синтетическое число предложений не отражает ассортимент площадок."
+    else:
+        rows = wikipedia_rows
+        chart_title = "Просмотры статьи Wikipedia"
+        y_label = "Просмотров за неделю"
+        value_formatter = lambda value: f"{value:,.0f}".replace(",", " ")
+        source_note = (
+            "Реальная публичная статистика просмотров энциклопедической статьи; "
+            "это не количество покупателей и не спрос на конкретную модель."
+        )
+        st.info(source_note)
+
+    chart_df = pd.DataFrame(rows)
+    if chart_df.empty:
+        st.info("Для выбранного показателя пока нет наблюдений.")
+        return
+
+    chart_df = clean_time_series(chart_df, "observed_at", "value")
+    if chart_df.empty:
+        st.info("Не удалось подготовить временной ряд для графика.")
+        return
+
+    chart_df["observed_at"] = pd.to_datetime(chart_df["observed_at"])
+    figure = px.line(
+        chart_df,
+        x="observed_at",
+        y="value",
+        markers=True,
+        labels={"observed_at": "Дата", "value": y_label},
+        title=chart_title,
+        hover_data={"value": ":,.1f"},
+    )
+    if selected_metric == "Популярность":
+        figure.update_yaxes(range=[0, 100], dtick=20)
+    else:
+        figure.update_yaxes(rangemode="tozero")
+    style_time_series_chart(figure)
+    figure.update_layout(height=340, dragmode="pan", showlegend=False)
+    st.plotly_chart(
+        figure,
+        width="stretch",
+        key=f"{chart_key_prefix}_single_chart_{selected_metric}",
+        config=PLOTLY_CONFIG,
+    )
+    st.caption(
+        source_note
+        + " Масштаб — колесо мыши или кнопки на панели; перемещение — перетаскивание."
+    )
+
+    values = chart_df["value"].astype(float)
+    summary = {
+        "Среднее": values.mean(),
+        "Медиана": values.median(),
+        "Минимум": values.min(),
+        "Максимум": values.max(),
+    }
+    summary_columns = st.columns(5)
+    for column, (label, value) in zip(summary_columns[:4], summary.items()):
+        column.metric(label, value_formatter(float(value)))
+    summary_columns[4].metric("Точек", len(values))
+    st.caption(
+        f"Период: {chart_df['observed_at'].min():%d.%m.%Y} — "
+        f"{chart_df['observed_at'].max():%d.%m.%Y} · "
+        f"Медиана рассчитана по {len(values)} недельным наблюдениям."
+    )
+
+
+def show_product_details(product):
+    """Показывает модель, датированные снимки предложений и один график."""
     image_path = get_product_image(product["item_name"])
     has_photo = (
         product["product_name"] in PRODUCT_PHOTOS
@@ -1495,19 +1709,15 @@ def show_product_details(product):
             "python -m collectors.catalog_prices путь_к_файлу."
         )
 
-    history = get_price_history(product["product_id"])
-    st.markdown("#### История цен")
-    if history:
-        render_price_history(history, f"product_price_chart_{product['product_id']}")
-    else:
-        st.info("История цен пока отсутствует.")
-
-    with st.expander("Графики популярности и сравнение предложений", expanded=True):
-        render_product_analytics(
-            product,
-            f"product_analytics_{product['product_id']}",
-            include_price_history=False,
-        )
+    st.caption(
+        "Предложения выше — датированные снимки страниц источников, "
+        "а не проверка наличия товара в реальном времени. "
+        "Их дата и ссылка сохранены в базе."
+    )
+    render_showcase_analytics(
+        product,
+        f"showcase_analytics_{product['product_id']}",
+    )
 
 
 # Заголовок и навигация
@@ -1587,35 +1797,9 @@ if page == "Обзор":
         unsafe_allow_html=True,
     )
 
-    # Подборка товаров, связанных с опубликованными рыночными сигналами.
-    # Метрики относятся к бренду или категории, а не доказывают популярность
-    # конкретного SKU — это явно подписано в карточках.
-    popular_product_specs = [
-        {
-            "item_name": "Антистресс-пельмень",
-            "product_name": "Mystery Dumpling Squish Toy",
-            "signal": "Запросы «сквиш пельмень» в Wordstat",
-            "value": "~60 тыс./мес.",
-            "period": "Россия, 14.06–13.07.2026",
-            "scope": "Поисковый интерес, а не количество продаж.",
-        },
-        {
-            "item_name": "Фигурки blind box",
-            "product_name": "SKULLPANDA",
-            "signal": "Продажи blind box на Wildberries",
-            "value": "+73%",
-            "period": "Обзор рынка 2026 года",
-            "scope": "Категорийный показатель, не рейтинг конкретной фигурки.",
-        },
-        {
-            "item_name": "Labubu",
-            "product_name": "THE MONSTERS - Exciting Macaron Vinyl Face Blind Box",
-            "signal": "Продажи blind box на Wildberries",
-            "value": "+73%",
-            "period": "Обзор рынка 2026 года",
-            "scope": "Категорийный показатель для формата blind box.",
-        },
-    ]
+    # Главная показывает только десять моделей, для которых подготовлены
+    # фото, зафиксированные предложения и отдельные демонстрационные ряды.
+    popular_product_specs = []
     popular_products = []
     featured_ids = set()
     for spec in popular_product_specs:
@@ -1633,7 +1817,7 @@ if page == "Обзор":
 
     # Дополняем подборку моделями с реальными предложениями и ценами в базе.
     for product in sort_products_by_popularity(products):
-        if len(popular_products) >= 6:
+        if len(popular_products) >= 10:
             break
         if product["product_id"] in featured_ids or product["offers_count"] <= 0:
             continue
@@ -1642,9 +1826,8 @@ if page == "Обзор":
 
     st.subheader("Популярные товары и рыночные тренды")
     st.caption(
-        "В подборке — опубликованные рыночные сигналы и товары с реальными "
-        "ценовыми предложениями в базе. Категорийные показатели не являются "
-        "статистикой продаж конкретной модели."
+        "Показаны десять моделей с фотографиями и датированными снимками цен. "
+        "Графики в карточках — отдельные учебные данные, а не реальные предложения."
     )
     if popular_products:
         for row_start in range(0, len(popular_products), 3):
@@ -1919,13 +2102,13 @@ if page == "Обзор":
     st.divider()
     st.subheader("Примеры моделей в каталоге")
     st.caption(
-        f'Всего в каталоге {len(products)} моделей. Ниже показаны первые 8; '
-        "полный список, поиск и фильтры доступны в разделе «Каталог»."
+        f'В демонстрационной подборке {len(products)} моделей. '
+        "В каталоге доступны поиск, фильтры и карточки этих товаров."
     )
 
     if products:
         display_rows = []
-        for product in products[:8]:
+        for product in products[:10]:
             display_rows.append({
                 "Товарная тема": product["item_name"],
                 "Модель": product["product_name"],

@@ -14,6 +14,7 @@ METRIC = "interest_index"
 UNIT = "relative_index_0_100"
 DEMO_METRIC = "illustrative_interest_index"
 DEMO_UNIT = "synthetic_relative_index_0_100"
+WIKIMEDIA_METRIC = "wikimedia_pageviews_weekly"
 MARKET_METRICS = (
     "wordstat_squish_dumpling_queries_monthly",
     "wordstat_dumpling_antistress_queries_monthly",
@@ -28,11 +29,12 @@ MARKET_METRICS = (
     "avito_barbie_sales_growth_factor",
     "avito_twilight_figures_sales_growth_factor",
 )
-SUPPORTED_METRICS = (METRIC, DEMO_METRIC, *MARKET_METRICS)
+SUPPORTED_METRICS = (METRIC, DEMO_METRIC, WIKIMEDIA_METRIC, *MARKET_METRICS)
 
 METRIC_LABELS = {
     "interest_index": "Google Trends — относительный индекс",
     "illustrative_interest_index": "Учебный демонстрационный индекс",
+    "wikimedia_pageviews_weekly": "Просмотры статьи Wikipedia за неделю",
     "wordstat_squish_dumpling_queries_monthly": "Wordstat: запрос «сквиш пельмень»",
     "wordstat_dumpling_antistress_queries_monthly": "Wordstat: запрос «пельмень антистресс»",
     "ozon_search_users_weekly": "Ozon: пользователи поиска за неделю",
@@ -199,7 +201,12 @@ def calculate_popularity_summary(
         except (KeyError, TypeError, ValueError):
             continue
 
-        if isfinite(value) and 0 <= value <= 100 and observed_at:
+        metric = row.get("metric")
+        # Индексы Google Trends и синтетический индекс имеют шкалу 0–100.
+        # Другие публичные метрики (например, просмотры страниц) могут быть выше.
+        is_relative_index = metric in (METRIC, DEMO_METRIC) or metric is None
+        in_range = value >= 0 and (value <= 100 or not is_relative_index)
+        if isfinite(value) and in_range and observed_at:
             valid_rows.append({
                 "value": value,
                 "observed_at": observed_at,
