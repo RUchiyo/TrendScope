@@ -2267,16 +2267,24 @@ elif page == "Аналитика":
             col2.metric("Медианная цена", format_price(price_stats["median"], selected_price_currency))
             col3.metric("Минимальная цена", format_price(price_stats["min"], selected_price_currency))
 
-            col4, col5, col6 = st.columns(3)
-            col4.metric("Максимальная цена", format_price(price_stats["max"], selected_price_currency))
-            col5.metric(
-                "Дисперсия",
-                f'{price_stats["variance"]:,.2f}'.replace(",", " "),
-            )
-            col6.metric(
-                "Стандартное отклонение",
-                format_price(price_stats["std_dev"], selected_price_currency),
-            )
+            if price_stats["count"] >= 2:
+                col4, col5, col6 = st.columns(3)
+                col4.metric("Максимальная цена", format_price(price_stats["max"], selected_price_currency))
+                col5.metric(
+                    "Дисперсия",
+                    f'{price_stats["variance"]:,.2f}'.replace(",", " "),
+                )
+                col6.metric(
+                    "Стандартное отклонение",
+                    format_price(price_stats["std_dev"], selected_price_currency),
+                )
+            else:
+                st.metric("Максимальная цена", format_price(price_stats["max"], selected_price_currency))
+                st.info(
+                    "Есть только одно ценовое наблюдение. Среднее и медиана "
+                    "совпадают с ним; дисперсия и стандартное отклонение "
+                    "не показываются, поскольку разброс по одной точке оценить нельзя."
+                )
 
             st.caption(
                 f'Статистика рассчитана по {price_stats["count"]} последним '
