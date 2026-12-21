@@ -1,4 +1,4 @@
-"""Проверки автоматической подготовки базы приложения."""
+"""Проверки автоматической подготовки публичной базы приложения."""
 
 import tempfile
 import unittest
@@ -11,7 +11,7 @@ from database.db import get_connection
 
 
 class DatabaseBootstrapTests(unittest.TestCase):
-    def test_bootstrap_initializes_catalog_and_sample_prices_once(self):
+    def test_bootstrap_initializes_catalog_without_unlicensed_price_snapshots(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "trendscope.db"
 
@@ -30,29 +30,14 @@ class DatabaseBootstrapTests(unittest.TestCase):
                             "popularity_observations",
                         )
                     }
-                    currencies = {
-                        row["currency"]
-                        for row in connection.execute(
-                            "SELECT DISTINCT currency FROM price_observations"
-                        )
-                    }
-                    sample_products = connection.execute(
-                        """
-                        SELECT COUNT(DISTINCT p.name)
-                        FROM products p
-                        JOIN offers o ON o.product_id = p.id
-                        JOIN price_observations po ON po.offer_id = o.id
-                        """
-                    ).fetchone()[0]
 
                 self.assertEqual(counts["tracked_items"], 60)
-                self.assertEqual(currencies, {"USD", "RUB"})
-                self.assertEqual(sample_products, 29)
                 self.assertEqual(counts["products"], 77)
-                self.assertEqual(counts["offers"], 38)
-                self.assertEqual(counts["price_observations"], 38)
+                self.assertEqual(counts["offers"], 0)
+                self.assertEqual(counts["price_observations"], 0)
                 self.assertEqual(counts["popularity_observations"], 60 * 262)
-                self.assertEqual(first["prices_imported"], 38)
+                self.assertEqual(first["price_observations"], 0)
+                self.assertEqual(first["unapproved_offers_removed"], 0)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -64,35 +49,9 @@ class DatabaseBootstrapTests(unittest.TestCase):
                     }
 
                 self.assertEqual(repeated_counts, counts)
-                self.assertEqual(second["prices_imported"], 0)
+                self.assertEqual(second["unapproved_offers_removed"], 0)
 
-
-    def test_existing_database_receives_new_price_snapshot(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            temporary_db = Path(temporary_directory) / "trendscope-legacy.db"
-            additional_path = (
-                Path(__file__).resolve().parent.parent
-                / "data" / "imports" / "real_offers_2026-12-19.csv"
-            )
-
-            with patch("database.db.DB_PATH", temporary_db):
-                with patch(
-                    "database.bootstrap.ADDITIONAL_PRICES_PATH",
-                    Path(temporary_directory) / "not-yet-added.csv",
-                ):
-                    initial = ensure_database_ready()
-                self.assertEqual(initial["prices_imported"], 6)
-
-                upgraded = ensure_database_ready()
-                self.assertEqual(upgraded["prices_imported"], 32)
-
-                with closing(get_connection()) as connection:
-                    total = connection.execute(
-                        "SELECT COUNT(*) FROM price_observations"
-                    ).fetchone()[0]
-                self.assertEqual(total, 38)
-
-    def test_bootstrap_removes_legacy_ozon_and_unapproved_public_signals(self):
+    def test_bootstrap_removes_legacy_price_offers_without_reuse_permission(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "legacy-data.db"
 
@@ -108,47 +67,44 @@ class DatabaseBootstrapTests(unittest.TestCase):
                         LIMIT 1
                         """
                     ).fetchone()
-                    ozon_source_id = connection.execute(
-                        "INSERT INTO sources (name, url) VALUES (?, ?)",
-                        ("Ozon", "https://www.ozon.ru/"),
-                    ).lastrowid
                     restricted_sources = [
-                        (ozon_source_id, "legacy-ozon-offer", "Ozon seller", "Single Capsule",
-                         "https://www.ozon.ru/product/example/"),
-                        (
-                            connection.execute(
-                                "INSERT INTO sources (name, url) VALUES (?, ?)",
-                                ("DNS", "https://www.dns-shop.ru/"),
-                            ).lastrowid,
-                            "legacy-dns-offer", "DNS seller", "Black",
-                            "https://www.dns-shop.ru/product/example/",
-                        ),
-                        (
-                            connection.execute(
-                                "INSERT INTO sources (name, url) VALUES (?, ?)",
-                                ("Золотое Яблоко", "https://goldapple.ru/"),
-                            ).lastrowid,
-                            "legacy-goldapple-offer", "Gold Apple", "Gen 1",
-                            "https://goldapple.ru/product/example/",
-                        ),
+                        ("Pop Mart US", "https://www.popmart.com/us/products/675/example",
+                         "legacy-popmart-offer"),
+                        ("Schylling US", "https://schylling.com/product/example/",
+                         "legacy-schylling-offer"),
+                        ("Wildberries", "https://www.wildberries.ru/catalog/1/detail.aspx",
+                         "legacy-wb-offer"),
+                        ("DNS", "https://www.dns-shop.ru/product/example/",
+                         "legacy-dns-offer"),
+                        ("Retailer", "https://shop.example.org/product/1",
+                         "legacy-retailer-offer"),
                     ]
-                    for source_id, external_id, seller, variant, url in restricted_sources:
+                    for source_name, source_url, external_id in restricted_sources:
+                        source_id = connection.execute(
+                            "INSERT INTO sources (name, url) VALUES (?, ?)",
+                            (source_name, source_url),
+                        ).lastrowid
                         offer_id = connection.execute(
                             """
                             INSERT INTO offers
                                 (product_id, source_id, external_id, seller, variant, url)
                             VALUES (?, ?, ?, ?, ?, ?)
                             """,
-                            (product["id"], source_id, external_id, seller, variant, url),
+                            (
+                                product["id"], source_id, external_id,
+                                source_name, "variant", source_url,
+                            ),
                         ).lastrowid
                         connection.execute(
                             """
-                            INSERT INTO price_observations (offer_id, price, currency, observed_at)
+                            INSERT INTO price_observations
+                                (offer_id, price, currency, observed_at)
                             VALUES (?, ?, ?, ?)
                             """,
-                            (offer_id, 1318, "RUB", "2026-12-19"),
+                            (offer_id, 100, "USD", "2026-12-19"),
                         )
-                    third_party_source_id = connection.execute(
+
+                    unsupported_source_id = connection.execute(
                         "INSERT INTO sources (name, url) VALUES (?, ?)",
                         ("RBC market review", "https://www.rbc.ru/"),
                     ).lastrowid
@@ -159,7 +115,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
                         VALUES (?, NULL, ?, ?, ?, ?, ?)
                         """,
                         (
-                            product["tracked_item_id"], third_party_source_id,
+                            product["tracked_item_id"], unsupported_source_id,
                             "avito_twilight_figures_sales_growth_factor",
                             8, "раз", "2026-08-31",
                         ),
@@ -168,61 +124,52 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
                 cleanup = ensure_database_ready()
                 with closing(get_connection()) as connection:
-                    restricted_offers = connection.execute(
-                        """
-                        SELECT COUNT(*)
-                        FROM offers o
-                        JOIN sources s ON s.id = o.source_id
-                        WHERE LOWER(s.name) LIKE '%ozon%'
-                           OR LOWER(s.name) LIKE '%dns%'
-                           OR LOWER(s.name) LIKE '%золотое яблоко%'
-                        """
+                    offer_count = connection.execute(
+                        "SELECT COUNT(*) FROM offers"
                     ).fetchone()[0]
-                    unapproved_metrics = connection.execute(
+                    price_count = connection.execute(
+                        "SELECT COUNT(*) FROM price_observations"
+                    ).fetchone()[0]
+                    unsupported_metrics = connection.execute(
                         """
                         SELECT COUNT(*)
                         FROM popularity_observations
                         WHERE metric = 'avito_twilight_figures_sales_growth_factor'
                         """
                     ).fetchone()[0]
-                    total_prices = connection.execute(
-                        "SELECT COUNT(*) FROM price_observations"
-                    ).fetchone()[0]
 
-                self.assertEqual(cleanup["restricted_offers_removed"], 3)
+                self.assertEqual(cleanup["unapproved_offers_removed"], 5)
                 self.assertEqual(cleanup["retired_market_signals_removed"], 1)
-                self.assertEqual(restricted_offers, 0)
-                self.assertEqual(unapproved_metrics, 0)
-                self.assertEqual(total_prices, 38)
+                self.assertEqual(offer_count, 0)
+                self.assertEqual(price_count, 0)
+                self.assertEqual(unsupported_metrics, 0)
 
-    def test_bootstrap_does_not_replace_existing_prices(self):
+    def test_bootstrap_preserves_supported_popularity_series(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
-            temporary_db = Path(temporary_directory) / "trendscope.db"
+            temporary_db = Path(temporary_directory) / "supported-data.db"
 
             with patch("database.db.DB_PATH", temporary_db):
-                first = ensure_database_ready()
-                self.assertEqual(first["prices_imported"], 42)
-
+                ensure_database_ready()
                 with closing(get_connection()) as connection:
-                    connection.execute(
+                    before = connection.execute(
                         """
-                        UPDATE price_observations
-                        SET price = 7.25
-                        WHERE id = (
-                            SELECT MIN(id) FROM price_observations
-                        )
+                        SELECT COUNT(*) FROM popularity_observations
+                        WHERE metric = 'illustrative_interest_index'
                         """
-                    )
-                    connection.commit()
-
-                second = ensure_database_ready()
-                with closing(get_connection()) as connection:
-                    preserved = connection.execute(
-                        "SELECT price FROM price_observations ORDER BY id LIMIT 1"
                     ).fetchone()[0]
 
-                self.assertEqual(second["prices_imported"], 0)
-                self.assertEqual(preserved, 7.25)
+                result = ensure_database_ready()
+                with closing(get_connection()) as connection:
+                    after = connection.execute(
+                        """
+                        SELECT COUNT(*) FROM popularity_observations
+                        WHERE metric = 'illustrative_interest_index'
+                        """
+                    ).fetchone()[0]
+
+                self.assertEqual(before, 60 * 262)
+                self.assertEqual(after, before)
+                self.assertEqual(result["retired_market_signals_removed"], 0)
 
 
 if __name__ == "__main__":
