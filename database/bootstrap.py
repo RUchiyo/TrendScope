@@ -87,6 +87,7 @@ def ensure_database_ready():
     from collectors.google_trends import import_google_trends
 
     weekly_google_trends_imported = 0
+    weekly_prices_imported = 0
     if WEEKLY_IMPORTS_DIR.is_dir():
         for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("google_trends_*.csv")):
             inserted, skipped, total = import_google_trends(
@@ -94,8 +95,13 @@ def ensure_database_ready():
             )
             weekly_google_trends_imported += inserted
 
+        for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("prices_*.csv")):
+            stats = import_catalog(csv_path)
+            weekly_prices_imported += stats["prices_inserted"]
+
     return {
         "weekly_google_trends_imported": weekly_google_trends_imported,
+        "weekly_prices_imported": weekly_prices_imported,
         "catalog_models_missing_before_seed": len(missing),
         "prices_imported": imported_prices,
         "market_signals_imported": market_signals_imported,
