@@ -38,8 +38,8 @@ class StreamlitAppSmokeTests(unittest.TestCase):
                 self.assertTrue(any(header.value == "Популярные товары и рыночные тренды" for header in app.subheader))
                 self.assertEqual(
                     sum(button.label == "Открыть товар →" for button in app.button),
-                    6,
-                    "На главной странице должны отображаться шесть товарных карточек",
+                    10,
+                    "На главной странице должны отображаться десять товарных карточек",
                 )
                 self.assertFalse(
                     any("Barbie" in markdown.value for markdown in app.markdown),
