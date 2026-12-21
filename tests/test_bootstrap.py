@@ -45,15 +45,14 @@ class DatabaseBootstrapTests(unittest.TestCase):
                         """
                     ).fetchone()[0]
 
-                self.assertEqual(counts["tracked_items"], 69)
+                self.assertEqual(counts["tracked_items"], 60)
                 self.assertEqual(currencies, {"USD", "RUB"})
-                self.assertEqual(sample_products, 34)
+                self.assertEqual(sample_products, 32)
                 self.assertEqual(counts["products"], 77)
-                self.assertEqual(counts["offers"], 44)
-                self.assertEqual(counts["price_observations"], 44)
-                self.assertEqual(counts["popularity_observations"], 60 * 262 + 11)
-                self.assertEqual(first["prices_imported"], 44)
-                self.assertEqual(first["market_signals_imported"], 11)
+                self.assertEqual(counts["offers"], 42)
+                self.assertEqual(counts["price_observations"], 42)
+                self.assertEqual(counts["popularity_observations"], 60 * 262)
+                self.assertEqual(first["prices_imported"], 42)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -66,47 +65,116 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
                 self.assertEqual(repeated_counts, counts)
                 self.assertEqual(second["prices_imported"], 0)
-                self.assertEqual(second["market_signals_imported"], 0)
 
 
     def test_existing_database_receives_new_price_snapshot(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_db = Path(temporary_directory) / "trendscope-legacy.db"
-            additional_path = Path(__file__).resolve().parent.parent / "data" / "imports" / "real_offers_2026-12-19.csv"
+            additional_path = (
+                Path(__file__).resolve().parent.parent
+                / "data" / "imports" / "real_offers_2026-12-19.csv"
+            )
 
             with patch("database.db.DB_PATH", temporary_db):
-                # Имитируем базу, созданную старой версией приложения:
-                # в ней есть исходные шесть цен, но ещё нет нового снимка.
                 with patch(
                     "database.bootstrap.ADDITIONAL_PRICES_PATH",
                     Path(temporary_directory) / "not-yet-added.csv",
-                ), patch(
-                    "database.bootstrap.PUBLIC_MARKET_SIGNALS_PATH",
-                    Path(temporary_directory) / "not-yet-added-signals.csv",
                 ):
                     initial = ensure_database_ready()
                 self.assertEqual(initial["prices_imported"], 6)
-                self.assertEqual(initial["market_signals_imported"], 0)
 
-                # После обновления кода новый снимок должен добавиться к
-                # существующим данным, не требуя удаления SQLite-файла.
-                signals_path = Path(__file__).resolve().parent.parent / "data" / "imports" / "public_market_signals_2026-12-19.csv"
-                with patch(
-                    "database.bootstrap.ADDITIONAL_PRICES_PATH",
-                    additional_path,
-                ), patch(
-                    "database.bootstrap.PUBLIC_MARKET_SIGNALS_PATH",
-                    signals_path,
-                ):
-                    upgraded = ensure_database_ready()
+                upgraded = ensure_database_ready()
+                self.assertEqual(upgraded["prices_imported"], 36)
 
-                self.assertEqual(upgraded["prices_imported"], 38)
-                self.assertEqual(upgraded["market_signals_imported"], 11)
                 with closing(get_connection()) as connection:
                     total = connection.execute(
                         "SELECT COUNT(*) FROM price_observations"
                     ).fetchone()[0]
-                self.assertEqual(total, 44)
+                self.assertEqual(total, 42)
+
+    def test_bootstrap_removes_legacy_ozon_and_unapproved_public_signals(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_db = Path(temporary_directory) / "legacy-data.db"
+
+            with patch("database.db.DB_PATH", temporary_db):
+                ensure_database_ready()
+                with closing(get_connection()) as connection:
+                    product = connection.execute(
+                        """
+                        SELECT p.id, p.tracked_item_id
+                        FROM products p
+                        JOIN tracked_items ti ON ti.id = p.tracked_item_id
+                        WHERE ti.name = 'Labubu'
+                        LIMIT 1
+                        """
+                    ).fetchone()
+                    ozon_source_id = connection.execute(
+                        "INSERT INTO sources (name, url) VALUES (?, ?)",
+                        ("Ozon", "https://www.ozon.ru/"),
+                    ).lastrowid
+                    offer_id = connection.execute(
+                        """
+                        INSERT INTO offers
+                            (product_id, source_id, external_id, seller, variant, url)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            product["id"], ozon_source_id, "legacy-ozon-offer",
+                            "Ozon seller", "Single Capsule",
+                            "https://www.ozon.ru/product/example/",
+                        ),
+                    ).lastrowid
+                    connection.execute(
+                        """
+                        INSERT INTO price_observations (offer_id, price, currency, observed_at)
+                        VALUES (?, ?, ?, ?)
+                        """,
+                        (offer_id, 1318, "RUB", "2026-12-19"),
+                    )
+                    third_party_source_id = connection.execute(
+                        "INSERT INTO sources (name, url) VALUES (?, ?)",
+                        ("RBC market review", "https://www.rbc.ru/"),
+                    ).lastrowid
+                    connection.execute(
+                        """
+                        INSERT INTO popularity_observations
+                            (tracked_item_id, product_id, source_id, metric, value, unit, observed_at)
+                        VALUES (?, NULL, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            product["tracked_item_id"], third_party_source_id,
+                            "avito_twilight_figures_sales_growth_factor",
+                            8, "раз", "2026-08-31",
+                        ),
+                    )
+                    connection.commit()
+
+                cleanup = ensure_database_ready()
+                with closing(get_connection()) as connection:
+                    ozon_offers = connection.execute(
+                        """
+                        SELECT COUNT(*)
+                        FROM offers o
+                        JOIN sources s ON s.id = o.source_id
+                        WHERE LOWER(s.name) LIKE '%ozon%'
+                        """
+                    ).fetchone()[0]
+                    unapproved_metrics = connection.execute(
+                        """
+                        SELECT COUNT(*)
+                        FROM popularity_observations
+                        WHERE metric = 'avito_twilight_figures_sales_growth_factor'
+                        """
+                    ).fetchone()[0]
+                    total_prices = connection.execute(
+                        "SELECT COUNT(*) FROM price_observations"
+                    ).fetchone()[0]
+
+                self.assertEqual(cleanup["ozon_offers_removed"], 1)
+                self.assertEqual(cleanup["retired_market_signals_removed"], 1)
+                self.assertEqual(ozon_offers, 0)
+                self.assertEqual(unapproved_metrics, 0)
+                self.assertEqual(total_prices, 42)
 
     def test_bootstrap_does_not_replace_existing_prices(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -114,7 +182,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
 
             with patch("database.db.DB_PATH", temporary_db):
                 first = ensure_database_ready()
-                self.assertEqual(first["prices_imported"], 44)
+                self.assertEqual(first["prices_imported"], 42)
 
                 with closing(get_connection()) as connection:
                     connection.execute(
