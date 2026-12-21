@@ -158,14 +158,15 @@ def collect_rows(today: date | None = None) -> list[dict]:
     """Collect the latest safely completed week for all configured targets."""
     start, end = previous_complete_week(today)
     rows = []
+    failures = []
 
     for index, target in enumerate(PAGE_TARGETS):
         try:
             observations = fetch_pageviews(target["article"], start, end)
         except requests.RequestException as error:
-            raise RuntimeError(
-                f"Не удалось получить данные Wikimedia для {target['article']}: {error}"
-            ) from error
+            failures.append(f"{target['article']}: {error}")
+            print(f"Источник пропущен: {target['article']} — {error}")
+            observations = []
 
         if not observations:
             print(
@@ -198,7 +199,7 @@ def collect_rows(today: date | None = None) -> list[dict]:
 
         # Requests are sequential and deliberately spaced to avoid bursts.
         if index < len(PAGE_TARGETS) - 1:
-            time.sleep(0.25)
+            time.sleep(6.5)
 
     if not rows:
         raise RuntimeError(
@@ -239,6 +240,8 @@ def main() -> None:
     )
     rows = collect_rows()
     path = write_csv(rows, output_path)
+    if failures:
+        print(f"Недоступные страницы ({len(failures)}): " + "; ".join(failures))
     print(
         f"Период: {start.isoformat()} — {end.isoformat()}; "
         f"строк: {len(rows)}; файл: {path}"
