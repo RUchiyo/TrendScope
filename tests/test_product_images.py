@@ -63,3 +63,16 @@ class ProductImageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class FeaturedShowcaseImageTests(unittest.TestCase):
+    def test_ten_showcase_items_have_distinct_local_images(self):
+        self.assertEqual(len(SHOWCASE_TILE_BY_ITEM), 10)
+        hashes = set()
+        for item_name in SHOWCASE_TILE_BY_ITEM:
+            image = get_featured_image(item_name)
+            self.assertIsNotNone(image, item_name)
+            self.assertEqual(image.size, (256, 256))
+            hashes.add(image.tobytes())
+        self.assertEqual(len(hashes), 10)
