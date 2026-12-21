@@ -6,6 +6,7 @@ on:
       - main
       - develop
       - deadline/v1-finish
+      - "final/**"
   pull_request:
     branches:
       - main
