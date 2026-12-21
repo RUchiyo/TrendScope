@@ -911,6 +911,71 @@ def get_counts():
     }
 
 
+def get_products(currency=None):
+    """Получает только десять выбранных моделей; валюта не пересчитывается."""
+    placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
+    product_placeholders = ", ".join("?" for _ in CATALOG_PRODUCT_NAMES)
+    query = f"""
+        SELECT
+            ti.name AS item_name,
+            ti.id AS tracked_item_id,
+            ti.category,
+            p.id AS product_id,
+            p.name AS product_name,
+            p.brand,
+            p.series,
+            p.description,
+            p.official_url,
+
+            COUNT(DISTINCT o.id) AS offers_count,
+            COUNT(DISTINCT lp.currency) AS price_currency_count,
+            CASE
+                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MIN(lp.price)
+                ELSE NULL
+            END AS min_price,
+            CASE
+                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MAX(lp.price)
+                ELSE NULL
+            END AS max_price,
+            CASE
+                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MAX(lp.currency)
+                ELSE NULL
+            END AS price_currency
+
+        FROM products p
+
+        JOIN tracked_items ti
+            ON ti.id = p.tracked_item_id
+
+        LEFT JOIN offers o
+            ON o.product_id = p.id
+            AND o.is_active = 1
+
+        LEFT JOIN price_observations lp
+            ON lp.id = (
+                SELECT po.id
+                FROM price_observations po
+                WHERE po.offer_id = o.id
+                ORDER BY po.observed_at DESC, po.id DESC
+                LIMIT 1
+            )
+            AND (? IS NULL OR UPPER(lp.currency) = ?)
+
+        WHERE ti.name IN ({placeholders})
+            AND p.name IN ({product_placeholders})
+
+        GROUP BY p.id
+        HAVING (? IS NULL OR COUNT(DISTINCT lp.currency) > 0)
+        ORDER BY ti.name, p.name
+    """
+
+    return fetch_all(
+        query,
+        (currency, currency, *CATALOG_ITEM_NAMES, *CATALOG_PRODUCT_NAMES, currency),
+    )
+
+
+
 def get_offers(product_id):
     """Получает предложения продавцов для выбранной модели."""
 
