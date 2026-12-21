@@ -1,5 +1,3 @@
-import base64
-import html
 import sqlite3
 from math import ceil
 from pathlib import Path
@@ -1416,7 +1414,6 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
 def render_showcase_analytics(product, chart_key_prefix):
     """Один переключаемый график с понятной статистикой под ним."""
     st.markdown("#### Динамика показателей")
-    demo_label = "Учебные значения"
     st.warning(
         "Демонстрационная часть: условные цены, индекс интереса и количество "
         "предложений сгенерированы программно. Это НЕ реальные предложения "
