@@ -71,7 +71,7 @@ def _request_pageviews(item, page_title, start_date, end_date, session):
     encoded_title = quote(page_title.replace(" ", "_"), safe="_()")
     url = (
         "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/"
-        f"en.wikipedia.org/all-access/all-agents/{encoded_title}/weekly/"
+        f"en.wikipedia.org/all-access/user/{encoded_title}/weekly/"
         f"{start_date:%Y%m%d}00/{end_date:%Y%m%d}00"
     )
     for attempt in range(4):
@@ -81,7 +81,7 @@ def _request_pageviews(item, page_title, start_date, end_date, session):
             timeout=(8, 25),
         )
         if response.status_code == 404:
-            print(f"Пропуск {item}: статья {page_title!r} не найдена в API.")
+            print(f"Нет данных Wikimedia для {item} ({page_title!r}); возможно, нулевые или ещё не загруженные просмотры.")
             return []
         if response.status_code == 429:
             retry_after = response.headers.get("Retry-After", "5")
