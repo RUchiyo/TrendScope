@@ -903,8 +903,167 @@ def seed_database():
         connection.close()
 
     print(f"Реальный каталог из {len(CATALOG_PRODUCTS)} моделей успешно добавлен.")
-    print("Цены и предложения продавцов не добавлялись: их нужно внести отдельно.")
+    print("Учебные цены добавляются отдельно и всегда помечаются как демонстрационные.")
     print("Демонстрационные кривые интереса созданы отдельно от фактических данных.")
+
+
+
+DEMO_PRICE_SOURCE = "DEMO — учебные предложения TrendScope"
+
+# Десять показательных модельных карточек. Значения условные и нужны только
+# для демонстрации истории цены, сравнения продавцов и расчёта статистики.
+DEMO_PRICE_PROFILES = (
+    ("Labubu", "THE MONSTERS - Exciting Macaron Vinyl Face Blind Box", 2890),
+    ("Pop It", "Pop It! Fidget Toy", 490),
+    ("Spinner", "Classic Fidget Spinner", 390),
+    ("Sonny Angel", "Sonny Angel Animal Series", 1190),
+    ("Hot Wheels", "Hot Wheels Basic Car", 890),
+    ("Beyblade X", "Beyblade X Starter Set", 2190),
+    ("NeeDoh Nice Cube", "NeeDoh Nice Cube", 650),
+    ("Tamagotchi", "Original Tamagotchi", 3190),
+    ("REDMI Buds 6 Play", "REDMI Buds 6 Play Wireless Earbuds", 1590),
+    ("Xiaomi Smart Band 10", "Xiaomi Smart Band 10", 3990),
+)
+
+_DEMO_WEEKLY_FACTORS = (
+    1.035, 1.018, 1.026, 1.005, 0.991, 1.012,
+    1.028, 1.004, 0.982, 0.997, 0.974, 0.989,
+)
+
+
+def seed_demo_price_observations():
+    """Idempotently add dated, clearly flagged demo prices for ten showcase models."""
+    initialize_database()
+    connection = get_connection()
+    inserted_offers = 0
+    inserted_observations = 0
+    missing_models = []
+
+    try:
+        with connection:
+            connection.execute(
+                """
+                INSERT OR IGNORE INTO sources (name, url, description)
+                VALUES (?, NULL, ?)
+                """,
+                (
+                    DEMO_PRICE_SOURCE,
+                    "Учебные условные цены для демонстрации карточек и графиков. "
+                    "Это не предложения магазинов, не текущие рыночные котировки "
+                    "и не подтверждённые цены продавцов.",
+                ),
+            )
+            source_id = connection.execute(
+                "SELECT id FROM sources WHERE name = ?",
+                (DEMO_PRICE_SOURCE,),
+            ).fetchone()["id"]
+
+            start_date = date(2026, 9, 30)
+            for item_index, (item_name, product_name, base_price) in enumerate(
+                DEMO_PRICE_PROFILES
+            ):
+                product = connection.execute(
+                    """
+                    SELECT p.id
+                    FROM products p
+                    JOIN tracked_items ti ON ti.id = p.tracked_item_id
+                    WHERE ti.name = ? AND p.name = ?
+                    """,
+                    (item_name, product_name),
+                ).fetchone()
+
+                if product is None:
+                    missing_models.append(f"{item_name} / {product_name}")
+                    continue
+
+                product_id = product["id"]
+                for seller_index, seller_factor in enumerate((0.94, 1.06)):
+                    seller_code = f"seller-{seller_index + 1}"
+                    external_id = f"demo-price-{product_id}-{seller_code}"
+                    seller_name = (
+                        "Учебный продавец А"
+                        if seller_index == 0
+                        else "Учебный продавец Б"
+                    )
+                    variant_name = (
+                        "Учебный вариант А"
+                        if seller_index == 0
+                        else "Учебный вариант Б"
+                    )
+                    cursor = connection.execute(
+                        """
+                        INSERT OR IGNORE INTO offers (
+                            product_id, source_id, external_id, seller, variant,
+                            url, is_active, is_demo
+                        )
+                        VALUES (?, ?, ?, ?, ?, NULL, 1, 1)
+                        """,
+                        (
+                            product_id,
+                            source_id,
+                            external_id,
+                            seller_name,
+                            variant_name,
+                        ),
+                    )
+                    inserted_offers += max(cursor.rowcount, 0)
+
+                    offer = connection.execute(
+                        """
+                        SELECT id FROM offers
+                        WHERE source_id = ? AND external_id = ?
+                        """,
+                        (source_id, external_id),
+                    ).fetchone()
+                    if offer is None:
+                        raise RuntimeError(
+                            f"Не удалось сохранить учебное предложение: {external_id}"
+                        )
+
+                    offer_id = offer["id"]
+                    for week, weekly_factor in enumerate(_DEMO_WEEKLY_FACTORS):
+                        observed_at = (
+                            start_date + timedelta(days=7 * week)
+                        ).isoformat()
+                        small_variation = 1 + (0.0025 * ((week + item_index) % 4 - 1.5))
+                        price = round(
+                            base_price
+                            * seller_factor
+                            * weekly_factor
+                            * small_variation,
+                            2,
+                        )
+                        existing = connection.execute(
+                            """
+                            SELECT id FROM price_observations
+                            WHERE offer_id = ? AND observed_at = ?
+                            """,
+                            (offer_id, observed_at),
+                        ).fetchone()
+                        if existing is None:
+                            connection.execute(
+                                """
+                                INSERT INTO price_observations (
+                                    offer_id, price, currency, observed_at
+                                )
+                                VALUES (?, ?, 'RUB', ?)
+                                """,
+                                (offer_id, price, observed_at),
+                            )
+                            inserted_observations += 1
+
+        if missing_models:
+            raise RuntimeError(
+                "Не найдены модельные карточки для учебных цен: "
+                + "; ".join(missing_models)
+            )
+    finally:
+        connection.close()
+
+    return {
+        "demo_offers_inserted": inserted_offers,
+        "demo_price_observations_inserted": inserted_observations,
+    }
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from product_images import download_product_image
+from product_images import download_product_image, get_featured_image
 
 from database.db import get_connection
 from database.bootstrap import ensure_database_ready
@@ -379,43 +379,43 @@ st.markdown(
     /* Финальная светлая палитра: контрастный белый интерфейс с бирюзовым акцентом. */
     :root {
         color-scheme: light;
-        --ts-bg: #F4F7FB;
+        --ts-bg: #F5F8F7;
         --ts-panel: #FFFFFF;
         --ts-panel-raised: #F8FAFC;
         --ts-line: #E2E8F0;
-        --ts-text: #172033;
+        --ts-text: #1C2A30;
         --ts-muted: #64748B;
-        --ts-accent: #0F766E;
+        --ts-accent: #267C74;
         --ts-accent-soft: #E6F4F1;
         --ts-violet: #635BDB;
     }
-    .stApp, [data-testid="stAppViewContainer"] { background: #F4F7FB !important; color: #172033 !important; }
-    [data-testid="stHeader"] { background: #F4F7FB !important; }
-    [data-testid="stMainBlockContainer"] { color: #172033; }
+    .stApp, [data-testid="stAppViewContainer"] { background: #F5F8F7 !important; color: #1C2A30 !important; }
+    [data-testid="stHeader"] { background: #F5F8F7 !important; }
+    [data-testid="stMainBlockContainer"] { color: #1C2A30; }
     [data-testid="stSidebar"] { background: #FFFFFF !important; border-right: 1px solid #E2E8F0 !important; }
     [data-testid="stSidebar"] * { color: #334155; }
     h1, h2, h3, p, li, label, [data-testid="stMarkdownContainer"] { color: #263449; }
     [data-testid="stCaptionContainer"], .catalog-card-caption, .search-panel-hint { color: #64748B !important; }
-    .brand-name, .search-panel-title { color: #172033 !important; }
+    .brand-name, .search-panel-title { color: #1C2A30 !important; }
     .hero-panel { background: linear-gradient(120deg, #E8F5F2, #EFF6FF) !important; border-color: #CDE7E1 !important; box-shadow: 0 10px 28px rgba(15, 45, 65, .06) !important; }
     .hero-panel h1 { color: #142D35 !important; }
     .hero-panel p { color: #475569 !important; }
-    .hero-label, .page-eyebrow { color: #0F766E !important; }
+    .hero-label, .page-eyebrow { color: #267C74 !important; }
     .hero-tags span { color: #155E57 !important; background: #DDF2EC !important; border-color: #B8E3D8 !important; }
     [data-testid="stMetric"] { background: #FFFFFF !important; border: 1px solid #E2E8F0 !important; box-shadow: 0 5px 16px rgba(15, 23, 42, .04) !important; }
     [data-testid="stMetricLabel"] { color: #64748B !important; }
-    [data-testid="stMetricValue"] { color: #172033 !important; }
+    [data-testid="stMetricValue"] { color: #1C2A30 !important; }
     [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stAlert"], .search-panel { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     [data-testid="stDataFrame"], [data-testid="stPlotlyChart"] { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     [data-testid="stTextInput"] input, [data-testid="stSelectbox"] div[data-baseweb="select"] > div, [data-testid="stNumberInput"] input, [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
-        background: #FFFFFF !important; color: #172033 !important; border-color: #CBD5E1 !important;
+        background: #FFFFFF !important; color: #1C2A30 !important; border-color: #CBD5E1 !important;
     }
     [data-testid="stTextInput"] input::placeholder { color: #94A3B8 !important; }
-    [data-testid="stTextInput"] input:focus { border-color: #0F766E !important; box-shadow: 0 0 0 1px #0F766E !important; }
+    [data-testid="stTextInput"] input:focus { border-color: #267C74 !important; box-shadow: 0 0 0 1px #267C74 !important; }
     [data-testid="stSidebar"] [role="radiogroup"] label[data-checked="true"] { background: #E6F4F1 !important; border-color: #B7DDD5 !important; }
     [data-testid="stSidebar"] [role="radiogroup"] label:hover { background: #F1F8F6 !important; }
-    .chart-guide { color: #475569 !important; background: #EAF5F2 !important; border-left-color: #0F766E !important; }
-    .stButton button, [data-testid="stDownloadButton"] button { background: #0F766E !important; color: #FFFFFF !important; border-color: #0F766E !important; }
+    .chart-guide { color: #475569 !important; background: #EAF5F2 !important; border-left-color: #267C74 !important; }
+    .stButton button, [data-testid="stDownloadButton"] button { background: #267C74 !important; color: #FFFFFF !important; border-color: #267C74 !important; }
     .stButton button:hover, [data-testid="stDownloadButton"] button:hover { background: #115E59 !important; color: #FFFFFF !important; }
     [data-testid="stImage"] img { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     .ts-product-photo { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
@@ -628,76 +628,60 @@ def get_cached_product_photo(url, source_url=None):
     return download_product_image(url, referer=source_url)
 
 
-def render_product_image(item_name, product_name=None):
-    """Показывает фото через серверный прокси, а при сбое — локальную SVG-иллюстрацию."""
-    photo = PRODUCT_PHOTOS.get(product_name) if product_name else None
-    if photo is None:
-        photo = PRODUCT_PHOTOS.get(item_name)
 
-    if photo:
-        photo_candidates = [photo, *photo.get("fallback_photos", [])]
-        candidate = photo_candidates[0]
-        fallback_url = (
-            html.escape(photo_candidates[1]["url"], quote=True)
-            if len(photo_candidates) > 1
-            else ""
-        )
-        local_fallback_path = get_product_image(item_name)
-        local_fallback_url = ""
-        if local_fallback_path is not None:
-            local_svg = local_fallback_path.read_text(encoding="utf-8")
-            svg_start = local_svg.find("<svg")
-            if svg_start >= 0:
-                encoded_svg = base64.b64encode(
-                    local_svg[svg_start:].encode("utf-8")
-                ).decode("ascii")
-                local_fallback_url = f"data:image/svg+xml;base64,{encoded_svg}"
-        local_fallback_url = html.escape(local_fallback_url, quote=True)
-        image_url = html.escape(candidate["url"], quote=True)
-        st.markdown(
-            f"""
-            <div class="ts-product-photo">
-              <img src="{image_url}" alt="Фото товара" loading="lazy"
-                   data-fallback="{fallback_url}"
-                   data-local-fallback="{local_fallback_url}"
-                   onerror="if(this.dataset.fallback){{this.src=this.dataset.fallback;this.dataset.fallback='';}}else if(this.dataset.localFallback){{this.src=this.dataset.localFallback;this.dataset.localFallback='';}}else{{this.style.display='none';}}" />
-              <div class="ts-photo-fallback">Изображение временно недоступно</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+SHOWCASE_MODELS = (
+    ("Labubu", "THE MONSTERS - Exciting Macaron Vinyl Face Blind Box"),
+    ("Pop It", "Pop It! Fidget Toy"),
+    ("Spinner", "Classic Fidget Spinner"),
+    ("Sonny Angel", "Sonny Angel Animal Series"),
+    ("Hot Wheels", "Hot Wheels Basic Car"),
+    ("Beyblade X", "Beyblade X Starter Set"),
+    ("NeeDoh Nice Cube", "NeeDoh Nice Cube"),
+    ("Tamagotchi", "Original Tamagotchi"),
+    ("REDMI Buds 6 Play", "REDMI Buds 6 Play Wireless Earbuds"),
+    ("Xiaomi Smart Band 10", "Xiaomi Smart Band 10"),
+)
+
+def render_product_image(item_name, product_name=None):
+    """Render a local image crop for showcase products; never rely on hotlinked photos."""
+    featured_image = get_featured_image(item_name)
+    if featured_image is not None:
+        st.image(featured_image, width="stretch")
         st.caption(
-            f'Фото товара · [источник: {candidate["source"]}]'
-            f'({candidate["source_url"]}); если фото недоступно, показывается локальная иллюстрация.'
+            "Иллюстрация для демонстрации интерфейса; это не официальное фото "
+            "конкретного экземпляра товара."
         )
         return True
 
-    image_path = get_product_image(item_name)
-    if image_path is not None:
-        # Streamlit ожидает SVG-строку, начинающуюся непосредственно с тега <svg>.
-        svg_content = image_path.read_text(encoding="utf-8")
-        svg_start = svg_content.find("<svg")
-        if svg_start >= 0:
-            st.image(
-                svg_content[svg_start:],
-                width="stretch",
-                alt="Условная иллюстрация товара, не фотография",
-            )
-        if photo:
-            st.caption("Внешнее фото сейчас недоступно · показана локальная иллюстрация")
-        elif image_path.name == "product-placeholder.svg":
-            st.caption("Условная иллюстрация · фотография товара не добавлена")
-        else:
-            st.caption("Справочная иллюстрация · не фотография товара")
-        return False
+    image_reference = get_product_image(item_name)
+    if isinstance(image_reference, str):
+        try:
+            if image_reference.lstrip().startswith("<svg"):
+                st.image(image_reference, width="stretch")
+                st.caption("Локальная схематичная иллюстрация.")
+                return True
+            image_path = Path(image_reference)
+            if image_path.is_file():
+                st.image(image_path.read_text(encoding="utf-8"), width="stretch")
+                st.caption("Локальная схематичная иллюстрация.")
+                return True
+            if image_reference.startswith("data:image/svg+xml"):
+                st.markdown(
+                    f'<div class="product-image-frame"><img src="{image_reference}" '
+                    f'alt="Иллюстрация товара" /></div>',
+                    unsafe_allow_html=True,
+                )
+                st.caption("Локальная схематичная иллюстрация.")
+                return True
+        except (OSError, ValueError):
+            pass
 
-    if photo:
-        st.caption("Фото временно недоступно с сервера приложения")
-    else:
-        st.caption("Фото и иллюстрация пока не добавлены")
+    st.markdown(
+        '<div class="product-image-frame product-image-fallback">'
+        '<span>Изображение товара временно недоступно</span></div>',
+        unsafe_allow_html=True,
+    )
     return False
-
-
 def select_catalog_product(product_id):
     """Открывает подробную карточку выбранной модели."""
     st.session_state["catalog_selected_product_id"] = product_id
@@ -950,6 +934,8 @@ def get_products(currency=None):
             p.official_url,
 
             COUNT(DISTINCT o.id) AS offers_count,
+            COUNT(DISTINCT CASE WHEN COALESCE(o.is_demo, 0) = 1 THEN o.id END) AS demo_offers_count,
+            COUNT(DISTINCT CASE WHEN COALESCE(o.is_demo, 0) = 0 THEN o.id END) AS real_offers_count,
             COUNT(DISTINCT lp.currency) AS price_currency_count,
             CASE
                 WHEN COUNT(DISTINCT lp.currency) = 1 THEN MIN(lp.price)
@@ -1063,248 +1049,354 @@ def format_price(value, currency="RUB"):
     return format_currency_price(value, currency)
 
 
-def get_product_popularity_history(product):
-    """Получает реальные сигналы для модели и её товарной темы."""
-    context_names = POPULARITY_CONTEXT_ITEMS.get(product["item_name"], ())
-    context_clause = ""
-    params = [product["product_id"], product.get("tracked_item_id")]
+def get_product_popularity_history(product_reference):
+    """Return all attention metrics for a product's tracked topic."""
+    connection = get_connection()
+    try:
+        if isinstance(product_reference, dict) or hasattr(product_reference, "keys"):
+            product_id = (
+                product_reference.get("id")
+                if isinstance(product_reference, dict)
+                else product_reference["id"]
+            )
+            product_item_name = (
+                product_reference.get("item_name")
+                if isinstance(product_reference, dict)
+                else (
+                    product_reference["item_name"]
+                    if "item_name" in product_reference.keys()
+                    else None
+                )
+            )
+            tracked_item = None
+            if product_id is not None:
+                tracked_item = connection.execute(
+                    "SELECT tracked_item_id FROM products WHERE id = ?",
+                    (product_id,),
+                ).fetchone()
+            if tracked_item is None and product_item_name:
+                tracked_item = connection.execute(
+                    "SELECT id AS tracked_item_id FROM tracked_items WHERE name = ?",
+                    (product_item_name,),
+                ).fetchone()
+        elif isinstance(product_reference, int):
+            tracked_item = connection.execute(
+                "SELECT tracked_item_id FROM products WHERE id = ?",
+                (product_reference,),
+            ).fetchone()
+        else:
+            tracked_item = connection.execute(
+                "SELECT id AS tracked_item_id FROM tracked_items WHERE name = ?",
+                (str(product_reference),),
+            ).fetchone()
 
-    if context_names:
-        placeholders = ", ".join("?" for _ in context_names)
-        context_clause = f" OR ti.name IN ({placeholders})"
-        params.extend(context_names)
-
-    query = f"""
-        SELECT
-            po.id,
-            po.product_id,
-            po.tracked_item_id,
-            ti.name AS tracked_item_name,
-            po.metric,
-            po.value,
-            po.unit,
-            po.observed_at,
-            s.name AS source_name,
-            s.url AS source_url
-        FROM popularity_observations po
-        JOIN sources s ON s.id = po.source_id
-        LEFT JOIN tracked_items ti ON ti.id = po.tracked_item_id
-        WHERE po.product_id = ?
-            OR po.tracked_item_id = ?
-            {context_clause}
-        ORDER BY po.metric, po.unit, po.observed_at, po.id
-    """
-    return fetch_all(query, tuple(params))
+        if tracked_item is None:
+            return []
+        rows = connection.execute(
+            """
+            SELECT
+                po.observed_at,
+                po.metric,
+                po.value,
+                po.unit,
+                s.name AS source_name,
+                s.description AS source_description
+            FROM popularity_observations po
+            LEFT JOIN sources s ON s.id = po.source_id
+            WHERE po.tracked_item_id = ?
+            ORDER BY po.observed_at, po.metric
+            """,
+            (tracked_item["tracked_item_id"],),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        connection.close()
+def get_unified_price_history(product_id):
+    """Return all price points, including demo points, with an explicit data flag."""
+    connection = get_connection()
+    try:
+        rows = connection.execute(
+            """
+            SELECT
+                po.offer_id,
+                po.observed_at,
+                po.price,
+                po.currency,
+                o.seller,
+                o.variant,
+                COALESCE(o.is_demo, 0) AS is_demo,
+                s.name AS source_name
+            FROM price_observations po
+            JOIN offers o ON o.id = po.offer_id
+            LEFT JOIN sources s ON s.id = o.source_id
+            WHERE o.product_id = ?
+            ORDER BY po.observed_at, o.seller
+            """,
+            (product_id,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        connection.close()
 
 
 def render_product_analytics(product, chart_key_prefix, include_price_history=True):
-    """Рисует все доступные графики цены и популярности без смешения метрик."""
-    st.markdown("**Цены и рыночные показатели**")
-    charts_rendered = 0
+    """One product chart with pill-like metric selectors and grounded statistics."""
+    product_arg = product
+    chart_key = f"product-{product_id}"
 
-    price_history = get_price_history(product["product_id"])
-    if price_history:
-        price_df = clean_time_series(
-            pd.DataFrame(price_history), "observed_at", "price"
+    product_item_name = None
+    if isinstance(product_arg, dict) or hasattr(product_arg, "keys"):
+        product_id = product_arg.get("id") if isinstance(product_arg, dict) else product_arg["id"]
+        product_item_name = product_arg.get("item_name") if isinstance(product_arg, dict) else (
+            product_arg["item_name"] if "item_name" in product_arg.keys() else None
         )
-        if not price_df.empty:
-            price_df["currency"] = price_df["currency"].fillna("RUB").astype(str).str.upper()
-
-        for currency in sorted(price_df["currency"].unique()):
-            currency_df = price_df[price_df["currency"] == currency].copy()
-            dates_count = currency_df["observed_at"].nunique()
-
-            if include_price_history and dates_count >= 2:
-                price_fig = px.line(
-                    currency_df,
-                    x="observed_at",
-                    y="price",
-                    color="seller",
-                    line_group="offer_id",
-                    markers=True,
-                    hover_data=["variant", "seller"],
-                    labels={
-                        "observed_at": "Дата",
-                        "price": f"Цена ({currency})",
-                        "seller": "Продавец",
-                        "variant": "Вариант",
-                    },
-                    title=f"История цен — {currency}",
-                )
-                style_time_series_chart(price_fig)
-                price_fig.update_layout(height=300, dragmode="pan")
-                st.plotly_chart(
-                    price_fig,
-                    width="stretch",
-                    key=f"{chart_key_prefix}_price_history_{currency}",
-                    config=PLOTLY_CONFIG,
-                )
-                charts_rendered += 1
-
-            latest_by_offer = (
-                currency_df.sort_values(["observed_at", "id"])
-                .groupby("offer_id", as_index=False)
-                .tail(1)
-            )
-            if len(latest_by_offer) >= 2:
-                price_compare_fig = px.bar(
-                    latest_by_offer,
-                    x="seller",
-                    y="price",
-                    color="seller",
-                    hover_data=["variant", "observed_at"],
-                    labels={
-                        "seller": "Продавец",
-                        "price": f"Последняя цена ({currency})",
-                        "variant": "Вариант",
-                        "observed_at": "Дата наблюдения",
-                    },
-                    title=f"Сравнение предложений — {currency}",
-                )
-                style_time_series_chart(price_compare_fig)
-                price_compare_fig.update_layout(
-                    height=290,
-                    showlegend=False,
-                    dragmode="pan",
-                )
-                st.plotly_chart(
-                    price_compare_fig,
-                    width="stretch",
-                    key=f"{chart_key_prefix}_price_compare_{currency}",
-                    config=PLOTLY_CONFIG,
-                )
-                charts_rendered += 1
-            elif include_price_history and dates_count < 2:
-                latest_price = latest_by_offer.iloc[0]
-                st.caption(
-                    f'Цена зафиксирована {latest_price["observed_at"].date()}: '
-                    f'{format_price(latest_price["price"], currency)}. '
-                    "Для временного графика нужны новые наблюдения в другие даты."
-                )
     else:
-        st.caption("История цен для этой модели пока не внесена.")
+        product_id = product_arg if not isinstance(product_arg, str) else None
+        product_item_name = product_arg if isinstance(product_arg, str) else None
+    if product_id is None and not product_item_name:
+        st.info("Для этой карточки пока нет данных для графика.")
+        return
 
-    popularity_rows = get_product_popularity_history(product)
-    popularity_df = pd.DataFrame(popularity_rows) if popularity_rows else pd.DataFrame()
-    real_popularity = (
-        popularity_df[
-            popularity_df["metric"] != "illustrative_interest_index"
-        ].copy()
-        if not popularity_df.empty
-        else pd.DataFrame()
+    price_rows = []
+    if product_id is not None:
+        try:
+            price_rows = get_unified_price_history(int(product_id))
+        except (sqlite3.Error, TypeError, ValueError):
+            price_rows = []
+    price_df = pd.DataFrame(price_rows)
+
+    popularity_lookup = int(product_id) if product_id is not None else product_item_name
+    try:
+        popularity_df = pd.DataFrame(get_product_popularity_history(popularity_lookup))
+    except (sqlite3.Error, TypeError, ValueError, KeyError):
+        popularity_df = pd.DataFrame()
+
+    has_price = not price_df.empty and {"observed_at", "price"}.issubset(price_df.columns)
+    has_popularity = (
+        not popularity_df.empty
+        and {"observed_at", "value", "metric"}.issubset(popularity_df.columns)
     )
 
-    if not real_popularity.empty:
-        real_popularity = clean_time_series(
-            real_popularity, "observed_at", "value"
-        )
-    if not real_popularity.empty:
-        st.markdown("**Поисковый интерес и опубликованные рыночные сигналы**")
-        grouped = real_popularity.groupby(
-            ["source_name", "metric", "unit"],
-            dropna=False,
-            sort=True,
-        )
-        for index, ((source_name, metric, unit), group_df) in enumerate(grouped):
-            chart_df = group_df.copy()
-            chart_df["observed_at"] = pd.to_datetime(chart_df["observed_at"])
-            label = metric_display_name(metric)
-            is_index = metric == "interest_index"
+    options = []
+    if has_price:
+        options.append("Цена")
+    if has_popularity:
+        options.append("Популярность")
+    if not options:
+        st.info("Для этой карточки пока нет временного ряда.")
+        return
 
-            if is_index or chart_df["observed_at"].nunique() > 1:
-                figure = px.line(
-                    chart_df,
-                    x="observed_at",
-                    y="value",
-                    markers=True,
-                    labels={
-                        "observed_at": "Дата наблюдения",
-                        "value": unit or "Значение",
-                    },
-                    title=label,
-                )
-                if is_index:
-                    figure.update_yaxes(
-                        range=[0, 100],
-                        tickmode="linear",
-                        dtick=25,
-                        title="Индекс (0–100)",
-                    )
-            else:
-                chart_df["Показатель"] = chart_df["observed_at"].dt.strftime("%d.%m.%Y")
-                figure = px.bar(
-                    chart_df,
-                    x="Показатель",
-                    y="value",
-                    hover_data=["source_name", "tracked_item_name"],
-                    labels={
-                        "Показатель": "Дата опубликованного значения",
-                        "value": unit or "Значение",
-                    },
-                    title=f"{label} · опубликованный снимок",
-                )
-                figure.update_yaxes(rangemode="tozero")
-
-            style_time_series_chart(figure)
-            figure.update_layout(
-                height=290,
-                dragmode="pan",
-                showlegend=False,
-            )
-            st.plotly_chart(
-                figure,
-                width="stretch",
-                key=f"{chart_key_prefix}_popularity_{index}",
-                config=PLOTLY_CONFIG,
-            )
-            charts_rendered += 1
-
-            if source_name and chart_df["source_url"].notna().any():
-                source_url = chart_df["source_url"].dropna().iloc[0]
-                st.caption(f"Источник: [{source_name}]({source_url})")
-
-    else:
-        st.caption("Отдельные опубликованные показатели для этой модели пока не найдены.")
-
-    demo_df = (
-        popularity_df[
-            popularity_df["metric"] == "illustrative_interest_index"
-        ].copy()
-        if not popularity_df.empty
-        else pd.DataFrame()
+    selected = st.radio(
+        "Показатель",
+        options,
+        horizontal=True,
+        key=f"{chart_key}-metric-selector",
+        label_visibility="collapsed",
     )
-    if not demo_df.empty:
-        with st.expander("Демонстрационный график (не реальные данные)", expanded=False):
-            st.warning(
-                "Условные значения созданы программно для демонстрации интерфейса. "
-                "Их нельзя интерпретировать как реальные поисковые запросы или продажи."
-            )
-            demo_df["observed_at"] = pd.to_datetime(demo_df["observed_at"])
-            demo_fig = px.line(
-                demo_df,
-                x="observed_at",
-                y="value",
-                markers=True,
-                labels={
-                    "observed_at": "Дата",
-                    "value": "Условный индекс",
-                },
-                title="Иллюстративная динамика интереса",
-            )
-            demo_fig.update_yaxes(range=[0, 100], title="Условный индекс (0–100)")
-            style_time_series_chart(demo_fig)
-            demo_fig.update_layout(height=280, dragmode="pan")
-            st.plotly_chart(
-                demo_fig,
-                width="stretch",
-                key=f"{chart_key_prefix}_demo_popularity",
-                config=PLOTLY_CONFIG,
-            )
-            charts_rendered += 1
 
-    if charts_rendered == 0:
-        st.info("Для этой модели пока нет рядов, из которых можно построить графики.")
+    if selected == "Цена":
+        chart_data = price_df.copy()
+        chart_data["observed_at"] = pd.to_datetime(
+            chart_data["observed_at"], errors="coerce"
+        )
+        chart_data["price"] = pd.to_numeric(chart_data["price"], errors="coerce")
+        chart_data = chart_data.dropna(subset=["observed_at", "price"])
+        if chart_data.empty:
+            st.info("Ценовые наблюдения отсутствуют.")
+            return
 
+        if "currency" not in chart_data.columns:
+            chart_data["currency"] = "RUB"
+        currencies = sorted(chart_data["currency"].dropna().astype(str).unique())
+        if not currencies:
+            currencies = ["RUB"]
+            chart_data["currency"] = "RUB"
+        currency = currencies[0]
+        if len(currencies) > 1:
+            currency = st.selectbox(
+                "Валюта",
+                currencies,
+                key=f"{chart_key}-price-currency",
+            )
+        chart_data = chart_data[chart_data["currency"].astype(str) == currency].copy()
+        if chart_data.empty:
+            st.info("Нет наблюдений в выбранной валюте.")
+            return
+
+        if "seller" not in chart_data.columns:
+            chart_data["seller"] = "Источник не указан"
+        if "variant" not in chart_data.columns:
+            chart_data["variant"] = "—"
+        if "source_name" not in chart_data.columns:
+            chart_data["source_name"] = "Не указан"
+        if "is_demo" not in chart_data.columns:
+            chart_data["is_demo"] = 0
+        chart_data["data_type"] = chart_data["is_demo"].fillna(0).astype(int).map(
+            {0: "Датированное наблюдение", 1: "Учебное значение"}
+        )
+
+        figure = px.line(
+            chart_data,
+            x="observed_at",
+            y="price",
+            color="seller",
+            line_dash="data_type",
+            line_group="offer_id" if "offer_id" in chart_data.columns else "seller",
+            markers=True,
+            hover_data={
+                "variant": True,
+                "source_name": True,
+                "data_type": True,
+                "observed_at": True,
+            },
+            labels={
+                "observed_at": "Дата наблюдения",
+                "price": f"Цена, {currency}",
+                "seller": "Продавец / пример",
+                "data_type": "Тип данных",
+                "variant": "Вариант",
+                "source_name": "Источник",
+            },
+        )
+        figure.update_layout(
+            height=360,
+            margin=dict(l=12, r=12, t=30, b=12),
+            legend_title_text="Продавец / тип данных",
+            hovermode="x unified",
+            dragmode="pan",
+        )
+        st.plotly_chart(
+            figure,
+            use_container_width=True,
+            config={"scrollZoom": True, "displaylogo": False, "displayModeBar": True},
+        )
+
+        latest = (
+            chart_data.sort_values("observed_at")
+            .groupby("offer_id", as_index=False, dropna=False)
+            .tail(1)
+            if "offer_id" in chart_data.columns
+            else chart_data.sort_values("observed_at").groupby("seller", as_index=False).tail(1)
+        )
+        values = pd.to_numeric(latest["price"], errors="coerce").dropna()
+        demo_points = int((chart_data["is_demo"].fillna(0).astype(int) == 1).sum())
+        real_points = int((chart_data["is_demo"].fillna(0).astype(int) == 0).sum())
+        if not values.empty:
+            stat_cols = st.columns(5)
+            stat_values = (
+                ("Медиана последних цен", values.median()),
+                ("Среднее", values.mean()),
+                ("Минимум", values.min()),
+                ("Максимум", values.max()),
+            )
+            for column, (label, value) in zip(stat_cols[:4], stat_values):
+                column.metric(label, f"{value:,.0f} {currency}".replace(",", " "))
+            stat_cols[4].metric("Предложений / примеров", f"{len(latest)}")
+        st.caption(
+            f"В графике: {real_points} точек из датированных источников и "
+            f"{demo_points} учебных точек. Учебные значения условные и не являются "
+            "реальными предложениями магазинов."
+        )
+        return
+
+    chart_data = popularity_df.copy()
+    chart_data["observed_at"] = pd.to_datetime(
+        chart_data["observed_at"], errors="coerce"
+    )
+    chart_data["value"] = pd.to_numeric(chart_data["value"], errors="coerce")
+    chart_data = chart_data.dropna(subset=["observed_at", "value"])
+    if chart_data.empty:
+        st.info("Наблюдения интереса отсутствуют.")
+        return
+
+    metric_priority = (
+        "interest_index",
+        "wikimedia_pageviews_daily",
+        "illustrative_interest_index",
+    )
+    available_metrics = set(chart_data["metric"].astype(str))
+    selected_metric = next(
+        (metric for metric in metric_priority if metric in available_metrics),
+        None,
+    )
+    if selected_metric is None:
+        selected_metric = sorted(available_metrics)[0]
+    chart_data = chart_data[chart_data["metric"].astype(str) == selected_metric].copy()
+    if chart_data.empty:
+        st.info("Для выбранного показателя нет точек.")
+        return
+
+    source_names = (
+        chart_data["source_name"].dropna().astype(str).unique().tolist()
+        if "source_name" in chart_data.columns
+        else []
+    )
+    source_label = source_names[0] if source_names else selected_metric
+    if selected_metric == "interest_index":
+        source_note = (
+            "Google Trends: относительный индекс 0–100, а не количество запросов "
+            "или покупок."
+        )
+    elif selected_metric == "wikimedia_pageviews_daily":
+        source_note = (
+            "Автоматические просмотры статей английской Википедии за сутки. "
+            "Это контекстный сигнал, а не поисковый спрос или продажи."
+        )
+    elif selected_metric == "illustrative_interest_index":
+        source_note = (
+            "Учебная кривая, созданная для показа интерфейса. Это не реальные "
+            "замеры популярности."
+        )
+    else:
+        source_note = f"Показатель источника: {selected_metric}."
+
+    if "unit" not in chart_data.columns:
+        chart_data["unit"] = ""
+    unit = str(chart_data["unit"].dropna().iloc[0]) if not chart_data["unit"].dropna().empty else ""
+    figure = px.line(
+        chart_data,
+        x="observed_at",
+        y="value",
+        markers=True,
+        labels={
+            "observed_at": "Дата",
+            "value": "Значение",
+        },
+        title="Динамика выбранного сигнала",
+    )
+    figure.update_layout(
+        height=360,
+        margin=dict(l=12, r=12, t=35, b=12),
+        showlegend=False,
+        hovermode="x unified",
+        dragmode="pan",
+    )
+    st.plotly_chart(
+        figure,
+        use_container_width=True,
+        config={"scrollZoom": True, "displaylogo": False, "displayModeBar": True},
+    )
+
+    values = chart_data["value"].dropna()
+    stat_cols = st.columns(5)
+    stat_values = (
+        ("Медиана", values.median()),
+        ("Среднее", values.mean()),
+        ("Минимум", values.min()),
+        ("Максимум", values.max()),
+    )
+    for column, (label, value) in zip(stat_cols[:4], stat_values):
+        column.metric(label, f"{value:,.1f}".replace(",", " "))
+    stat_cols[4].metric("Точек", f"{len(values)}")
+    scope_note = ""
+    if "source_description" in chart_data.columns:
+        scope_values = chart_data["source_description"].dropna().astype(str).unique()
+        if len(scope_values):
+            scope_note = " " + scope_values[0]
+    st.caption(
+        f"{source_label}. {source_note}{scope_note} "
+        f"Единица измерения: {unit or 'не указана'}."
+    )
 
 def show_product_details(product):
     """Показывает предложения, валюты и историю цен выбранной модели."""
