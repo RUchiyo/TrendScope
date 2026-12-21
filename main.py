@@ -429,6 +429,119 @@ st.markdown(
     .ts-product-photo { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     hr { border-color: #E2E8F0 !important; }
     
+    /* Итоговая спокойная светлая палитра: прохладный фон, белые карточки,
+       мягкий мятный акцент и единая контрастность основных элементов. */
+    :root {
+        --ts-bg: #F5F8FB;
+        --ts-panel: #FFFFFF;
+        --ts-panel-raised: #F9FBFD;
+        --ts-line: #DCE6ED;
+        --ts-text: #233447;
+        --ts-muted: #64788A;
+        --ts-accent: #147D72;
+        --ts-accent-soft: #E5F3F0;
+        --ts-violet: #7774C8;
+    }
+    .stApp {
+        background: linear-gradient(145deg, #F8FAFC 0%, #F0F6F5 52%, #F3F6FB 100%) !important;
+        color: #233447 !important;
+    }
+    [data-testid="stAppViewContainer"] { background: transparent !important; }
+    [data-testid="stHeader"] {
+        background: rgba(248, 250, 252, 0.97) !important;
+        border-bottom: 1px solid #E1E9EF !important;
+    }
+    [data-testid="stSidebar"] {
+        background: #F7FAFC !important;
+        border-right: 1px solid #DFE8EE !important;
+    }
+    [data-testid="stSidebar"] * { color: #34495D !important; }
+    [data-testid="stMainBlockContainer"] { color: #233447 !important; }
+    h1, h2, h3, h4, p, li, label,
+    [data-testid="stMarkdownContainer"] {
+        color: #26394D;
+    }
+    [data-testid="stCaptionContainer"] {
+        color: #667B8E !important;
+    }
+    .sidebar-brand, .brand-name { color: #20384B !important; }
+    .hero-panel {
+        background: linear-gradient(120deg, #E8F4F1 0%, #EEF4FC 100%) !important;
+        border: 1px solid #D4E5E3 !important;
+        box-shadow: 0 10px 28px rgba(32, 57, 78, .055) !important;
+    }
+    .hero-panel h1 { color: #1D3548 !important; }
+    .hero-panel p { color: #52677A !important; }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: rgba(255,255,255,.94) !important;
+        border-color: #DDE7EE !important;
+        box-shadow: 0 5px 16px rgba(31, 55, 75, .035);
+    }
+    [data-testid="stMetric"] {
+        background: #FFFFFF !important;
+        border: 1px solid #DDE7EE !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(31,55,75,.035) !important;
+    }
+    [data-testid="stMetricLabel"] { color: #63788B !important; }
+    [data-testid="stMetricValue"] { color: #20384B !important; }
+    [data-testid="stTextInput"] input,
+    [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+    [data-testid="stNumberInput"] input,
+    [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+        background: #FFFFFF !important;
+        color: #253A4D !important;
+        border-color: #CFDCE5 !important;
+    }
+    [data-testid="stTextInput"] input::placeholder { color: #91A1AF !important; }
+    [data-testid="stRadio"] [role="radiogroup"] {
+        gap: .45rem;
+        flex-wrap: wrap;
+    }
+    [data-testid="stRadio"] [role="radiogroup"] label {
+        border: 1px solid #D7E3EA !important;
+        border-radius: 999px !important;
+        padding: .38rem .9rem !important;
+        background: #FFFFFF !important;
+        color: #40586B !important;
+    }
+    [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
+        background: #E5F3F0 !important;
+        border-color: #8FC8BC !important;
+        color: #155F58 !important;
+    }
+    .stButton button, [data-testid="stDownloadButton"] button {
+        background: #147D72 !important;
+        color: #FFFFFF !important;
+        border-color: #147D72 !important;
+        border-radius: 10px !important;
+    }
+    .stButton button:hover, [data-testid="stDownloadButton"] button:hover {
+        background: #10665E !important;
+        border-color: #10665E !important;
+    }
+    [data-testid="stAlert"] {
+        border-radius: 12px !important;
+        border-color: #DCE7ED !important;
+        background: #F9FCFD !important;
+    }
+    [data-testid="stDataFrame"], [data-testid="stPlotlyChart"] {
+        background: #FFFFFF !important;
+        border: 1px solid #DDE7EE !important;
+        border-radius: 14px !important;
+    }
+    [data-testid="stImage"] img {
+        border-radius: 12px !important;
+        border: 1px solid #E2EAF0 !important;
+        background: #FFFFFF !important;
+    }
+    .chart-guide {
+        color: #52677A !important;
+        background: #E9F4F1 !important;
+        border-left-color: #147D72 !important;
+    }
+    hr { border-color: #E1E9EF !important; }
+
     </style>
     """,
     unsafe_allow_html=True,
