@@ -379,43 +379,43 @@ st.markdown(
     /* Финальная светлая палитра: контрастный белый интерфейс с бирюзовым акцентом. */
     :root {
         color-scheme: light;
-        --ts-bg: #F4F7FB;
+        --ts-bg: #F5F8F7;
         --ts-panel: #FFFFFF;
         --ts-panel-raised: #F8FAFC;
         --ts-line: #E2E8F0;
-        --ts-text: #172033;
+        --ts-text: #1C2A30;
         --ts-muted: #64748B;
-        --ts-accent: #0F766E;
+        --ts-accent: #267C74;
         --ts-accent-soft: #E6F4F1;
         --ts-violet: #635BDB;
     }
-    .stApp, [data-testid="stAppViewContainer"] { background: #F4F7FB !important; color: #172033 !important; }
-    [data-testid="stHeader"] { background: #F4F7FB !important; }
-    [data-testid="stMainBlockContainer"] { color: #172033; }
+    .stApp, [data-testid="stAppViewContainer"] { background: #F5F8F7 !important; color: #1C2A30 !important; }
+    [data-testid="stHeader"] { background: #F5F8F7 !important; }
+    [data-testid="stMainBlockContainer"] { color: #1C2A30; }
     [data-testid="stSidebar"] { background: #FFFFFF !important; border-right: 1px solid #E2E8F0 !important; }
     [data-testid="stSidebar"] * { color: #334155; }
     h1, h2, h3, p, li, label, [data-testid="stMarkdownContainer"] { color: #263449; }
     [data-testid="stCaptionContainer"], .catalog-card-caption, .search-panel-hint { color: #64748B !important; }
-    .brand-name, .search-panel-title { color: #172033 !important; }
+    .brand-name, .search-panel-title { color: #1C2A30 !important; }
     .hero-panel { background: linear-gradient(120deg, #E8F5F2, #EFF6FF) !important; border-color: #CDE7E1 !important; box-shadow: 0 10px 28px rgba(15, 45, 65, .06) !important; }
     .hero-panel h1 { color: #142D35 !important; }
     .hero-panel p { color: #475569 !important; }
-    .hero-label, .page-eyebrow { color: #0F766E !important; }
+    .hero-label, .page-eyebrow { color: #267C74 !important; }
     .hero-tags span { color: #155E57 !important; background: #DDF2EC !important; border-color: #B8E3D8 !important; }
     [data-testid="stMetric"] { background: #FFFFFF !important; border: 1px solid #E2E8F0 !important; box-shadow: 0 5px 16px rgba(15, 23, 42, .04) !important; }
     [data-testid="stMetricLabel"] { color: #64748B !important; }
-    [data-testid="stMetricValue"] { color: #172033 !important; }
+    [data-testid="stMetricValue"] { color: #1C2A30 !important; }
     [data-testid="stVerticalBlockBorderWrapper"], [data-testid="stAlert"], .search-panel { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     [data-testid="stDataFrame"], [data-testid="stPlotlyChart"] { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     [data-testid="stTextInput"] input, [data-testid="stSelectbox"] div[data-baseweb="select"] > div, [data-testid="stNumberInput"] input, [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
-        background: #FFFFFF !important; color: #172033 !important; border-color: #CBD5E1 !important;
+        background: #FFFFFF !important; color: #1C2A30 !important; border-color: #CBD5E1 !important;
     }
     [data-testid="stTextInput"] input::placeholder { color: #94A3B8 !important; }
-    [data-testid="stTextInput"] input:focus { border-color: #0F766E !important; box-shadow: 0 0 0 1px #0F766E !important; }
+    [data-testid="stTextInput"] input:focus { border-color: #267C74 !important; box-shadow: 0 0 0 1px #267C74 !important; }
     [data-testid="stSidebar"] [role="radiogroup"] label[data-checked="true"] { background: #E6F4F1 !important; border-color: #B7DDD5 !important; }
     [data-testid="stSidebar"] [role="radiogroup"] label:hover { background: #F1F8F6 !important; }
-    .chart-guide { color: #475569 !important; background: #EAF5F2 !important; border-left-color: #0F766E !important; }
-    .stButton button, [data-testid="stDownloadButton"] button { background: #0F766E !important; color: #FFFFFF !important; border-color: #0F766E !important; }
+    .chart-guide { color: #475569 !important; background: #EAF5F2 !important; border-left-color: #267C74 !important; }
+    .stButton button, [data-testid="stDownloadButton"] button { background: #267C74 !important; color: #FFFFFF !important; border-color: #267C74 !important; }
     .stButton button:hover, [data-testid="stDownloadButton"] button:hover { background: #115E59 !important; color: #FFFFFF !important; }
     [data-testid="stImage"] img { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
     .ts-product-photo { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
