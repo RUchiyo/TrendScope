@@ -608,13 +608,17 @@ PRODUCT_PHOTOS = {
 
 
 def get_product_image(item_name):
-    """Возвращает путь к иллюстрации товарной темы, если файл доступен."""
+    """Возвращает тематическую SVG-иллюстрацию или общий безопасный fallback."""
+    products_dir = Path(__file__).resolve().parent / "assets" / "products"
     slug = PRODUCT_IMAGE_SLUGS.get(item_name)
-    if not slug:
-        return None
+    if slug:
+        image_path = products_dir / f"{slug}.svg"
+        if image_path.is_file():
+            return image_path
 
-    image_path = Path(__file__).resolve().parent / "assets" / "products" / f"{slug}.svg"
-    return image_path if image_path.exists() else None
+    # Ни одна карточка каталога не должна оставаться без визуального заполнения.
+    placeholder = products_dir / "product-placeholder.svg"
+    return placeholder if placeholder.is_file() else None
 
 
 @st.cache_data(ttl=6 * 60 * 60, show_spinner=False)
@@ -668,6 +672,8 @@ def render_product_image(item_name, product_name=None):
             )
         if photo:
             st.caption("Внешнее фото сейчас недоступно · показана локальная иллюстрация")
+        elif image_path.name == "product-placeholder.svg":
+            st.caption("Условная иллюстрация · фотография товара не добавлена")
         else:
             st.caption("Справочная иллюстрация · не фотография товара")
         return False
