@@ -15,7 +15,6 @@ from database.showcase import (
     get_demo_observations,
 )
 from catalog_search import filter_catalog_products
-from catalog_analytics import sort_products_by_popularity
 
 from analytics import format_price as format_currency_price
 
@@ -912,101 +911,6 @@ def get_counts():
     }
 
 
-def get_price_currencies():
-    """Возвращает валюты последних наблюдений выбранных десяти моделей."""
-    placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
-    product_placeholders = ", ".join("?" for _ in CATALOG_PRODUCT_NAMES)
-    query = f"""
-        SELECT DISTINCT UPPER(po.currency) AS currency
-        FROM offers o
-        JOIN products p ON p.id = o.product_id
-        JOIN tracked_items ti ON ti.id = p.tracked_item_id
-        JOIN price_observations po
-            ON po.id = (
-                SELECT latest.id
-                FROM price_observations latest
-                WHERE latest.offer_id = o.id
-                ORDER BY latest.observed_at DESC, latest.id DESC
-                LIMIT 1
-            )
-        WHERE ti.name IN ({placeholders})
-            AND p.name IN ({product_placeholders})
-            AND o.is_active = 1
-            AND po.currency IS NOT NULL
-        ORDER BY currency
-    """
-    return [
-        row["currency"]
-        for row in fetch_all(
-            query, (*CATALOG_ITEM_NAMES, *CATALOG_PRODUCT_NAMES)
-        )
-    ]
-
-
-def get_products(currency=None):
-    """Получает только десять выбранных моделей; валюта не пересчитывается."""
-    placeholders = ", ".join("?" for _ in CATALOG_ITEM_NAMES)
-    product_placeholders = ", ".join("?" for _ in CATALOG_PRODUCT_NAMES)
-    query = f"""
-        SELECT
-            ti.name AS item_name,
-            ti.id AS tracked_item_id,
-            ti.category,
-            p.id AS product_id,
-            p.name AS product_name,
-            p.brand,
-            p.series,
-            p.description,
-            p.official_url,
-
-            COUNT(DISTINCT o.id) AS offers_count,
-            COUNT(DISTINCT lp.currency) AS price_currency_count,
-            CASE
-                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MIN(lp.price)
-                ELSE NULL
-            END AS min_price,
-            CASE
-                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MAX(lp.price)
-                ELSE NULL
-            END AS max_price,
-            CASE
-                WHEN COUNT(DISTINCT lp.currency) = 1 THEN MAX(lp.currency)
-                ELSE NULL
-            END AS price_currency
-
-        FROM products p
-
-        JOIN tracked_items ti
-            ON ti.id = p.tracked_item_id
-
-        LEFT JOIN offers o
-            ON o.product_id = p.id
-            AND o.is_active = 1
-
-        LEFT JOIN price_observations lp
-            ON lp.id = (
-                SELECT po.id
-                FROM price_observations po
-                WHERE po.offer_id = o.id
-                ORDER BY po.observed_at DESC, po.id DESC
-                LIMIT 1
-            )
-            AND (? IS NULL OR UPPER(lp.currency) = ?)
-
-        WHERE ti.name IN ({placeholders})
-            AND p.name IN ({product_placeholders})
-
-        GROUP BY p.id
-        HAVING (? IS NULL OR COUNT(DISTINCT lp.currency) > 0)
-        ORDER BY ti.name, p.name
-    """
-
-    return fetch_all(
-        query,
-        (currency, currency, *CATALOG_ITEM_NAMES, *CATALOG_PRODUCT_NAMES, currency),
-    )
-
-
 def get_offers(product_id):
     """Получает предложения продавцов для выбранной модели."""
 
@@ -1473,12 +1377,11 @@ if page == "Поиск":
     st.markdown('<div class="page-eyebrow">ПОИСК / МОДЕЛИ / ПРЕДЛОЖЕНИЯ</div>', unsafe_allow_html=True)
     st.title("Поиск товаров")
     st.caption(
-        "Введите название, бренд или серию. Откройте нужную модель, чтобы сравнить датированные предложения и посмотреть один график."
+        "Введите название, бренд или серию. Откройте нужную модель и изучите один график показателей."
     )
 
     series_options = sorted({p["series"] for p in products if p["series"]})
     category_options = sorted({p["category"] for p in products if p["category"]})
-    available_price_currencies = get_price_currencies()
 
     with st.container(border=True):
         st.markdown("#### Найдите товар")
@@ -1489,7 +1392,7 @@ if page == "Поиск":
             help="Ищет по товарной теме, модели, бренду, серии, категории и описанию.",
         )
         st.caption("Можно вводить название на русском или английском: Xiaomi, blind box, антистресс.")
-        filter_col1, filter_col2, filter_col3 = st.columns([1.25, 1.25, 1])
+        filter_col1, filter_col2 = st.columns(2)
         with filter_col1:
             selected_category = st.selectbox(
                 "Категория",
@@ -1502,92 +1405,36 @@ if page == "Поиск":
                 ["Все серии"] + series_options,
                 key="catalog_series",
             )
-        with filter_col3:
-            selected_catalog_currency = st.selectbox(
-                "Валюта цены",
-                ["Все валюты"] + available_price_currencies,
-                key="catalog_price_currency",
-                help="Цены в разных валютах не конвертируются и не сравниваются.",
-            )
 
-    only_with_offers = st.checkbox(
-        "Показывать только модели с ценовыми предложениями",
-        key="catalog_only_with_offers",
-        help="Скрывает модели, для которых пока не внесены предложения продавцов.",
-    )
-
-    catalog_products = get_products(
-        None if selected_catalog_currency == "Все валюты"
-        else selected_catalog_currency
-    )
-
+    catalog_products = get_products()
     search_query = " ".join(search.strip().casefold().split())
     filtered = filter_catalog_products(
         catalog_products,
         query=search_query,
         selected_series=selected_series,
         selected_category=selected_category,
-        only_with_offers=only_with_offers,
+        only_with_offers=False,
+    )
+    filtered.sort(
+        key=lambda product: (
+            product["item_name"].casefold(),
+            product["product_name"].casefold(),
+        )
+    )
+    st.markdown(f"**Найдено моделей: {len(filtered)}** из {len(products)}")
+    st.caption(
+        "Фактические цены пока не отображаются: для текущих источников не "
+        "подтверждено право на повторную публикацию. В карточке доступны "
+        "демонстрационные ряды и реальные публичные показатели, если они есть."
     )
 
-    sort_col, page_size_col = st.columns([1.4, 1])
-    with sort_col:
-        sort_option = st.selectbox(
-            "Сортировка",
-            [
-                "Сначала данные интереса",
-                "По названию",
-                "Больше предложений",
-                "Сначала ниже цена",
-            ],
-            key="catalog_sort",
-        )
-    with page_size_col:
-        page_size_label = st.selectbox(
-            "Сколько товаров показывать",
-            ["12 карточек", "24 карточки", "48 карточек", "Все товары"],
-            index=1,
-            key="catalog_page_size",
-            help="Выберите «Все товары», чтобы вывести весь каталог одним списком.",
-        )
-
-    if sort_option == "Сначала популярные":
-        filtered = sort_products_by_popularity(filtered)
-    elif sort_option == "Больше предложений":
-        filtered.sort(key=lambda product: product["offers_count"], reverse=True)
-    elif sort_option == "Сначала ниже цена":
-        if selected_catalog_currency == "Все валюты":
-            st.warning(
-                "Чтобы сравнивать цены корректно, выберите конкретную валюту "
-                "в фильтре «Валюта цены»."
-            )
-            filtered.sort(
-                key=lambda product: (
-                    product["item_name"].casefold(),
-                    product["product_name"].casefold(),
-                )
-            )
-        else:
-            filtered.sort(
-                key=lambda product: (
-                    product["min_price"] is None,
-                    product["min_price"] if product["min_price"] is not None else float("inf"),
-                )
-            )
-    else:
-        filtered.sort(
-            key=lambda product: (
-                product["item_name"].casefold(),
-                product["product_name"].casefold(),
-            )
-        )
-
-    visible_offer_total = sum(product["offers_count"] for product in filtered)
-    st.markdown(
-        f"**Найдено моделей: {len(filtered)}** из {len(products)} · "
-        f"**ценовых предложений: {visible_offer_total}**"
+    page_size_label = st.selectbox(
+        "Сколько товаров показывать",
+        ["12 карточек", "24 карточки", "48 карточек", "Все товары"],
+        index=1,
+        key="catalog_page_size",
+        help="Выберите «Все товары», чтобы вывести весь каталог одним списком.",
     )
-
     page_size = (
         {"12 карточек": 12, "24 карточки": 24, "48 карточек": 48}.get(
             page_size_label, max(len(filtered), 1)
@@ -1598,9 +1445,6 @@ if page == "Поиск":
         search_query,
         selected_series,
         selected_category,
-        selected_catalog_currency,
-        sort_option,
-        only_with_offers,
         page_size_label,
     )
 
@@ -1674,7 +1518,7 @@ if page == "Поиск":
         st.caption(
             "Сортировка «Сначала данные интереса» поднимает наверх темы, "
             "для которых в базе есть фактические ряды поискового интереса или просмотров статей. "
-            "В карточке товара находятся предложения, источники и один переключаемый график."
+            "В карточке товара находятся сведения о модели, один переключаемый график и пояснение к источнику каждого показателя."
         )
 
         for row_start in range(0, len(visible_products), 3):
@@ -1692,19 +1536,10 @@ if page == "Поиск":
                             f"{product['series'] or 'Серия не указана'}"
                         )
 
-                        st.markdown(
-                            f"**Предложений в базе:** {product['offers_count']}"
+                        st.caption(
+                            "Фактические цены не отображаются до подтверждения "
+                            "условий повторного использования данных."
                         )
-
-                        if product["min_price"] is not None:
-                            st.caption(
-                                f"Цена: {format_price(product['min_price'], product['price_currency'])} — "
-                                f"{format_price(product['max_price'], product['price_currency'])}"
-                            )
-                        elif product["price_currency_count"] > 1:
-                            st.caption("Есть цены в нескольких валютах")
-                        else:
-                            st.caption("Пока нет ценовых наблюдений")
 
                         st.button(
                             "Открыть карточку →",
