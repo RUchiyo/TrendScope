@@ -197,7 +197,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q .
 ~~~
 
-Те же проверки выполняются в GitHub Actions на Python 3.13 и 3.14 для веток проекта и pull request. На текущей версии 43 автоматических теста.
+Те же проверки выполняются в GitHub Actions на Python 3.13 и 3.14 для веток проекта и pull request. На текущей версии 46 автоматических тестов.
 
 ## Структура проекта
 
