@@ -6,10 +6,25 @@ from unittest.mock import patch
 
 from collectors.public_market_signals import import_public_market_signals
 from database.db import get_connection
-from popularity import SUPPORTED_METRICS
+from popularity import SUPPORTED_METRICS, has_multiple_observation_dates
 
 
 class PublicMarketSignalsTests(unittest.TestCase):
+    def test_single_sales_snapshot_is_not_mistaken_for_a_time_series(self):
+        self.assertFalse(
+            has_multiple_observation_dates([
+                {"observed_at": "2026-08-31", "value": 4},
+            ])
+        )
+
+    def test_sales_observations_on_different_dates_can_be_plotted_as_a_series(self):
+        self.assertTrue(
+            has_multiple_observation_dates([
+                {"observed_at": "2026-08-31", "value": 4},
+                {"observed_at": "2026-09-30", "value": 5},
+            ])
+        )
+
     def test_barbie_is_not_included_as_a_standalone_comparison_series(self):
         self.assertNotIn("avito_barbie_sales_growth_factor", SUPPORTED_METRICS)
 
