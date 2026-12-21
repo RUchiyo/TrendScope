@@ -49,7 +49,7 @@ except Exception as error:
 
 CATALOG_ITEM_NAMES = sorted({product["item"] for product in CATALOG_PRODUCTS})
 
-# Единая тёмная тема графиков Plotly.
+# Единая светлая тема графиков Plotly.
 px.defaults.template = "plotly_white"
 
 # Единая настройка панели инструментов для всех графиков.
