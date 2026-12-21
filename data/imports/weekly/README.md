@@ -2,7 +2,7 @@
 
 ## Автоматический сбор
 
-GitHub Actions запускает `collectors/wikimedia_pageviews.py` каждый понедельник в 04:15 UTC. Дополнительно запуск доступен вручную через **Actions → TrendScope weekly public-data refresh → Run workflow**.
+GitHub Actions запускает `collectors/wikimedia_pageviews.py` каждую среду в 04:15 UTC. Дополнительно запуск доступен вручную через **Actions → TrendScope weekly public-data refresh → Run workflow**.
 
 Сборщик получает недельную статистику просмотров трёх статей English Wikipedia: Labubu, Hot Wheels и Tamagotchi. Это открытая статистика Wikimedia Analytics API, а не сведения о покупках, продажах или спросе на отдельную модель.
 
