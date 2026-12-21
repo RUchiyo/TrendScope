@@ -1,3 +1,4 @@
+import base64
 import html
 import sqlite3
 from math import ceil
@@ -641,13 +642,25 @@ def render_product_image(item_name, product_name=None):
             if len(photo_candidates) > 1
             else ""
         )
+        local_fallback_path = get_product_image(item_name)
+        local_fallback_url = ""
+        if local_fallback_path is not None:
+            local_svg = local_fallback_path.read_text(encoding="utf-8")
+            svg_start = local_svg.find("<svg")
+            if svg_start >= 0:
+                encoded_svg = base64.b64encode(
+                    local_svg[svg_start:].encode("utf-8")
+                ).decode("ascii")
+                local_fallback_url = f"data:image/svg+xml;base64,{encoded_svg}"
+        local_fallback_url = html.escape(local_fallback_url, quote=True)
         image_url = html.escape(candidate["url"], quote=True)
         st.markdown(
             f"""
             <div class="ts-product-photo">
               <img src="{image_url}" alt="Фото товара" loading="lazy"
                    data-fallback="{fallback_url}"
-                   onerror="if(this.dataset.fallback){{this.src=this.dataset.fallback;this.dataset.fallback='';}}else{{this.style.display='none';}}" />
+                   data-local-fallback="{local_fallback_url}"
+                   onerror="if(this.dataset.fallback){{this.src=this.dataset.fallback;this.dataset.fallback='';}}else if(this.dataset.localFallback){{this.src=this.dataset.localFallback;this.dataset.localFallback='';}}else{{this.style.display='none';}}" />
               <div class="ts-photo-fallback">Изображение временно недоступно</div>
             </div>
             """,
@@ -655,7 +668,7 @@ def render_product_image(item_name, product_name=None):
         )
         st.caption(
             f'Фото товара · [источник: {candidate["source"]}]'
-            f'({candidate["source_url"]})'
+            f'({candidate["source_url"]}); если фото недоступно, показывается локальная иллюстрация.'
         )
         return True
 
