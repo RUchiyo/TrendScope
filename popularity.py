@@ -15,36 +15,14 @@ UNIT = "relative_index_0_100"
 DEMO_METRIC = "illustrative_interest_index"
 DEMO_UNIT = "synthetic_relative_index_0_100"
 WIKIMEDIA_METRIC = "wikimedia_pageviews_weekly"
-MARKET_METRICS = (
-    "wordstat_squish_dumpling_queries_monthly",
-    "wordstat_dumpling_antistress_queries_monthly",
-    "ozon_search_users_weekly",
-    "ozon_average_price_rub",
-    "ozon_add_to_cart_conversion_growth_pct",
-    "wb_dumpling_turnover_growth_factor",
-    "wb_dumpling_units_growth_factor",
-    "wb_blind_box_units_growth_pct",
-    "avito_winx_sales_growth_factor",
-    "avito_monster_high_sales_growth_factor",
-    "avito_twilight_figures_sales_growth_factor",
-)
-SUPPORTED_METRICS = (METRIC, DEMO_METRIC, WIKIMEDIA_METRIC, *MARKET_METRICS)
+# В открытой версии оставлены только наборы, для которых подтверждены
+# условия повторного использования: Google Trends и Wikimedia Pageviews.
+SUPPORTED_METRICS = (METRIC, DEMO_METRIC, WIKIMEDIA_METRIC)
 
 METRIC_LABELS = {
     "interest_index": "Google Trends — относительный индекс",
     "illustrative_interest_index": "Учебный демонстрационный индекс",
     "wikimedia_pageviews_weekly": "Просмотры статьи Wikipedia за неделю",
-    "wordstat_squish_dumpling_queries_monthly": "Wordstat: запрос «сквиш пельмень»",
-    "wordstat_dumpling_antistress_queries_monthly": "Wordstat: запрос «пельмень антистресс»",
-    "ozon_search_users_weekly": "Ozon: пользователи поиска за неделю",
-    "ozon_average_price_rub": "Ozon: средняя цена по запросу",
-    "ozon_add_to_cart_conversion_growth_pct": "Ozon: изменение добавления в корзину",
-    "wb_dumpling_turnover_growth_factor": "Wildberries: рост оборота сквишей-пельменей",
-    "wb_dumpling_units_growth_factor": "Wildberries: рост количества проданных сквишей-пельменей",
-    "wb_blind_box_units_growth_pct": "Wildberries: рост продаж blind box",
-    "avito_winx_sales_growth_factor": "Avito: динамика продаж Winx",
-    "avito_monster_high_sales_growth_factor": "Avito: динамика продаж Monster High",
-    "avito_twilight_figures_sales_growth_factor": "Avito: динамика продаж фигурок Twilight",
 }
 
 
