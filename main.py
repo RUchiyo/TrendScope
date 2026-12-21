@@ -1115,10 +1115,10 @@ def get_unified_price_history(product_id):
 def render_product_analytics(product, chart_key_prefix, include_price_history=True):
     """One product chart with pill-like metric selectors and grounded statistics."""
     product_arg = product
-    chart_key = str(chart_key_prefix) if chart_key_prefix is not None else "product"
+    chart_key = f"product-{product_id}"
 
-    if isinstance(product_arg, dict):
-        product_id = product_arg.get("id")
+    if isinstance(product_arg, dict) or hasattr(product_arg, "keys"):
+        product_id = product_arg.get("id") if isinstance(product_arg, dict) else product_arg["id"]
     else:
         product_id = product_arg
     if product_id is None:
