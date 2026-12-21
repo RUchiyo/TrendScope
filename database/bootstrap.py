@@ -7,7 +7,6 @@ from collectors.catalog_prices import import_catalog
 from collectors.public_market_signals import import_public_market_signals
 from database.db import get_connection, initialize_database
 from database.seed import CATALOG_PRODUCTS, seed_database
-from collectors.google_trends import import_google_trends
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
