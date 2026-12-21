@@ -10,6 +10,7 @@ from database.showcase import (
     DEMO_WEEKS,
     SHOWCASE_PRODUCTS,
     ensure_showcase_demo_data,
+    get_demo_observations,
 )
 
 
@@ -33,6 +34,10 @@ class ShowcaseDemoTests(unittest.TestCase):
                             (spec["item"], spec["name"]),
                         ).fetchone()
                         self.assertIsNotNone(product, spec["item"])
+                        price_rows = get_demo_observations(
+                            product["id"], "demo_price"
+                        )
+                        self.assertEqual(len(price_rows), DEMO_WEEKS)
                         counts = {
                             row["metric"]: row["total"]
                             for row in connection.execute(

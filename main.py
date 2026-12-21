@@ -8,7 +8,7 @@ import streamlit as st
 
 from product_images import download_product_image
 
-from database.db import get_connection
+from database.db import DB_PATH, get_connection
 from database.bootstrap import ensure_database_ready
 from database.seed import CATALOG_PRODUCTS
 from database.showcase import (
@@ -39,9 +39,18 @@ st.set_page_config(
     layout="wide",
 )
 
+# Подготовка базы выполняется один раз на процесс приложения, а не при каждом
+# Streamlit rerun. Путь входит в ключ кэша, чтобы тестовые базы не смешивались.
+@st.cache_resource(show_spinner=False)
+def _prepare_database_for_path(database_path: str):
+    if database_path != str(DB_PATH):
+        raise RuntimeError("Путь базы данных изменился во время подготовки.")
+    return ensure_database_ready()
+
+
 # При первом запуске создаём SQLite, каталог и стартовые проверенные цены.
 try:
-    BOOTSTRAP_STATUS = ensure_database_ready()
+    BOOTSTRAP_STATUS = _prepare_database_for_path(str(DB_PATH))
 except Exception as error:
     st.error(f"Не удалось подготовить базу данных TrendScope: {error}")
     st.info(

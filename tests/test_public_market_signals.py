@@ -6,9 +6,13 @@ from unittest.mock import patch
 
 from collectors.public_market_signals import import_public_market_signals
 from database.db import get_connection
+from popularity import SUPPORTED_METRICS
 
 
 class PublicMarketSignalsTests(unittest.TestCase):
+    def test_barbie_is_not_included_as_a_standalone_comparison_series(self):
+        self.assertNotIn("avito_barbie_sales_growth_factor", SUPPORTED_METRICS)
+
     def test_import_is_idempotent_and_keeps_metric_units_separate(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)

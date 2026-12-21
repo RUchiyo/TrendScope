@@ -45,15 +45,15 @@ class DatabaseBootstrapTests(unittest.TestCase):
                         """
                     ).fetchone()[0]
 
-                self.assertEqual(counts["tracked_items"], 70)
+                self.assertEqual(counts["tracked_items"], 69)
                 self.assertEqual(currencies, {"USD", "RUB"})
                 self.assertEqual(sample_products, 34)
                 self.assertEqual(counts["products"], 77)
                 self.assertEqual(counts["offers"], 44)
                 self.assertEqual(counts["price_observations"], 44)
-                self.assertEqual(counts["popularity_observations"], 60 * 262 + 12)
+                self.assertEqual(counts["popularity_observations"], 60 * 262 + 11)
                 self.assertEqual(first["prices_imported"], 44)
-                self.assertEqual(first["market_signals_imported"], 12)
+                self.assertEqual(first["market_signals_imported"], 11)
 
                 second = ensure_database_ready()
                 with closing(get_connection()) as connection:
@@ -101,7 +101,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
                     upgraded = ensure_database_ready()
 
                 self.assertEqual(upgraded["prices_imported"], 38)
-                self.assertEqual(upgraded["market_signals_imported"], 12)
+                self.assertEqual(upgraded["market_signals_imported"], 11)
                 with closing(get_connection()) as connection:
                     total = connection.execute(
                         "SELECT COUNT(*) FROM price_observations"

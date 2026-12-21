@@ -13,10 +13,12 @@ def get_connection():
     """Создаёт подключение к базе данных."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    connection = sqlite3.connect(DB_PATH)
+    # Не падаем сразу при короткой записи из другого сеанса Streamlit.
+    connection = sqlite3.connect(DB_PATH, timeout=30.0)
     connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA busy_timeout = 30000")
 
-    # Включаем проверку внешних ключей
+    # Включаем проверку внешних ключей.
     connection.execute("PRAGMA foreign_keys = ON")
 
     return connection
@@ -28,6 +30,10 @@ def initialize_database():
     connection = get_connection()
 
     try:
+        # WAL позволяет параллельно читать базу во время коротких записей.
+        # busy_timeout выше даёт SQLite время дождаться завершения записи.
+        connection.execute("PRAGMA journal_mode = WAL")
+        connection.execute("PRAGMA synchronous = NORMAL")
         connection.executescript("""
 
             CREATE TABLE IF NOT EXISTS tracked_items (
