@@ -163,6 +163,17 @@ def initialize_database():
         if "official_url" not in product_columns:
             connection.execute("ALTER TABLE products ADD COLUMN official_url TEXT")
 
+        # Мягкая миграция: отделяем учебные предложения от реальных наблюдений.
+        offer_columns = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(offers)")
+        }
+        if "is_demo" not in offer_columns:
+            connection.execute(
+                "ALTER TABLE offers "
+                "ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0"
+            )
+
         # Мягкая миграция для старых баз: темы из ручного импорта
         # помечаются отдельно, чтобы включать их в каталог, не показывая
         # случайные устаревшие строки прошлых версий.
