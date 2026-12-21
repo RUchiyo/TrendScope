@@ -141,10 +141,11 @@ def read_csv_file(csv_path):
     return item_names, observations
 
 
-def import_google_trends(csv_path):
+def import_google_trends(csv_path, prepare_database=True):
     """Импортирует CSV в базу, пропуская уже существующие точки."""
     item_names, observations = read_csv_file(csv_path)
-    ensure_database_ready()
+    if prepare_database:
+        ensure_database_ready()
     dates = sorted({row["observed_at"] for row in observations})
 
     source_name = (
