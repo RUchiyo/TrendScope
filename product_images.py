@@ -26,7 +26,7 @@ def download_product_image(url: str, referer: str | None = None) -> bytes | None
         headers["Referer"] = referer
 
     try:
-        response = requests.get(url, headers=headers, timeout=(3, 6))
+        response = requests.get(url, headers=headers, timeout=(4, 12))
         response.raise_for_status()
         image_bytes = response.content
 
