@@ -3,18 +3,11 @@
 from contextlib import closing
 from pathlib import Path
 
-from collectors.catalog_prices import import_catalog
 from database.db import get_connection, initialize_database
 from database.seed import CATALOG_PRODUCTS, seed_database
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_PRICES_PATH = (
-    PROJECT_ROOT / "data" / "imports" / "real_offers_2026-12-15.csv"
-)
-ADDITIONAL_PRICES_PATH = (
-    PROJECT_ROOT / "data" / "imports" / "real_offers_2026-12-19.csv"
-)
 WEEKLY_IMPORTS_DIR = PROJECT_ROOT / "data" / "imports" / "weekly"
 
 
@@ -48,35 +41,41 @@ def _price_observations_count():
         ).fetchone()[0]
 
 
-def _remove_data_without_reuse_basis():
-    """Удаляет записи с явно ограниченным повторным использованием.
+# The public demonstration has no source with an explicit re-publication licence.
+# Add a host only after reviewing its current terms and recording the permission.
+APPROVED_PRICE_SOURCE_HOSTS = ()
 
-    Удаляются старые Ozon-снимки, а также записи DNS и «Золотого Яблока»,
-    чьи правила ограничивают копирование материалов сайтов. Из сторонних
-    обзоров также удаляются показатели без ясного основания для перепубликации.
-    """
+
+def _remove_unapproved_price_offers():
+    """Remove legacy price offers until their source has an approved reuse basis."""
     with closing(get_connection()) as connection:
         with connection:
-            restricted_offers = connection.execute(
-                """
-                DELETE FROM offers
-                WHERE id IN (
-                    SELECT o.id
-                    FROM offers o
-                    LEFT JOIN sources s ON s.id = o.source_id
-                    WHERE LOWER(COALESCE(s.name, '')) LIKE '%ozon%'
-                       OR LOWER(COALESCE(s.url, '')) LIKE '%ozon.ru%'
-                       OR LOWER(COALESCE(o.url, '')) LIKE '%ozon.ru%'
-                       OR LOWER(COALESCE(s.name, '')) LIKE '%dns%'
-                       OR LOWER(COALESCE(s.url, '')) LIKE '%dns-shop.ru%'
-                       OR LOWER(COALESCE(o.url, '')) LIKE '%dns-shop.ru%'
-                       OR LOWER(COALESCE(s.name, '')) LIKE '%золотое яблоко%'
-                       OR LOWER(COALESCE(s.name, '')) LIKE '%gold apple%'
-                       OR LOWER(COALESCE(s.url, '')) LIKE '%goldapple.ru%'
-                       OR LOWER(COALESCE(o.url, '')) LIKE '%goldapple.ru%'
-                )
-                """
-            ).rowcount
+            if APPROVED_PRICE_SOURCE_HOSTS:
+                clauses = []
+                params = []
+                for host in APPROVED_PRICE_SOURCE_HOSTS:
+                    clauses.append(
+                        "(LOWER(COALESCE(o.url, '')) LIKE ? "
+                        "AND LOWER(COALESCE(s.url, '')) LIKE ?)"
+                    )
+                    pattern = f"%://%{host}/%"
+                    params.extend((pattern, pattern))
+                where_clause = " OR ".join(clauses)
+                deleted = connection.execute(
+                    f"""
+                    DELETE FROM offers
+                    WHERE id IN (
+                        SELECT o.id
+                        FROM offers o
+                        JOIN sources s ON s.id = o.source_id
+                        WHERE NOT ({where_clause})
+                    )
+                    """,
+                    params,
+                ).rowcount
+            else:
+                deleted = connection.execute("DELETE FROM offers").rowcount
+
             retired_signals = connection.execute(
                 """
                 DELETE FROM popularity_observations
@@ -88,43 +87,29 @@ def _remove_data_without_reuse_basis():
                 """
             ).rowcount
     return {
-        "restricted_offers_removed": max(restricted_offers, 0),
+        "unapproved_offers_removed": max(deleted, 0),
         "retired_market_signals_removed": max(retired_signals, 0),
     }
 
 
 def ensure_database_ready():
-    """Создаёт схему, каталог и стартовые цены для чистой установки.
+    """Создаёт каталог и импортирует только поддерживаемые ряды.
 
-    Функция безопасна для повторных вызовов при перезапусках Streamlit:
-    каталог обновляется только при отсутствии ожидаемых моделей, а sample
-    импортируется только в пустую таблицу наблюдений цен. Существующие
-    пользовательские цены и данные Google Trends не перезаписываются.
+    Публичная сборка не публикует ценовые снимки, пока для источника не
+    подтверждены условия повторного использования или официальный лицензированный
+    API. Ручной импорт CSV/XLSX остаётся доступен для собственных и лицензированных
+    данных вне стандартного запуска публичной демонстрации.
     """
     initialize_database()
-    removed_data = _remove_data_without_reuse_basis()
+    removed_data = _remove_unapproved_price_offers()
 
     missing = _missing_catalog_products()
     if missing:
         seed_database()
 
-    imported_prices = 0
-    if _price_observations_count() == 0 and SAMPLE_PRICES_PATH.is_file():
-        stats = import_catalog(SAMPLE_PRICES_PATH)
-        imported_prices += stats["prices_inserted"]
-
-    # Новые проверенные предложения импортируются и в уже существующие базы.
-    # Повторные запуски безопасны: совпадающие наблюдения пропускаются.
-    if ADDITIONAL_PRICES_PATH.is_file():
-        stats = import_catalog(ADDITIONAL_PRICES_PATH)
-        imported_prices += stats["prices_inserted"]
-
-    # Файлы Google Trends, добавленные в weekly/, импортируются автоматически
-    # при запуске приложения. Повторный импорт тех же точек безопасен.
     from collectors.google_trends import import_google_trends
 
     weekly_google_trends_imported = 0
-    weekly_prices_imported = 0
     weekly_wikimedia_imported = 0
     if WEEKLY_IMPORTS_DIR.is_dir():
         for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("google_trends_*.csv")):
@@ -132,10 +117,6 @@ def ensure_database_ready():
                 csv_path, prepare_database=False
             )
             weekly_google_trends_imported += inserted
-
-        for csv_path in sorted(WEEKLY_IMPORTS_DIR.glob("prices_*.csv")):
-            stats = import_catalog(csv_path)
-            weekly_prices_imported += stats["prices_inserted"]
 
         from collectors.wikimedia_pageviews import import_wikimedia_pageviews
 
@@ -149,11 +130,9 @@ def ensure_database_ready():
 
     return {
         "weekly_google_trends_imported": weekly_google_trends_imported,
-        "weekly_prices_imported": weekly_prices_imported,
         "weekly_wikimedia_imported": weekly_wikimedia_imported,
         "showcase_demo_observations_inserted": showcase_demo["inserted"],
         "catalog_models_missing_before_seed": len(missing),
-        "prices_imported": imported_prices,
         **removed_data,
         "price_observations": _price_observations_count(),
     }
