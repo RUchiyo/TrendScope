@@ -51,6 +51,16 @@ METRIC_LABELS = {
 def metric_display_name(metric):
     """Человекочитаемое название метрики для интерфейса."""
     return METRIC_LABELS.get(metric, metric.replace("_", " "))
+
+
+def has_multiple_observation_dates(observations):
+    """True, если набор содержит значения как минимум за две разные даты."""
+    dates = {
+        str(row.get("observed_at"))[:10]
+        for row in observations
+        if row.get("observed_at") is not None
+    }
+    return len(dates) >= 2
 DEFAULT_RECENT_PERIODS = 13
 
 
