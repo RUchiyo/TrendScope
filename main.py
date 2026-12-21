@@ -1153,26 +1153,23 @@ def render_product_analytics(product, chart_key_prefix, include_price_history=Tr
     else:
         product_id = product_arg if not isinstance(product_arg, str) else None
         product_item_name = product_arg if isinstance(product_arg, str) else None
-    if product_id is None:
+    if product_id is None and not product_item_name:
         st.info("Для этой карточки пока нет данных для графика.")
         return
 
-    try:
-        price_rows = get_unified_price_history(int(product_id))
-    except (sqlite3.Error, TypeError, ValueError):
-        price_rows = []
+    price_rows = []
+    if product_id is not None:
+        try:
+            price_rows = get_unified_price_history(int(product_id))
+        except (sqlite3.Error, TypeError, ValueError):
+            price_rows = []
     price_df = pd.DataFrame(price_rows)
 
-    popularity_df = pd.DataFrame()
+    popularity_lookup = int(product_id) if product_id is not None else product_item_name
     try:
-        popularity_df = pd.DataFrame(get_product_popularity_history(int(product_id)))
+        popularity_df = pd.DataFrame(get_product_popularity_history(popularity_lookup))
     except (sqlite3.Error, TypeError, ValueError, KeyError):
         popularity_df = pd.DataFrame()
-    if popularity_df.empty and product_item_name:
-        try:
-            popularity_df = pd.DataFrame(get_product_popularity_history(product_item_name))
-        except (sqlite3.Error, TypeError, ValueError, KeyError):
-            popularity_df = pd.DataFrame()
 
     has_price = not price_df.empty and {"observed_at", "price"}.issubset(price_df.columns)
     has_popularity = (
