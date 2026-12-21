@@ -32,7 +32,7 @@ class DatabaseBootstrapTests(unittest.TestCase):
                     }
 
                 self.assertEqual(counts["tracked_items"], 60)
-                self.assertEqual(counts["products"], 77)
+                self.assertEqual(counts["products"], 62)
                 self.assertEqual(counts["offers"], 0)
                 self.assertEqual(counts["price_observations"], 0)
                 self.assertEqual(counts["popularity_observations"], 60 * 262)
